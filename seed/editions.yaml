@@ -1,0 +1,718 @@
+# Research as of 2026-11-21. Default tz AoE unless stated.
+# ---------------------------------------------------------------- ACL family
+- venue: acl
+  year: 2026
+  location: San Diego, USA
+  start: 2026-07-02
+  end: 2026-07-07
+  status: confirmed
+  url: https://2026.aclweb.org/
+  source: https://2026.aclweb.org/
+  notes: "Tutorials Jul 2, workshops Jul 3-4, main conference Jul 5-7."
+  dates:
+    - {kind: arr, date: 2026-01-05, tz: AoE, status: confirmed}
+    - {kind: commitment, date: 2026-03-14, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-04-04, tz: AoE, status: confirmed}
+    - {kind: camera, date: 2026-04-19, tz: AoE, status: confirmed}
+
+- venue: acl
+  year: 2027
+  location: Kyoto, Japan
+  start: 2027-08-17
+  end: 2027-08-22
+  status: confirmed
+  url: https://2027.aclweb.org/
+  source: https://2027.aclweb.org/
+  notes: "Tutorials Aug 17, workshops Aug 18-19, main conference Aug 20-22. ARR deadline confirmed; commitment/notification/camera-ready are TBA on the official site, estimated here by shifting the ACL 2026 offsets (ARR+68 days commitment, notification ~3 weeks later, camera-ready ~2 weeks after that); real dates may be later because the conference is 7 weeks later than 2026."
+  dates:
+    - {kind: arr, date: 2027-01-04, tz: AoE, status: confirmed}
+    - {kind: commitment, date: 2027-03-14, tz: AoE, status: estimated}
+    - {kind: notification, date: 2027-04-04, tz: AoE, status: estimated}
+    - {kind: camera, date: 2027-04-19, tz: AoE, status: estimated}
+
+- venue: acl-demo
+  year: 2026
+  location: San Diego, USA
+  start: 2026-07-02
+  end: 2026-07-07
+  status: confirmed
+  url: https://2026.aclweb.org/calls/system_demonstration/
+  source: https://2026.aclweb.org/calls/system_demonstration/
+  notes: "System Demonstrations at ACL 2026 (direct submission, no ARR)."
+  dates:
+    - {kind: paper, date: 2026-02-27, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-04-24, tz: AoE, status: confirmed}
+    - {kind: camera, date: 2026-05-15, tz: AoE, status: confirmed}
+
+- venue: acl-demo
+  year: 2027
+  location: Kyoto, Japan
+  start: 2027-08-17
+  end: 2027-08-22
+  status: confirmed
+  url: https://2027.aclweb.org/calls/system_demonstration/
+  source: https://2027.aclweb.org/calls/system_demonstration/
+  notes: "Official demo call page says 'Coming soon!'. Deadlines estimated by keeping the 2026 lead time before the conference (paper ~18 weeks, notification ~9-10 weeks, camera-ready ~7 weeks before start)."
+  dates:
+    - {kind: paper, date: 2027-04-16, tz: AoE, status: estimated}
+    - {kind: notification, date: 2027-06-10, tz: AoE, status: estimated}
+    - {kind: camera, date: 2027-06-29, tz: AoE, status: estimated}
+
+- venue: emnlp
+  year: 2026
+  location: Budapest, Hungary
+  start: 2026-10-24
+  end: 2026-10-29
+  status: confirmed
+  url: https://2026.emnlp.org/
+  source: https://2026.emnlp.org/
+  notes: ""
+  dates:
+    - {kind: arr, date: 2026-05-25, tz: AoE, status: confirmed}
+    - {kind: rebuttal, label: "Author response period start", date: 2026-07-07, tz: AoE, status: confirmed}
+    - {kind: commitment, date: 2026-08-02, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-08-20, tz: AoE, status: confirmed}
+    - {kind: camera, date: 2026-08-30, tz: AoE, status: confirmed}
+
+- venue: emnlp
+  year: 2027
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://www.aclweb.org/portal/content/joint-call-workshops-proposals-2027
+  source: https://www.aclweb.org/portal/content/joint-call-workshops-proposals-2027
+  notes: "Not announced. ACL joint workshop call says hybrid, tentatively early November 2027, physically in Mexico or Central America (as reported by a search summary; city unknown). ARR May-cycle deadline estimated from May 19 2025 and May 25 2026 (Monday of the 3rd/4th week of May); one aggregator lists a tentative May 28 2027. Commitment ~Aug 1-2 as in 2025/2026."
+  dates:
+    - {kind: arr, date: 2027-05-24, tz: AoE, status: estimated}
+    - {kind: commitment, date: 2027-08-02, tz: AoE, status: estimated}
+    - {kind: notification, date: 2027-08-20, tz: AoE, status: estimated}
+
+- venue: emnlp-demo
+  year: 2026
+  location: Budapest, Hungary
+  start: 2026-10-24
+  end: 2026-10-29
+  status: confirmed
+  url: https://2026.emnlp.org/calls/demos/
+  source: https://2026.emnlp.org/calls/demos/
+  notes: "System Demonstrations at EMNLP 2026 (direct submission). Official page lists notification as 'Sunday August 22 2026 (updated)'."
+  dates:
+    - {kind: paper, date: 2026-07-10, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-08-22, tz: AoE, status: confirmed}
+    - {kind: camera, date: 2026-08-30, tz: AoE, status: confirmed}
+
+- venue: emnlp-demo
+  year: 2027
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://www.aclweb.org/portal/content/joint-call-workshops-proposals-2027
+  source: https://2026.emnlp.org/calls/demos/
+  notes: "Nothing announced (2027.emnlp.org did not resolve). Estimated from 2026 pattern (paper early July, notification late Aug, camera-ready end Aug)."
+  dates:
+    - {kind: paper, date: 2027-07-09, tz: AoE, status: estimated}
+    - {kind: notification, date: 2027-08-21, tz: AoE, status: estimated}
+    - {kind: camera, date: 2027-08-29, tz: AoE, status: estimated}
+
+- venue: naacl
+  year: 2025
+  location: Albuquerque, USA
+  start: 2025-04-29
+  end: 2025-05-04
+  status: confirmed
+  url: https://2025.naacl.org/
+  source: https://2025.naacl.org/
+  notes: "Main conference Apr 30-May 2, tutorials/workshops May 3-4. No NAACL in 2026 (ACL 2026 and EACL 2026 only)."
+  dates:
+    - {kind: arr, date: 2024-10-15, tz: AoE, status: confirmed}
+
+- venue: naacl
+  year: 2027
+  location: San Francisco, USA
+  start: 2027-06-01
+  end: 2027-06-05
+  status: confirmed
+  url: https://2027.naacl.org/
+  source: https://2027.naacl.org/calls/main_conference_papers/
+  notes: "NAACL skipped 2026. Same October ARR cycle is shared with COLING 2027; authors pick NAACL or COLING at commitment. Main ARR deadline has passed, but commitment (Dec 23 2026) and the system-demo deadline (Dec 4 2026, direct submission, demo notification Feb 10 / camera-ready Mar 3 2027) are still ahead. Industry track deadline is shown as Oct 31 and/or Nov 13 2026 on the site (unclear)."
+  dates:
+    - {kind: arr, date: 2026-10-12, tz: AoE, status: confirmed}
+    - {kind: commitment, date: 2026-12-23, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2027-02-10, tz: AoE, status: confirmed}
+    - {kind: camera, date: 2027-03-03, tz: AoE, status: confirmed}
+    - {kind: other, label: "System demo submission deadline", date: 2026-12-04, tz: AoE, status: confirmed}
+
+- venue: naacl
+  year: 2028
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://naacl.org/
+  source: https://2027.naacl.org/
+  notes: "SPECULATIVE: no NAACL 2028 host/dates announced and existence of an edition is unconfirmed (NAACL skipped 2026). Included only because NAACL 2027's ARR deadline has already passed. If it runs, ARR deadline would likely be mid-October (Oct 15 2024, Oct 12 2026)."
+  dates:
+    - {kind: arr, date: 2027-10-11, tz: AoE, status: estimated}
+
+- venue: eacl
+  year: 2026
+  location: Rabat, Morocco
+  start: 2026-03-24
+  end: 2026-03-29
+  status: confirmed
+  url: https://2026.eacl.org/
+  source: https://2026.eacl.org/
+  notes: " No EACL in 2025."
+  dates:
+    - {kind: commitment, date: 2025-12-14, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-01-03, tz: AoE, status: confirmed}
+
+- venue: eacl
+  year: 2027
+  location: Athens, Greece
+  start: 2027-03-09
+  end: 2027-03-14
+  status: confirmed
+  url: https://2027.eacl.org/
+  source: https://2027.eacl.org/calls/papers/
+  notes: "March 9-14 is the main conference; workshop/tutorial dates TBD on the site. The location is given on the main page and ACL events listings. ARR deadline already passed."
+  dates:
+    - {kind: arr, date: 2026-08-03, tz: AoE, status: confirmed}
+    - {kind: commitment, date: 2026-10-11, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-11-12, tz: AoE, status: confirmed}
+    - {kind: camera, date: 2026-11-26, tz: AoE, status: confirmed}
+
+- venue: eacl
+  year: 2028
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://eacl.org/conferences
+  source: https://2027.eacl.org/
+  notes: "SPECULATIVE: no EACL 2028 host/dates found and existence unconfirmed (EACL skipped 2025). Included because EACL 2027's ARR deadline already passed. If it runs, the ARR deadline would likely be the early-August cycle (Aug 3 2026)."
+  dates:
+    - {kind: arr, date: 2027-08-02, tz: AoE, status: estimated}
+
+- venue: coling
+  year: 2025
+  location: Abu Dhabi, UAE
+  start: 2025-01-19
+  end: 2025-01-24
+  status: confirmed
+  url: https://coling2025.org/
+  source: https://coling2025.org/
+  notes: " No COLING in 2026."
+  dates:
+    - {kind: paper, label: "Direct submission", date: 2024-09-16, tz: AoE, status: confirmed}
+    - {kind: commitment, date: 2024-10-20, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2024-11-29, tz: AoE, status: confirmed}
+
+- venue: coling
+  year: 2027
+  location: Macau, China
+  start: 2027-05-09
+  end: 2027-05-14
+  status: confirmed
+  url: https://2027.coling-iccl.org/
+  source: https://2027.coling-iccl.org/
+  notes: "32nd COLING; virtual days May 6-7, main conference May 9-14. COLING skipped 2026. Uses the Oct ARR cycle shared with NAACL 2027 (commit to one). ARR deadline already passed; commitment still ahead. Camera-ready not listed."
+  dates:
+    - {kind: arr, date: 2026-10-12, tz: AoE, status: confirmed}
+    - {kind: commitment, date: 2026-12-23, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2027-02-10, tz: AoE, status: confirmed}
+
+- venue: coling
+  year: 2028
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://www.aclweb.org/portal/events
+  source: https://2027.coling-iccl.org/
+  notes: "SPECULATIVE: no COLING 2028 announced; COLING has not run every year (2025, then 2027) so an edition in 2028 is unconfirmed. Included only because COLING 2027's ARR deadline has passed. Would likely use an ARR cycle around Oct 2027."
+  dates:
+    - {kind: arr, date: 2027-10-11, tz: AoE, status: estimated}
+
+# ---------------------------------------------------------------- ML
+- venue: neurips
+  year: 2025
+  location: San Diego, USA
+  start: 2025-12-02
+  end: 2025-12-07
+  status: confirmed
+  url: https://neurips.cc/Conferences/2025
+  source: https://neurips.cc/Conferences/2025/Dates
+  notes: "Main San Diego site: Expo/tutorials Dec 2, main Dec 3-5, workshops Dec 6-7. Satellite: Mexico City (Hilton Reforma) Nov 30-Dec 5, per official site. Separate Copenhagen EurIPS (not NeurIPS-run) Dec 2-7 (unverified)."
+  dates:
+    - {kind: abstract, date: 2025-05-11, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2025-05-15, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2025-09-18, tz: AoE, status: confirmed}
+    - {kind: camera, date: 2025-10-23, tz: AoE, status: confirmed}
+
+- venue: neurips
+  year: 2026
+  location: Sydney, Australia
+  start: 2026-12-06
+  end: 2026-12-12
+  status: confirmed
+  url: https://neurips.cc/Conferences/2026
+  source: https://neurips.cc/Conferences/2026/Dates
+  notes: "MULTI-SITE. Sydney: expo Dec 6, tutorials Dec 7-10, main conference Dec 11-12 (workshops/competitions follow). Satellites: Atlanta (main + tutorials Dec 9-12, workshops Dec 12-13) and Paris (main + tutorials Dec 9-11, workshops Dec 12-13). Not yet ended. Notification date taken from the Evaluations and Datasets column of the dates page, assumed same for main track."
+  dates:
+    - {kind: abstract, date: 2026-05-04, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2026-05-06, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-09-24, tz: AoE, status: estimated}
+
+- venue: neurips
+  year: 2027
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://neurips.cc/Conferences/FutureMeetings
+  source: https://neurips.cc/Conferences/FutureMeetings
+  notes: "Official future meetings page: 2027 -- Europe (city and dates not announced); 2028 -- Western United States. Event expected early/mid December. Deadlines estimated from early/mid May: May 11/15 in 2025, May 4/6 in 2026."
+  dates:
+    - {kind: abstract, date: 2027-05-10, tz: AoE, status: estimated}
+    - {kind: paper, date: 2027-05-12, tz: AoE, status: estimated}
+    - {kind: notification, date: 2027-09-23, tz: AoE, status: estimated}
+
+- venue: neurips-ed
+  year: 2025
+  location: San Diego, USA
+  start: 2025-12-02
+  end: 2025-12-07
+  status: confirmed
+  url: https://neurips.cc/Conferences/2025
+  source: https://neurips.cc/Conferences/2025/Dates
+  notes: "Track was called 'Datasets and Benchmarks' in 2025. Same event as main conference (San Diego; Mexico City satellite Nov 30-Dec 5)."
+  dates:
+    - {kind: abstract, date: 2025-05-11, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2025-05-15, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2025-09-18, tz: AoE, status: confirmed}
+
+- venue: neurips-ed
+  year: 2026
+  location: Sydney, Australia
+  start: 2026-12-06
+  end: 2026-12-12
+  status: confirmed
+  url: https://neurips.cc/Conferences/2026
+  source: https://neurips.cc/Conferences/2026/Dates
+  notes: "RENAMED: the dates page now calls the track 'Evaluations and Datasets' (formerly Datasets and Benchmarks); the page still shows a leftover 'Datasets and Benchmarks' section with a Nov 6 2026 camera-ready. Multi-site: Sydney plus Atlanta and Paris satellites (see neurips 2026)."
+  dates:
+    - {kind: abstract, date: 2026-05-04, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2026-05-06, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-09-24, tz: AoE, status: confirmed}
+    - {kind: camera, date: 2026-11-06, tz: AoE, status: confirmed}
+
+- venue: neurips-ed
+  year: 2027
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://neurips.cc/Conferences/FutureMeetings
+  source: https://neurips.cc/Conferences/FutureMeetings
+  notes: "Same event as NeurIPS 2027 (Europe, not announced). Deadlines assumed to mirror the main track as in 2025 and 2026. Track name may still be 'Evaluations and Datasets'."
+  dates:
+    - {kind: abstract, date: 2027-05-10, tz: AoE, status: estimated}
+    - {kind: paper, date: 2027-05-12, tz: AoE, status: estimated}
+    - {kind: notification, date: 2027-09-23, tz: AoE, status: estimated}
+
+- venue: icml
+  year: 2026
+  location: Seoul, South Korea
+  start: 2026-07-06
+  end: 2026-07-11
+  status: confirmed
+  url: https://icml.cc/Conferences/2026
+  source: https://icml.cc/Conferences/2026
+  notes: "COEX. Expo/tutorials Jul 6, main Jul 7-9, workshops Jul 10-11."
+  dates:
+    - {kind: abstract, date: 2026-01-23, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2026-01-28, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-04-30, tz: AoE, status: confirmed}
+
+- venue: icml
+  year: 2027
+  location: Rio de Janeiro, Brazil
+  start: 2027-07-31
+  end: 2027-08-06
+  status: confirmed
+  url: https://icml.cc/
+  source: https://icml.cc/
+  notes: "Riocentro. Expo Jul 31, tutorials Aug 1, main Aug 2-4, workshops Aug 5-6. Deadlines read from the icml.cc homepage; a search summary said the official CFP was not yet posted as of early Nov 2026 and one aggregator lists abstract Jan 16, so re-check."
+  dates:
+    - {kind: abstract, date: 2027-01-14, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2027-01-22, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2027-05-03, tz: AoE, status: confirmed}
+
+- venue: iclr
+  year: 2026
+  location: Rio de Janeiro, Brazil
+  start: 2026-04-23
+  end: 2026-04-27
+  status: confirmed
+  url: https://iclr.cc/Conferences/2026
+  source: https://iclr.cc/Conferences/2026/Dates
+  notes: "Riocentro. Main Apr 23-25, workshops Apr 26-27."
+  dates:
+    - {kind: abstract, date: 2025-09-19, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2025-09-24, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-01-25, tz: AoE, status: confirmed}
+
+- venue: iclr
+  year: 2027
+  location: California, USA
+  start: 2027-04-26
+  end: 2027-04-30
+  status: confirmed
+  url: https://iclr.cc/Conferences/2027
+  source: https://iclr.cc/Conferences/2027
+  notes: "Official site only says 'California' (image alt text suggests Moscone Center, San Francisco; venue not yet confirmed). Dates page shows main conference Apr 26-28, workshops Apr 29-30 (one fetch said 28-30). Submission deadlines already passed; review period Nov 5-18 2026 (rebuttal)."
+  dates:
+    - {kind: abstract, date: 2026-09-18, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2026-09-25, tz: AoE, status: confirmed}
+    - {kind: rebuttal, label: "Author-reviewer discussion period starts (ends Nov 18)", date: 2026-11-05, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-12-16, tz: AoE, status: confirmed}
+
+- venue: iclr
+  year: 2028
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://iclr.cc/Conferences/FutureMeetings
+  source: https://iclr.cc/Conferences/FutureMeetings
+  notes: "Not announced (official future meetings lists only 2027). Event expected late April 2028. Deadlines estimated from late-September pattern: Sep 27/Oct 1 2024, Sep 19/24 2025, Sep 18/25 2026."
+  dates:
+    - {kind: abstract, date: 2027-09-17, tz: AoE, status: estimated}
+    - {kind: paper, date: 2027-09-24, tz: AoE, status: estimated}
+    - {kind: notification, date: 2027-12-15, tz: AoE, status: estimated}
+
+- venue: colt
+  year: 2026
+  location: San Diego, USA
+  start: 2026-06-29
+  end: 2026-07-03
+  status: confirmed
+  url: https://learningtheory.org/colt2026/
+  source: https://learningtheory.org/colt2026/
+  notes: "Bahia Resort Hotel."
+  dates:
+    - {kind: paper, date: 2026-02-04, tz: AoE, status: confirmed}
+    - {kind: rebuttal, label: "Initial author response due", date: 2026-04-10, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-05-04, tz: AoE, status: confirmed}
+
+- venue: colt
+  year: 2027
+  location: Tokyo, Japan
+  start: 2027-06-28
+  end: 2027-07-02
+  status: confirmed
+  url: https://learningtheory.org/colt2027/
+  source: https://learningtheory.org/colt2027/cfp.html
+  notes: "40th COLT. Rebuttal expected Mar 29-Apr 2; notification on or before May 3."
+  dates:
+    - {kind: paper, date: 2027-01-29, tz: AoE, status: confirmed}
+    - {kind: rebuttal, label: "Expected rebuttal period starts (ends Apr 2)", date: 2027-03-29, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2027-05-03, tz: AoE, status: confirmed}
+
+- venue: aaai
+  year: 2026
+  location: Singapore, Singapore
+  start: 2026-01-20
+  end: 2026-01-27
+  status: confirmed
+  url: https://aaai.org/conference/aaai/aaai-26/
+  source: https://aaai.org/conference/aaai/aaai-26/submission-instructions/
+  notes: "Singapore EXPO. Dates from search summary of aaai.org pages (some page-to-page inconsistencies in paper/camera dates)."
+  dates:
+    - {kind: abstract, date: 2025-07-25, tz: UTC-12, status: confirmed}
+    - {kind: paper, date: 2025-08-01, tz: UTC-12, status: confirmed}
+    - {kind: notification, date: 2025-11-03, tz: UTC-12, status: confirmed}
+
+- venue: aaai
+  year: 2027
+  location: Montreal, Canada
+  start: 2027-02-16
+  end: 2027-02-23
+  status: confirmed
+  url: https://aaai.org/conference/aaai/aaai-27/
+  source: https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/
+  notes: "41st AAAI. Main-track submission deadlines already passed. Author feedback window listed inconsistently on the site (Oct 19-25 and Oct 24-31 2026). AI Alignment special track has separate dates (abstract Aug 14, paper Aug 21 2026)."
+  dates:
+    - {kind: abstract, date: 2026-07-21, tz: UTC-12, status: confirmed}
+    - {kind: paper, date: 2026-07-28, tz: UTC-12, status: confirmed}
+    - {kind: notification, label: "Phase 1 rejections", date: 2026-09-24, tz: UTC-12, status: confirmed}
+    - {kind: notification, label: "Final acceptance/rejection", date: 2026-11-30, tz: UTC-12, status: confirmed}
+    - {kind: camera, date: 2026-12-14, tz: UTC-12, status: confirmed}
+
+- venue: aaai
+  year: 2028
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://aaai.org/conference/aaai/
+  source: https://aaai.org/conference/aaai/
+  notes: "AAAI-28 not listed on the official page. Event expected January/February 2028. Deadlines estimated from late July pattern (Jul 25/Aug 1 2025, Jul 21/28 2026)."
+  dates:
+    - {kind: abstract, date: 2027-07-20, tz: UTC-12, status: estimated}
+    - {kind: paper, date: 2027-07-27, tz: UTC-12, status: estimated}
+    - {kind: notification, date: 2027-11-30, tz: UTC-12, status: estimated}
+
+- venue: ijcai
+  year: 2026
+  location: Bremen, Germany
+  start: 2026-08-15
+  end: 2026-08-21
+  status: confirmed
+  url: https://2026.ijcai.org/
+  source: https://2026.ijcai.org/?p=2117
+  notes: "IJCAI-ECAI 2026 (joint)."
+  dates:
+    - {kind: abstract, date: 2026-01-12, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2026-01-19, tz: AoE, status: confirmed}
+    - {kind: rebuttal, label: "Author response period starts (ends Apr 10)", date: 2026-04-07, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-04-29, tz: AoE, status: confirmed}
+
+- venue: ijcai
+  year: 2027
+  location: Kyoto, Japan
+  start: 2027-08-07
+  end: 2027-08-13
+  status: confirmed
+  url: https://www.ijcai.org/future_conferences
+  source: https://www.ijcai.org/future_conferences
+  notes: "MULTI-SITE: Kyoto Aug 7-13 plus a Hengqin, China component Aug 15-17 2027. Call for papers not yet published; deadlines estimated from IJCAI-ECAI 2026 (Jan 12/19). Aggregators list Jan 4 or Jan 15 2027 (unverified)."
+  dates:
+    - {kind: abstract, date: 2027-01-11, tz: AoE, status: estimated}
+    - {kind: paper, date: 2027-01-18, tz: AoE, status: estimated}
+    - {kind: notification, date: 2027-04-28, tz: AoE, status: estimated}
+
+- venue: aistats
+  year: 2026
+  location: Tangier, Morocco
+  start: 2026-05-02
+  end: 2026-05-05
+  status: confirmed
+  url: https://virtual.aistats.org/Conferences/2026
+  source: https://virtual.aistats.org/Conferences/2026
+  notes: ""
+  dates:
+    - {kind: notification, date: 2026-01-22, tz: AoE, status: confirmed}
+    - {kind: camera, date: 2026-03-31, tz: AoE, status: confirmed}
+
+- venue: aistats
+  year: 2027
+  location: Montreal, Canada
+  start: 2027-05-03
+  end: 2027-05-06
+  status: confirmed
+  url: https://virtual.aistats.org/Conferences/2027
+  source: https://virtual.aistats.org/Conferences/2027/SubmissionFAQ
+  notes: "Submission deadlines (from a search summary of the official site) already passed. Notification estimated from Jan 22 in 2026."
+  dates:
+    - {kind: abstract, date: 2026-09-29, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2026-10-06, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2027-01-21, tz: AoE, status: estimated}
+
+- venue: aistats
+  year: 2028
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://virtual.aistats.org/
+  source: https://virtual.aistats.org/Conferences/2027/SubmissionFAQ
+  notes: "Not announced. Expected early May 2028. Deadlines estimated from late Sep/early Oct 2026 pattern (Sep 29 abstract, Oct 6 paper)."
+  dates:
+    - {kind: abstract, date: 2027-09-28, tz: AoE, status: estimated}
+    - {kind: paper, date: 2027-10-05, tz: AoE, status: estimated}
+
+- venue: ecmlpkdd
+  year: 2026
+  location: Naples, Italy
+  start: 2026-09-07
+  end: 2026-09-11
+  status: confirmed
+  url: https://ecmlpkdd.org/2026/
+  source: https://ecmlpkdd.org/2026/submissions-research-track/
+  notes: "Dates/location from search summary of ECML PKDD 2026 CfP announcements."
+  dates:
+    - {kind: abstract, date: 2026-03-05, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2026-03-12, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-05-27, tz: AoE, status: confirmed}
+
+- venue: ecmlpkdd
+  year: 2027
+  location: Eindhoven, Netherlands
+  start: 2027-08-30
+  end: 2027-09-03
+  status: confirmed
+  url: https://ecmlpkdd.org/2027/
+  source: https://ecmlpkdd.org/2027/
+  notes: "Official page (updated 29 Oct 2026) says 30 Aug-3 Sep 2027; a search snippet of the same site said 20-24 Sep, so treat dates as slightly uncertain. No CfP deadlines published; estimated from 2026 (Thursdays in early/mid March)."
+  dates:
+    - {kind: abstract, date: 2027-03-04, tz: AoE, status: estimated}
+    - {kind: paper, date: 2027-03-11, tz: AoE, status: estimated}
+    - {kind: notification, date: 2027-05-26, tz: AoE, status: estimated}
+
+- venue: sdm
+  year: 2026
+  location: Salt Lake City, USA
+  start: 2026-11-19
+  end: 2026-11-20
+  status: confirmed
+  url: https://www.siam.org/conferences-events/siam-conferences/sdm26/
+  source: https://groups.google.com/g/ML-news/c/K0gI_9aldQg
+  notes: "Salt Palace; co-located with SIAM IS26 and MDS26 (week of Nov 16-20). siam.org returned 403, so dates come from the CfP mailing-list post."
+  dates:
+    - {kind: abstract, date: 2026-04-10, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2026-04-17, tz: AoE, status: confirmed}
+    - {kind: notification, label: "Early July 2026", date: 2026-07-06, tz: AoE, status: estimated}
+
+- venue: sdm
+  year: 2027
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://www.siam.org/conferences-events/siam-conferences/
+  source: https://groups.google.com/g/ML-news/c/K0gI_9aldQg
+  notes: "No SDM27 call found. SDM25 was May 2025 (deadline Oct 2024) but SDM26 moved to November (deadline April 2026); if SDM27 returns to spring the deadline would already have passed unannounced, so April 2027 deadline here assumes another autumn event (low confidence)."
+  dates:
+    - {kind: abstract, date: 2027-04-09, tz: AoE, status: estimated}
+    - {kind: paper, date: 2027-04-16, tz: AoE, status: estimated}
+
+# ---------------------------------------------------------------- data mining / IR / DB
+- venue: kdd
+  year: 2026
+  location: Jeju, South Korea
+  start: 2026-08-09
+  end: 2026-08-13
+  status: confirmed
+  url: https://kdd2026.kdd.org/
+  source: https://kdd2026.kdd.org/
+  notes: "ICC Jeju."
+  dates:
+    - {kind: abstract, label: "Cycle 1 (Jul 2025)", date: 2025-07-24, tz: AoE, status: confirmed}
+    - {kind: paper, label: "Cycle 1 (Jul 2025)", date: 2025-07-31, tz: AoE, status: confirmed}
+    - {kind: abstract, label: "Cycle 2 (Feb 2026)", date: 2026-02-01, tz: AoE, status: confirmed}
+    - {kind: paper, label: "Cycle 2 (Feb 2026)", date: 2026-02-08, tz: AoE, status: confirmed}
+    - {kind: notification, label: "Cycle 2", date: 2026-05-16, tz: AoE, status: confirmed}
+
+- venue: kdd
+  year: 2027
+  location: San Jose, USA
+  start: 2027-08-01
+  end: 2027-08-05
+  status: confirmed
+  url: https://kdd2027.kdd.org/
+  source: https://kdd2027.kdd.org/research-track-call-for-papers/
+  notes: "San Jose McEnery Convention Center. Two cycles: cycle 1 passed (notification Nov 14 2026); cycle 2 exact dates not published, estimated from Feb 1/Feb 8 in 2026 (site only mentions a 'February 2027 deadline'). Cycle 1 rebuttal Sep 29-Oct 13 2026."
+  dates:
+    - {kind: abstract, label: "Cycle 1", date: 2026-07-19, tz: AoE, status: confirmed}
+    - {kind: paper, label: "Cycle 1", date: 2026-07-26, tz: AoE, status: confirmed}
+    - {kind: notification, label: "Cycle 1", date: 2026-11-14, tz: AoE, status: confirmed}
+    - {kind: abstract, label: "Cycle 2", date: 2027-01-31, tz: AoE, status: estimated}
+    - {kind: paper, label: "Cycle 2", date: 2027-02-07, tz: AoE, status: estimated}
+    - {kind: notification, label: "Cycle 2", date: 2027-05-15, tz: AoE, status: estimated}
+
+- venue: sigir
+  year: 2026
+  location: Melbourne, Australia
+  start: 2026-07-20
+  end: 2026-07-24
+  status: confirmed
+  url: https://sigir2026.org/
+  source: https://conferenceinc.net/event/49th-international-acm-sigir-conference-research-development-melbourne-2026/
+  notes: "Melbourne Convention and Exhibition Centre; ICTIR Jul 25. Source is a third-party listing (official site did not load); not independently confirmed on sigir2026.org."
+  dates: []
+
+- venue: sigir
+  year: 2027
+  location: San Jose, USA
+  start: 2027-07-19
+  end: 2027-07-24
+  status: confirmed
+  url: https://sigir2027.org/
+  source: https://sigir2027.org/
+  notes: "50th SIGIR; Signia by Hilton San Jose. Tutorials Jul 19, main Jul 20-22, workshops Jul 23, ICTIR Jul 24."
+  dates:
+    - {kind: abstract, date: 2027-01-14, tz: AoE, status: confirmed}
+    - {kind: paper, date: 2027-01-21, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2027-04-05, tz: AoE, status: confirmed}
+
+- venue: icdm
+  year: 2026
+  location: Shenyang, China
+  start: 2026-11-12
+  end: 2026-11-15
+  status: confirmed
+  url: https://www3.cs.stonybrook.edu/~icdm2026/
+  source: https://www3.cs.stonybrook.edu/~icdm2026/calls/list.htm
+  notes: ""
+  dates:
+    - {kind: paper, date: 2026-06-06, tz: AoE, status: confirmed}
+    - {kind: notification, date: 2026-08-16, tz: AoE, status: confirmed}
+    - {kind: camera, date: 2026-09-09, tz: AoE, status: confirmed}
+
+- venue: icdm
+  year: 2027
+  location: Brisbane, Australia
+  start: 2027-11-15
+  end: 2027-11-18
+  status: estimated
+  url: https://www.beri.net/events/ieee-icdm-2027
+  source: https://www.beri.net/events/ieee-icdm-2027
+  notes: "Only an aggregator lists Brisbane, Nov 15-18 2027; no official ICDM 2027 site found. Deadlines are the 2026 pattern (early June paper, mid-Aug notification), copied by the aggregator."
+  dates:
+    - {kind: paper, date: 2027-06-06, tz: AoE, status: estimated}
+    - {kind: notification, date: 2027-08-16, tz: AoE, status: estimated}
+    - {kind: camera, date: 2027-09-09, tz: AoE, status: estimated}
+
+- venue: icde
+  year: 2026
+  location: Montreal, Canada
+  start: 2026-05-04
+  end: 2026-05-08
+  status: confirmed
+  url: https://icde2026.github.io/
+  source: https://icde2026.github.io/
+  notes: ""
+  dates: []
+
+- venue: icde
+  year: 2027
+  location: Copenhagen, Denmark
+  start: 2027-05-17
+  end: 2027-05-21
+  status: confirmed
+  url: https://icde2027.github.io/
+  source: https://icde2027.github.io/cf-research-papers.html
+  notes: "43rd ICDE. Two rounds; both submission deadlines have passed (round 2 was Nov 11 2026). All deadlines 17:00 PT; notifications are approximate."
+  dates:
+    - {kind: paper, label: "Round 1", date: 2026-06-11, time: "17:00", tz: PT, status: confirmed}
+    - {kind: notification, label: "Round 1", date: 2026-09-10, tz: PT, status: confirmed}
+    - {kind: paper, label: "Round 2", date: 2026-11-11, time: "17:00", tz: PT, status: confirmed}
+    - {kind: notification, label: "Round 2", date: 2027-02-10, tz: PT, status: confirmed}
+    - {kind: camera, label: "Round 2", date: 2027-03-10, tz: PT, status: confirmed}
+
+- venue: icde
+  year: 2028
+  location: null
+  start: null
+  end: null
+  status: estimated
+  url: https://icde2027.github.io/
+  source: https://icde2027.github.io/cf-research-papers.html
+  notes: "Not announced. Expected ~May 2028. Rounds estimated from ICDE 2027 (Jun 11 and Nov 11 2026); 2026 edition round 1 was Oct 2025 so the schedule shifts between years."
+  dates:
+    - {kind: paper, label: "Round 1", date: 2027-06-10, time: "17:00", tz: PT, status: estimated}
+    - {kind: paper, label: "Round 2", date: 2027-11-10, time: "17:00", tz: PT, status: estimated}

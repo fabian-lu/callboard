@@ -1,0 +1,27 @@
+# Runs behind the shared nginx-proxy on the IONOS box (see ionos_christoph_server).
+#   cp .env.example .env   # set real tokens
+#   docker compose up -d --build
+services:
+  venues:
+    build: .
+    container_name: venues-web
+    restart: unless-stopped
+    expose:
+      - "8000"
+    env_file: .env
+    environment:
+      VIRTUAL_HOST: ${VENUES_HOST:-venues.cafe-ai.de}
+      VIRTUAL_PORT: "8000"
+      LETSENCRYPT_HOST: ${VENUES_HOST:-venues.cafe-ai.de}
+    volumes:
+      - venues-data:/data
+    networks:
+      - proxy-net
+
+volumes:
+  venues-data:
+
+networks:
+  proxy-net:
+    external: true
+    name: proxy-net

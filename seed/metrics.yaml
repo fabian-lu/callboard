@@ -1,0 +1,262 @@
+# Acceptance rates, Google Scholar h5-index, and example papers for venues not covered in venues.yaml.
+# Researched 2026-11-21. Merged into venues at seed time (venues.yaml wins on conflicts).
+acl:
+  acceptance:
+    rate: 0.189
+    year: 2026
+    source: https://aclanthology.org/2026.acl-long.0/
+  h5: 236
+  h5_source: Google Scholar Metrics 2025
+emnlp:
+  acceptance:
+    rate: 0.1531
+    year: 2026
+    source: https://aclanthology.org/2026.emnlp-main.0/
+  h5: 218
+  h5_source: Google Scholar Metrics 2025
+naacl:
+  acceptance:
+    rate: 0.22
+    year: 2025
+    source: https://aclanthology.org/2025.naacl-long.0/
+  h5: 126
+  h5_source: Google Scholar Metrics 2025
+eacl:
+  acceptance:
+    rate: 0.202
+    year: 2026
+    source: https://aclanthology.org/2026.eacl-long.0/
+  h5: 77
+  h5_source: Google Scholar Metrics 2025
+coling:
+  acceptance:
+    rate: 0.301
+    year: 2025
+    source: https://aclanthology.org/2025.coling-main.0/
+  h5: 81
+  h5_source: Google Scholar Metrics 2025
+  examples:
+  - title: Constructing A Multi-hop QA Dataset for Comprehensive Evaluation of Reasoning Steps
+    authors: Ho et al.
+    year: 2020
+    url: https://aclanthology.org/2020.coling-main.580/
+  - title: 'IndoLEM and IndoBERT: A Benchmark Dataset and Pre-trained Language Model for Indonesian NLP'
+    authors: Koto et al.
+    year: 2020
+    url: https://aclanthology.org/2020.coling-main.66/
+  - title: 'CLUE: A Chinese Language Understanding Evaluation Benchmark'
+    authors: Xu et al.
+    year: 2020
+    url: https://aclanthology.org/2020.coling-main.419/
+neurips:
+  acceptance:
+    rate: 0.2452
+    year: 2025
+    source: https://blog.neurips.cc/2025/09/30/reflections-on-the-2025-review-process-from-the-program-committee-chairs/
+  h5: 371
+  h5_source: Google Scholar Metrics 2025
+icml:
+  acceptance:
+    rate: 0.266
+    year: 2026
+    source: https://aip.riken.jp/news/icml2026/
+  h5: 272
+  h5_source: Google Scholar Metrics 2025
+iclr:
+  acceptance:
+    rate: 0.274
+    year: 2026
+    source: https://media.iclr.cc/Conferences/ICLR2026/ICLR2026_Fact_Sheet.pdf
+  h5: 362
+  h5_source: Google Scholar Metrics 2025
+colt:
+  acceptance:
+    rate: 0.299
+    year: 2025
+    source: https://csconfstats.xoveexu.com/conferences/colt/
+  h5: 74
+  h5_source: Google Scholar Metrics 2025
+aaai:
+  acceptance:
+    rate: 0.176
+    year: 2026
+    source: https://csconfstats.xoveexu.com/conferences/aaai/
+  h5: 232
+  h5_source: Google Scholar Metrics 2025
+ijcai:
+  acceptance:
+    rate: 0.136
+    year: 2026
+    source: https://csconfstats.xoveexu.com/conferences/ijcai/2026/
+  h5: 136
+  h5_source: Google Scholar Metrics 2025
+aistats:
+  acceptance:
+    rate: 0.281
+    year: 2026
+    source: https://csconfstats.xoveexu.com/conferences/aistats/
+  h5: 101
+  h5_source: Google Scholar Metrics 2025
+ecmlpkdd:
+  acceptance:
+    rate: 0.2435
+    year: 2026
+    source: https://www.jpc.de/jpcng/books/detail/-/art/machine-learning-and-knowledge-discovery-in-databases-research-track/hnum/12907751
+  h5: 41
+  h5_source: Google Scholar Metrics 2025
+  examples:
+  - title: 'Single-Path NAS: Designing Hardware-Efficient ConvNets in Less Than 4 Hours'
+    authors: Stamoulis et al.
+    year: 2019
+    url: https://doi.org/10.1007/978-3-030-46147-8_29
+  - title: Interpretable Counterfactual Explanations Guided by Prototypes
+    authors: Van Looveren & Klaise
+    year: 2021
+    url: https://doi.org/10.1007/978-3-030-86520-7_40
+  - title: 'No More Strided Convolutions or Pooling: A New CNN Building Block for Low-Resolution Images and Small Objects'
+    authors: Sunkara & Luo
+    year: 2022
+    url: https://doi.org/10.1007/978-3-031-26409-2_27
+sdm:
+  acceptance:
+    rate: 0.26
+    year: 2026
+    source: https://clas.ucdenver.edu/newsroom/node/465
+  h5: 36
+  h5_source: Google Scholar Metrics 2025
+  examples:
+  - title: Deep Anomaly Detection on Attributed Networks
+    authors: Ding et al.
+    year: 2019
+    url: https://doi.org/10.1137/1.9781611975673.67
+  - title: 'Physics Guided RNNs for Modeling Dynamical Systems: A Case Study in Simulating Lake Temperature Profiles'
+    authors: Jia et al.
+    year: 2019
+    url: https://doi.org/10.1137/1.9781611975673.63
+  - title: Random Features Strengthen Graph Neural Networks
+    authors: Sato et al.
+    year: 2021
+    url: https://doi.org/10.1137/1.9781611976700.38
+kdd:
+  acceptance:
+    rate: 0.185
+    year: 2026
+    source: https://csconfstats.xoveexu.com/conferences/kdd/
+  h5: 124
+  h5_source: Google Scholar Metrics 2025
+sigir:
+  acceptance:
+    rate: 0.183
+    year: 2026
+    source: https://csconfstats.xoveexu.com/conferences/sigir/
+  h5: 123
+  h5_source: Google Scholar Metrics 2025
+icdm:
+  acceptance:
+    rate: 0.224
+    year: 2025
+    source: https://dm.cs.univie.ac.at/news-events/detail/news/3-papers-accepted-at-icdm-2025
+  h5: 49
+  h5_source: Google Scholar Metrics 2025
+  examples:
+  - title: Multivariate Time-Series Anomaly Detection via Graph Attention Network
+    authors: Zhao et al.
+    year: 2020
+    url: https://doi.org/10.1109/icdm50108.2020.00093
+  - title: A Semi-Supervised Graph Attentive Network for Financial Fraud Detection
+    authors: Wang et al.
+    year: 2019
+    url: https://doi.org/10.1109/icdm.2019.00070
+  - title: 'COPOD: Copula-Based Outlier Detection'
+    authors: Li et al.
+    year: 2020
+    url: https://doi.org/10.1109/icdm50108.2020.00135
+icde:
+  acceptance:
+    rate: 0.198
+    year: 2025
+    source: https://csconfstats.xoveexu.com/conferences/icde/
+  h5: 82
+  h5_source: Google Scholar Metrics 2025
+  examples:
+  - title: 'Federated Learning on Non-IID Data Silos: An Experimental Study'
+    authors: Li et al.
+    year: 2022
+    url: https://doi.org/10.1109/icde53745.2022.00077
+  - title: Contrastive Learning for Sequential Recommendation
+    authors: Xie et al.
+    year: 2022
+    url: https://doi.org/10.1109/icde53745.2022.00099
+  - title: Collecting and Analyzing Multidimensional Data with Local Differential Privacy
+    authors: Wang et al.
+    year: 2019
+    url: https://doi.org/10.1109/icde.2019.00063
+aos:
+  h5: 82
+  h5_source: Google Scholar Metrics 2025
+jasa:
+  h5: 82
+  h5_source: Google Scholar Metrics 2025
+jrssb:
+  h5: 57
+  h5_source: Google Scholar Metrics 2025
+biometrika:
+  h5: 48
+  h5_source: Google Scholar Metrics 2025
+  examples:
+  - title: Quasi-oracle estimation of heterogeneous treatment effects
+    authors: Nie & Wager
+    year: 2021
+    url: https://doi.org/10.1093/biomet/asaa076
+  - title: Multivariate output analysis for Markov chain Monte Carlo
+    authors: Vats et al.
+    year: 2019
+    url: https://doi.org/10.1093/biomet/asz002
+  - title: Combining p-values via averaging
+    authors: Vovk & Wang
+    year: 2020
+    url: https://doi.org/10.1093/biomet/asaa027
+jcgs:
+  h5: 45
+  h5_source: Google Scholar Metrics 2025
+  examples:
+  - title: Efficient Algorithms for Bayesian Nearest Neighbor Gaussian Processes
+    authors: Finley et al.
+    year: 2019
+    url: https://doi.org/10.1080/10618600.2018.1537924
+  - title: Scalable Visualization Methods for Modern Generalized Additive Models
+    authors: Fasiolo et al.
+    year: 2020
+    url: https://doi.org/10.1080/10618600.2019.1629942
+  - title: The Automatic Construction of Bootstrap Confidence Intervals
+    authors: Efron & Narasimhan
+    year: 2020
+    url: https://doi.org/10.1080/10618600.2020.1714633
+jss:
+  h5: 54
+  h5_source: Google Scholar Metrics 2025
+csda:
+  h5: 32
+  h5_source: Google Scholar Metrics 2025
+  examples:
+  - title: Benchmark for filter methods for feature selection in high-dimensional classification data
+    authors: Bommert et al.
+    year: 2020
+    url: https://doi.org/10.1016/j.csda.2019.106839
+  - title: 'Uncertainty quantification using Bayesian neural networks in classification: Application to biomedical image segmentation'
+    authors: Kwon et al.
+    year: 2020
+    url: https://doi.org/10.1016/j.csda.2019.106816
+  - title: A new correlation coefficient between categorical, ordinal and interval variables with Pearson characteristics
+    authors: Baak et al.
+    year: 2020
+    url: https://doi.org/10.1016/j.csda.2020.107043
+aoas:
+  h5: 45
+  h5_source: Google Scholar Metrics 2025
+jmlr:
+  h5: 130
+  h5_source: Google Scholar Metrics 2025
+tacl:
+  h5: 96
+  h5_source: Google Scholar Metrics 2025
