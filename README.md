@@ -36,6 +36,9 @@ The SQLite DB (`data/venues.db`) is created and seeded from `seed/` on first sta
 
 ## Deploy (IONOS box, behind the shared nginx-proxy)
 
+Live at https://venues.cafe-ai.de. On the server the app is the git repo `/srv/venues` (owned by `hermes`, who can
+also change and redeploy it; see `hermes/venues-site-dev/SKILL.md`). First-time setup:
+
 ```bash
 cp .env.example .env      # real tokens: python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 docker compose up -d --build
