@@ -22,48 +22,41 @@ Hermes gets two skills:
 | Database | Docker volume `venues_venues-data` (not in git, survives rebuilds) |
 | Skills (source) | `/srv/venues/hermes/venue-tracker/`, `/srv/venues/hermes/venues-site-dev/` |
 
-## One-time setup (≈ 5 minutes)
+## One-time setup: from the dashboard, no terminal (≈ 3 minutes)
 
-Log in and become the `hermes` user:
+Hermes reads its API token straight from `/srv/venues/.env` (it owns that folder), so no key needs entering.
+
+**1. Install the skills.** Dashboard → **Chat** (or Telegram), send:
+
+> Install the two skills in /srv/venues/hermes — copy the folders venue-tracker and venues-site-dev into
+> ~/.hermes/skills/research/ (create it if needed). Then list your skills to confirm both are there.
+
+**2. Reload.** Dashboard → **System** → Gateway → **Restart**, so all sessions and the scheduler see the new skills.
+Then check **Skills**: `venue-tracker` and `venues-site-dev` should be listed and enabled.
+
+**3. Create the weekly job.** Back in **Chat**, send:
+
+> Every Monday at 07:00, run the weekly venue check using the venue-tracker skill. Deliver to Telegram, and only
+> message me if something changed. Name the job venue-check.
+
+(Asking in chat lets Hermes attach the skill to the job properly. The **Cron** page can do the same with
+schedule `0 7 * * 1`, delivery Telegram, and a prompt starting "Load the venue-tracker skill and …".)
+
+**4. First run.** Dashboard → **Cron** → `venue-check` → **Trigger now**. Nothing has been checked yet, so the
+first runs have about 30 items to work through, 15 per run. Watch https://venues.cafe-ai.de → **Changes**.
+
+<details><summary>Same thing in a terminal</summary>
 
 ```bash
 ssh connect-christoph-ionos
 su - hermes
-```
-
-**1. Install both skills:**
-
-```bash
 mkdir -p ~/.hermes/skills/research
 cp -r /srv/venues/hermes/venue-tracker /srv/venues/hermes/venues-site-dev ~/.hermes/skills/research/
+hermes cron create "0 7 * * 1" "Run the weekly venue check." --name venue-check --skill venue-tracker --deliver telegram
+exit; systemctl restart hermes-gateway
+su - hermes -c "hermes cron run venue-check"
 ```
-
-**2. Give Hermes its API token.** This copies the `hermes` token from the app's `.env` into Hermes' secret store.
-The model never sees it.
-
-```bash
-echo "VENUES_API_TOKEN=$(grep -o 'hermes:[^,]*' /srv/venues/.env | cut -d: -f2)" >> ~/.hermes/.env
-exit                                   # back to root
-systemctl restart hermes-gateway       # picks up the new env + skills
-su - hermes
-```
-
-**3. Create the weekly job** (Mondays 07:00; reports to Telegram only when something changed):
-
-```bash
-hermes cron create "0 7 * * 1" "Run the weekly venue check." \
-  --name venue-check --skill venue-tracker --deliver telegram
-hermes cron list
-```
-
-**4. Run it once now.** Nothing has been checked yet, so the first runs have about 30 items to work through,
-15 per run.
-
-```bash
-hermes cron run venue-check
-```
-
-Afterwards, https://venues.cafe-ai.de → **Changes** shows every edit by `hermes` with its source link.
+</details>
 
 ## Using it
 
@@ -89,6 +82,6 @@ Just talk to Hermes on Telegram:
 ## If something looks off
 
 - **No Telegram messages.** Normal when nothing changed, because Hermes replies `[SILENT]`. Check the Changes tab.
-- **`401` in a run.** The token in `~hermes/.hermes/.env` doesn't match `/srv/venues/.env`. Redo step 2 and restart the gateway.
+- **`401` in a run.** The token in `/srv/venues/.env` was changed or removed. The `hermes:` entry must exist, and after changing it run `docker compose up -d`.
 - **Site down after a code change.** As `hermes`: `cd /srv/venues && git revert --no-edit HEAD && docker compose up -d --build`.
 - **Hermes can't search the web.** Run `hermes doctor` and check that the web tools are enabled.

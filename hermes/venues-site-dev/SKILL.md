@@ -61,6 +61,8 @@ BEFORE=$(git rev-parse --short HEAD)
    docker rm -f venues-preview
    ```
    For backend changes also exercise the endpoint you touched against the preview (use token `preview`).
+   For visual changes, if you have a browser tool, open `http://127.0.0.1:8079` (and a ~390px-wide viewport for
+   phones) and look at it before removing the preview.
 4. **Commit**: `git add -A && git commit -m "<what and why, one line>"` (never `git add .env`; it is gitignored).
 5. **Deploy and verify**:
    ```bash

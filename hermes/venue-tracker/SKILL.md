@@ -5,11 +5,6 @@ version: 1.1.0
 metadata:
   hermes:
     tags: [research, academia, conferences, deadlines]
-required_environment_variables:
-  - name: VENUES_API_TOKEN
-    prompt: "Bearer token for the venues API (the hermes:<token> entry in the app's VENUES_API_TOKENS)"
-    help: "It is in the venues app's .env on the server (line VENUES_API_TOKENS=hermes:<token>,...)."
-    required_for: "writing changes"
 ---
 
 # Venue tracker
@@ -33,8 +28,15 @@ camera-ready).
 
 ## Quick Reference
 
-`BASE=${VENUES_API_URL:-https://venues.cafe-ai.de}`. Reads are public; writes need
-`-H "Authorization: Bearer $VENUES_API_TOKEN"`. Full schema: `$BASE/api/openapi.json` (docs at `/api/docs`).
+Start every shell session with these two lines. Reads are public; writes need the bearer token, which lives in the
+app's `.env` on this same server (you own `/srv/venues`). **Never echo or print `$TOKEN`.**
+
+```bash
+BASE=${VENUES_API_URL:-https://venues.cafe-ai.de}
+TOKEN=${VENUES_API_TOKEN:-$(grep -o 'hermes:[^,]*' /srv/venues/.env | cut -d: -f2)}
+```
+
+Full schema: `$BASE/api/openapi.json` (docs at `/api/docs`).
 
 | What | Call |
 |---|---|
@@ -53,10 +55,9 @@ dates of the same kind apart (`"Cycle 2"`, `"Round 1"`, `"Phase 1 rejections"`) 
 "next deadline". `tz` defaults to `AoE`; `time` is `HH:MM` (omit = 23:59).
 
 ```bash
-BASE=${VENUES_API_URL:-https://venues.cafe-ai.de}
 # The ICML 2027 CFP is out: confirm two dates, keep everything else as is
 curl -sS -X PATCH "$BASE/api/venues/icml/editions/2027" \
-  -H "Authorization: Bearer $VENUES_API_TOKEN" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"source": "https://icml.cc/Conferences/2027/CallForPapers", "reason": "CFP published",
        "location": "Rio de Janeiro, Brazil", "status": "confirmed", "start": "2027-07-31", "end": "2027-08-06",
        "url": "https://icml.cc/Conferences/2027",
@@ -64,7 +65,7 @@ curl -sS -X PATCH "$BASE/api/venues/icml/editions/2027" \
                  {"kind": "paper", "date": "2027-01-21", "status": "confirmed"}]}'
 # Nothing new on the official page
 curl -sS -X POST "$BASE/api/venues/icml/editions/2027/verify" \
-  -H "Authorization: Bearer $VENUES_API_TOKEN" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"source": "https://icml.cc/"}'
 ```
 
