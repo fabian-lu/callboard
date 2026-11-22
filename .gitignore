@@ -9,3 +9,5 @@ node_modules/
 web/.env.local
 *.db
 web/tsconfig.tsbuildinfo
+.env.bak
+*.bak
