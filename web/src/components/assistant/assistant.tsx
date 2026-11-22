@@ -310,11 +310,66 @@ function Context() {
   return null;
 }
 
+const DEFAULT_WIDTH = 440;
+const clampWidth = (w: number) => Math.round(Math.max(340, Math.min(w, Math.min(1100, window.innerWidth * 0.9))));
+
+/** Drag the left edge of the assistant panel to resize it; double-click resets. The width is remembered. */
+function ResizeHandle({ width, onChange }: { width: number; onChange: (w: number, done?: boolean) => void }) {
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize the assistant panel"
+      title="Drag to resize · double-click to reset"
+      onDoubleClick={() => onChange(DEFAULT_WIDTH, true)}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        const el = e.currentTarget;
+        el.setPointerCapture(e.pointerId);
+        document.body.style.userSelect = "none";
+        const move = (ev: PointerEvent) => onChange(clampWidth(window.innerWidth - ev.clientX));
+        const up = (ev: PointerEvent) => {
+          el.releasePointerCapture(ev.pointerId);
+          el.removeEventListener("pointermove", move);
+          el.removeEventListener("pointerup", up);
+          document.body.style.userSelect = "";
+          onChange(clampWidth(window.innerWidth - ev.clientX), true);
+        };
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerup", up);
+      }}
+      style={{ right: width - 5 }}
+      className="group fixed top-0 bottom-0 z-[1300] hidden w-[10px] cursor-col-resize md:block"
+    >
+      <span className="absolute top-1/2 left-1/2 h-12 w-1 -translate-x-1/2 -translate-y-1/2 bg-[var(--input)] transition-colors group-hover:bg-black" />
+    </div>
+  );
+}
+
 export function AssistantShell({ children }: { children: React.ReactNode }) {
   const { user } = useSession();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { current } = useAssistantModel(!!user);
+  // the sidebar only renders in the browser (after the session loads), so reading storage here is safe
+  const [width, setWidth] = useState(() => {
+    if (typeof window === "undefined") return DEFAULT_WIDTH;
+    try {
+      const saved = Number(localStorage.getItem("callboard:assistant-width"));
+      return saved ? clampWidth(saved) : DEFAULT_WIDTH;
+    } catch {
+      return DEFAULT_WIDTH;
+    }
+  });
+  const resize = (w: number, done?: boolean) => {
+    setWidth(w);
+    if (done)
+      try {
+        localStorage.setItem("callboard:assistant-width", String(w));
+      } catch {
+        /* no storage */
+      }
+  };
   if (!user) return <AssistantContext.Provider value={null}>{children}</AssistantContext.Provider>;
   return (
     <CopilotKitProvider runtimeUrl="/api/copilotkit" credentials="include">
@@ -322,9 +377,11 @@ export function AssistantShell({ children }: { children: React.ReactNode }) {
         {children}
         <Tools />
         <Context />
+        {pathname !== "/welcome" && open && <ResizeHandle width={width} onChange={resize} />}
         {pathname !== "/welcome" && <CopilotSidebar
           agentId={current?.agent_id ?? "default"}
           attachments={attachmentsConfig}
+          width={width}
           open={open}
           onOpenChange={setOpen}
           labels={{

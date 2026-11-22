@@ -22,8 +22,10 @@ if [ -z "$key" ]; then
 fi
 printf "Admin email(s), comma-separated (e.g. you@hsbi.de): "
 read -r admins
+printf "Is this your own computer, for development (live reload when you edit code)? [Y/n] "
+read -r dev
 
-CB_KEY="$key" CB_ADMINS="$admins" python3 - <<'PY'
+CB_KEY="$key" CB_ADMINS="$admins" CB_DEV="$dev" python3 - <<'PY'
 import os, re, secrets
 vals = {
     "OLLAMA_API_KEY": os.environ["CB_KEY"].strip(),
@@ -37,6 +39,9 @@ lines = []
 for line in open(".env.example"):
     name = line.split("=", 1)[0]
     lines.append(f"{name}={fmt(vals[name])}\n" if not line.startswith("#") and name in vals else line)
+if os.environ.get("CB_DEV", "").strip().lower() not in ("n", "no"):
+    lines.append("\n# Development mode: code is mounted and reloads on save (remove this line on a server)\n")
+    lines.append("COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml\n")
 fd = os.open(".env", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)   # owner-only, never overwrites
 with os.fdopen(fd, "w") as f:
     f.writelines(lines)
