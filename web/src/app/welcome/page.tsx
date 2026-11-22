@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { z } from "zod";
-import { CopilotChat, useAgentContext, useFrontendTool } from "@copilotkit/react-core/v2";
+import { CopilotChat, useAgent, useAgentContext, useFrontendTool, UseAgentUpdate } from "@copilotkit/react-core/v2";
 import { Check, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container, Loading } from "@/components/page-header";
@@ -16,6 +16,7 @@ import { attachmentsConfig } from "@/components/assistant/attachments";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Character } from "@/components/character";
+import { AnimatedAvatar } from "@/components/animated-avatar";
 
 const STEPS = `You are running the welcome interview for a researcher who just created their Callboard account. Goal: a useful research profile and a first set of followed venues, in about five minutes.
 
@@ -105,6 +106,13 @@ function Preview() {
   );
 }
 
+/** The assistant next to the heading; it thinks while the interview runs. */
+function WelcomeAvatar() {
+  const { current } = useAssistantModel();
+  const { agent } = useAgent({ agentId: current?.agent_id ?? "default", updates: [UseAgentUpdate.OnRunStatusChanged] });
+  return <AnimatedAvatar size={96} thinking={agent.isRunning} className="hidden sm:block" />;
+}
+
 function Interview() {
   const router = useRouter();
   const { mutate } = useProfile();
@@ -163,7 +171,7 @@ export default function WelcomePage() {
     <Container className="py-8 md:py-12">
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="flex items-end gap-5">
-          <Character pose="avatar" size={96} motion="bob" className="hidden sm:block" />
+          <WelcomeAvatar />
           <div>
           <div className="kicker mb-2">Welcome{user.name ? `, ${user.name.split(" ")[0]}` : ""}</div>
           <h1 className="text-[34px] leading-tight font-bold sm:text-[44px]">Let&apos;s set up your view.</h1>

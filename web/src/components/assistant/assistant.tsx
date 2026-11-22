@@ -13,7 +13,7 @@ import {
   useFrontendTool,
   UseAgentUpdate,
 } from "@copilotkit/react-core/v2";
-import { Character } from "@/components/character";
+import { AnimatedAvatar } from "@/components/animated-avatar";
 import { AssistantContext } from "./assistant-context";
 import { attachmentsConfig } from "./attachments";
 import { CandidateCards, Done, parseResult, Working } from "./result-cards";
@@ -319,7 +319,7 @@ function AssistantHeader({ agentId, titleContent, closeButton }: { agentId: stri
   const busy = agent.isRunning;
   return (
     <div className="flex items-center gap-3 border-b border-border px-4 py-2.5">
-      <Character pose={busy ? "thinking" : "avatar"} size={44} motion={busy ? "think" : "none"} />
+      <AnimatedAvatar size={44} thinking={busy} />
       <div className="min-w-0 flex-1">
         {titleContent}
         <div className="text-[11.5px] text-muted-foreground">{busy ? "Looking into it…" : "Ask about venues, deadlines or your paper"}</div>

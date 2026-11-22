@@ -118,3 +118,22 @@
 @keyframes cb-think { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 @keyframes cb-pop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cb-anim { animation: none !important; } }
+
+/* Animated avatar (components/animated-avatar.tsx). Timings follow the Rive prototype:
+   a blink every 4 s; while thinking the eyes look up and the face flap falls every 0.8 s. */
+.cb-av .cb-av-eye, .cb-av .cb-av-flap { transform-box: fill-box; }
+.cb-av .cb-av-eye { transform-origin: 50% 50%; animation: cb-av-blink 4s linear infinite; }
+.cb-av .cb-av-flap { transform-origin: 50% 100%; }
+.cb-av .cb-av-pupil-l, .cb-av .cb-av-pupil-r { transition: transform 0.22s ease; }
+.cb-av[data-thinking] .cb-av-eye { animation: none; }
+.cb-av[data-thinking] .cb-av-pupil-l { transform: translate(58px, -115px); }
+.cb-av[data-thinking] .cb-av-pupil-r { transform: translate(155px, -115px); }
+.cb-av[data-thinking] .cb-av-flap { animation: cb-av-fall 0.8s infinite; }
+.cb-av[data-thinking] .cb-av-flap-face { animation: cb-av-shade 0.8s linear infinite; }
+@keyframes cb-av-blink { 0%, 81.6% { transform: scaleY(1); } 83.75% { transform: scaleY(0.08); } 87%, 100% { transform: scaleY(1); } }
+@keyframes cb-av-fall {
+  0%, 45.8% { transform: scaleY(1); animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35); }
+  79.2%, 100% { transform: scaleY(0.02); }
+}
+@keyframes cb-av-shade { 0%, 45.8% { fill: #1c1c1c; } 79.2%, 100% { fill: #3c3c3c; } }
+@media (prefers-reduced-motion: reduce) { .cb-av * { animation: none !important; transition: none !important; } }
