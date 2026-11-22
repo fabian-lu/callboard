@@ -315,7 +315,7 @@
                 <ExitState x="880" y="-120"/>
             </StateMachineLayer>
         </StateMachine>
-        <LinearAnimation loopValue="loop" fps="60" duration="240" name="Idle" id="0:30">
+        <LinearAnimation loopValue="loop" fps="60" duration="360" name="Idle" id="0:30">
             <KeyedObject objectId="0:10">
                 <KeyedProperty property="scaleY">
                     <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
@@ -329,33 +329,57 @@
             <KeyedObject objectId="0:11">
                 <KeyedProperty property="scaleY">
                     <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
-                    <KeyFrameDouble value="1" frame="196" interpolationType="linear"/>
-                    <KeyFrameDouble value="0.08" frame="201" interpolationType="linear"/>
-                    <KeyFrameDouble value="1" frame="209" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="125" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="133" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="288" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="293" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="301" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="312" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="317" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="325" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:13">
                 <KeyedProperty property="scaleY">
                     <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
-                    <KeyFrameDouble value="1" frame="196" interpolationType="linear"/>
-                    <KeyFrameDouble value="0.08" frame="201" interpolationType="linear"/>
-                    <KeyFrameDouble value="1" frame="209" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="125" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="133" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="288" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="293" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="301" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="312" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="317" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="325" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:16">
                 <KeyedProperty property="scaleY">
                     <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
-                    <KeyFrameDouble value="1" frame="196" interpolationType="linear"/>
-                    <KeyFrameDouble value="0.08" frame="201" interpolationType="linear"/>
-                    <KeyFrameDouble value="1" frame="209" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="125" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="133" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="288" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="293" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="301" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="312" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="317" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="325" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:18">
                 <KeyedProperty property="scaleY">
                     <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
-                    <KeyFrameDouble value="1" frame="196" interpolationType="linear"/>
-                    <KeyFrameDouble value="0.08" frame="201" interpolationType="linear"/>
-                    <KeyFrameDouble value="1" frame="209" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="125" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="133" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="288" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="293" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="301" interpolationType="hold"/>
+                    <KeyFrameDouble value="1" frame="312" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.08" frame="317" interpolationType="linear"/>
+                    <KeyFrameDouble value="1" frame="325" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:12">

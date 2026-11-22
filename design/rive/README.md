@@ -2,7 +2,7 @@
 
 `callboard-avatar/scene.rml` is the avatar rebuilt in Rive's text format (RML), with the motion the site now uses:
 
-- idle: a blink every 4 seconds
+- idle: three blinks every 6 seconds, one single and one double
 - `thinking = true` (a view model boolean): the eyes look up and the upper flap falls every 0.8 s, like a split-flap board
 
 The site does not load this file. On Rive's free plan every exported `.riv` starts with a 2–3 second RIVE splash screen, so the same motion is drawn in code instead: `web/src/components/animated-avatar.tsx` and the `cb-av-*` rules in `web/src/app/globals.css`. The timings there match this prototype.

@@ -31,12 +31,14 @@ def anim(name, aid, duration, body):
     return ([f'        <LinearAnimation loopValue="loop" fps="60" duration="{duration}" name="{name}" id="{aid}">'] + body
             + ['        </LinearAnimation>'])
 
-# Idle: face at rest, a blink a little after three seconds
+# Idle: three blinks every 6 s, a single one at 2 s and a double one near the end
 idle = []
 idle += ko("0:10", kp("scaleY", [(0, 1, "hold")]))
 idle += ko("0:15", kp("colorValue", [(0, "FF1C1C1C", "hold")], "KeyFrameColor"))
 for e in EYES:
-    idle += ko(e, kp("scaleY", [(0, 1, "hold"), (196, 1, "linear"), (201, 0.08, "linear"), (209, 1, "hold")]))
+    idle += ko(e, kp("scaleY", [(0, 1, "hold"), (120, 1, "linear"), (125, 0.08, "linear"), (133, 1, "hold"),
+                               (288, 1, "linear"), (293, 0.08, "linear"), (301, 1, "hold"),
+                               (312, 1, "linear"), (317, 0.08, "linear"), (325, 1, "hold")]))
 for p in PUPILS_L:
     idle += ko(p, kp("x", [(0, REST_L[0], "hold")]), kp("y", [(0, REST_L[1], "hold")]))
 for p in PUPILS_R:
@@ -85,7 +87,7 @@ sm = [
     '        </StateMachine>',
 ]
 
-out = sm + anim("Idle", "0:30", 240, idle) + anim("Think", "0:31", 48, think) + [
+out = sm + anim("Idle", "0:30", 360, idle) + anim("Think", "0:31", 48, think) + [
     '    </Artboard>',
     '',
     '    <ViewModel defaultInstanceId="0:42" name="Avatar" id="0:40">',
