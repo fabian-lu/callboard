@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -72,10 +73,12 @@ export function SiteHeader() {
                 }
               />
               <DropdownMenuContent align="end" className="w-60 rounded-none">
-                <DropdownMenuLabel className="font-normal">
-                  <div className="font-semibold text-foreground">{user.name || "Your account"}</div>
-                  <div className="truncate text-xs text-muted-foreground">{user.email}</div>
-                </DropdownMenuLabel>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="font-semibold text-foreground">{user.name || "Your account"}</div>
+                    <div className="truncate text-xs text-muted-foreground">{user.email}</div>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => router.push("/profile")}>
                   <UserIcon /> Research profile
