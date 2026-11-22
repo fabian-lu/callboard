@@ -4,3 +4,8 @@ data/
 .env
 .idea/
 .DS_Store
+node_modules/
+.next/
+web/.env.local
+*.db
+web/tsconfig.tsbuildinfo

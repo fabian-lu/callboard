@@ -1,0 +1,420 @@
+"""Pydantic schemas. These are also what the API docs (/api/docs) show to Hermes."""
+from __future__ import annotations
+
+from datetime import date as Date
+from typing import Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+Status = Literal["confirmed", "estimated"]
+Kind = Literal["conference", "journal", "track"]
+Area = Literal["nlp", "ml", "dm", "stats", "bench"]
+Tier = Literal["A*", "A", "B", "C", "unranked"]
+DateKind = Literal["abstract", "paper", "arr", "commitment", "rebuttal", "notification", "camera", "other"]
+ReviewStatus = Literal["curated", "proposed"]
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+def short_openalex_id(v: object) -> object:
+    """'https://openalex.org/S123' / 's123' -> 'S123'; anything else is passed through for validation."""
+    if isinstance(v, str):
+        v = v.strip().rstrip("/").rsplit("/", 1)[-1]
+        return (v[:1].upper() + v[1:]) or None
+    return v
+
+
+OPENALEX_SOURCE = r"^S\d+$"
+
+
+# ---------------------------------------------------------------- editions
+
+class KeyDate(Strict):
+    """One dated milestone of an edition. Identified inside its edition by (kind, label)."""
+    kind: DateKind = Field(description="abstract | paper | arr (ARR cycle deadline) | commitment (ARR) | rebuttal | notification | camera | other")
+    label: Optional[str] = Field(None, description="Human label. Required for kind=other, and to tell apart two dates of the same kind (e.g. 'Cycle 2 paper').")
+    date: Date
+    time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$", description="HH:MM in `tz`; omitted means 23:59")
+    tz: str = Field("AoE", description="AoE, UTC, UTC-12, PT, ET, CET, or an IANA zone name")
+    status: Status = "estimated"
+
+
+class Edition(Strict):
+    year: Optional[int] = Field(None, description="Taken from the URL; may be omitted in request bodies.")
+    location: Optional[str] = Field(None, description="'City, Country'")
+    start: Optional[Date] = None
+    end: Optional[Date] = None
+    status: Status = Field("estimated", description="Applies to start/end/location.")
+    url: Optional[str] = None
+    source: Optional[str] = Field(None, description="Where the information comes from (URL).")
+    notes: Optional[str] = Field(None, description="Short. Required in spirit when anything is estimated: say what the estimate is based on.")
+    dates: list[KeyDate] = []
+
+
+class EditionWrite(Edition):
+    reason: Optional[str] = Field(None, description="Why you are making this change (shown in the change log).")
+
+
+class KeyDatePatch(Strict):
+    kind: DateKind
+    label: Optional[str] = None
+    date: Optional[Date] = None
+    time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
+    tz: Optional[str] = None
+    status: Optional[Status] = None
+    remove: bool = Field(False, description="Delete the date with this (kind, label).")
+
+
+class EditionPatch(Strict):
+    location: Optional[str] = None
+    start: Optional[Date] = None
+    end: Optional[Date] = None
+    status: Optional[Status] = None
+    url: Optional[str] = None
+    source: Optional[str] = None
+    notes: Optional[str] = None
+    dates: Optional[list[KeyDatePatch]] = Field(None, description="Merged into the existing dates by (kind, label); others stay untouched.")
+    reason: Optional[str] = None
+
+
+class Verify(Strict):
+    source: Optional[str] = Field(None, description="Page you checked.")
+    reason: Optional[str] = None
+
+
+# ---------------------------------------------------------------- venues
+
+class Paper(Strict):
+    title: str
+    authors: Optional[str] = None
+    year: Optional[int] = None
+    url: Optional[str] = None
+    note: Optional[str] = None
+
+
+class Link(Strict):
+    label: str
+    url: str
+
+
+class Acceptance(Strict):
+    rate: float = Field(ge=0, le=1)
+    year: int
+    source: Optional[str] = None
+    note: Optional[str] = None
+
+
+class Venue(Strict):
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
+    short: str
+    name: str
+    kind: Kind
+    areas: list[Area] = Field(min_length=1, description="First entry is the primary field.")
+    tier: Tier
+    rank_note: Optional[str] = None
+    parent: Optional[str] = Field(None, description="For tracks: id of the parent conference.")
+    summary: str
+    scope: str
+    submission: str
+    cadence: Optional[str] = None
+    publisher: Optional[str] = None
+    url: str
+    open_access: Optional[bool] = None
+    acceptance: Optional[Acceptance] = None
+    h5: Optional[int] = None
+    h5_source: Optional[str] = None
+    examples: list[Paper] = []
+    links: list[Link] = []
+    notes: Optional[str] = None
+    auto_roll: bool = Field(True, description="Project the next edition automatically when no deadline is left. Off for venues that skip years (NAACL, EACL, COLING).")
+    openalex_id: Optional[str] = Field(None, pattern=OPENALEX_SOURCE, description="OpenAlex source id, e.g. S4306420609.")
+    issn: list[str] = []
+    review_status: ReviewStatus = Field("curated", description="'proposed' = added by a user/assistant and not yet researched.")
+    added_by: Optional[str] = Field(None, description="User id, maintainer name, or 'seed'.")
+
+    _oa = field_validator("openalex_id", mode="before")(short_openalex_id)
+
+
+class VenueCreate(Venue):
+    reason: Optional[str] = None
+
+
+class VenuePatch(Strict):
+    short: Optional[str] = None
+    name: Optional[str] = None
+    kind: Optional[Kind] = None
+    areas: Optional[list[Area]] = None
+    tier: Optional[Tier] = None
+    rank_note: Optional[str] = None
+    parent: Optional[str] = None
+    summary: Optional[str] = None
+    scope: Optional[str] = None
+    submission: Optional[str] = None
+    cadence: Optional[str] = None
+    publisher: Optional[str] = None
+    url: Optional[str] = None
+    open_access: Optional[bool] = None
+    acceptance: Optional[Acceptance] = None
+    h5: Optional[int] = None
+    h5_source: Optional[str] = None
+    examples: Optional[list[Paper]] = None
+    links: Optional[list[Link]] = None
+    notes: Optional[str] = None
+    auto_roll: Optional[bool] = None
+    openalex_id: Optional[str] = Field(None, pattern=OPENALEX_SOURCE)
+    issn: Optional[list[str]] = None
+    review_status: Optional[ReviewStatus] = None
+    reason: Optional[str] = None
+
+    _oa = field_validator("openalex_id", mode="before")(short_openalex_id)
+
+
+# ================================================================ v2: accounts, board, profile, tasks, recommend
+
+class RegisterIn(Strict):
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=1024)
+    name: str = Field(min_length=1, max_length=100)
+
+
+class LoginIn(Strict):
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=1024)
+
+
+class EmailIn(Strict):
+    email: str = Field(max_length=254)
+
+
+class TokenIn(Strict):
+    token: str = Field(min_length=10, max_length=200)
+
+
+class ResetIn(Strict):
+    token: str = Field(min_length=10, max_length=200)
+    password: str = Field(max_length=1024)
+
+
+class ChangePasswordIn(Strict):
+    old_password: str = Field(max_length=1024)
+    new_password: str = Field(max_length=1024)
+
+
+class PasswordIn(Strict):
+    password: str = Field(max_length=1024)
+
+
+class MePatch(Strict):
+    name: str = Field(min_length=1, max_length=100)
+
+
+class User(Strict):
+    id: str
+    email: str
+    name: str
+    role: Literal["user", "admin"]
+    created_at: str
+    calendar_url: str
+
+
+# ---------------------------------------------------------------- board
+
+BoardStatus = Literal["following", "hidden"]
+AddedBy = Literal["user", "assistant"]
+
+
+class BoardPut(Strict):
+    status: BoardStatus
+    priority: Optional[Literal[1, 2, 3]] = None
+    note: Optional[str] = Field(None, max_length=2000)
+    added_by: Optional[AddedBy] = None
+
+
+class BoardItem(Strict):
+    venue_id: str
+    status: BoardStatus
+    priority: Optional[int] = None
+    note: Optional[str] = None
+    added_by: AddedBy
+    created_at: str
+    updated_at: str
+
+
+class BoardImport(Strict):
+    venue_ids: list[str] = Field(max_length=1000)
+
+
+# ---------------------------------------------------------------- profile
+
+class Preferences(Strict):
+    open_access: Optional[Literal["required", "preferred", "indifferent"]] = None
+    speed: Optional[Literal["fast", "normal"]] = None
+    prestige: Optional[Literal["top", "solid", "any"]] = None
+    venue_types: list[Literal["conference", "journal"]] = []
+
+
+class PreferencesPatch(Strict):
+    open_access: Optional[Literal["required", "preferred", "indifferent"]] = None
+    speed: Optional[Literal["fast", "normal"]] = None
+    prestige: Optional[Literal["top", "solid", "any"]] = None
+    venue_types: Optional[list[Literal["conference", "journal"]]] = None
+
+
+class ProfileLinks(Strict):
+    orcid: Optional[str] = Field(None, max_length=300)
+    semantic_scholar: Optional[str] = Field(None, max_length=300)
+    openalex: Optional[str] = Field(None, max_length=300)
+    google_scholar: Optional[str] = Field(None, max_length=300)
+    homepage: Optional[str] = Field(None, max_length=300)
+
+
+class Publication(Strict):
+    title: str
+    year: Optional[int] = None
+    venue: Optional[str] = None
+    venue_openalex_id: Optional[str] = None
+    url: Optional[str] = None
+    source: Literal["openalex", "semantic_scholar", "manual"]
+
+
+class TopicCount(Strict):
+    name: str
+    count: int
+
+
+class VenueCount(Strict):
+    name: str
+    openalex_id: Optional[str] = None
+    venue_id: Optional[str] = None
+    count: int
+
+
+class Derived(Strict):
+    topics: list[TopicCount] = []
+    venues: list[VenueCount] = []
+
+
+class AssistantNote(Strict):
+    id: str
+    text: str
+    created_at: str
+
+
+class Profile(Strict):
+    summary: Optional[str] = None
+    fields: list[str] = []
+    keywords: list[str] = []
+    methods: list[str] = []
+    career_stage: Optional[Literal["phd", "postdoc", "professor", "other"]] = None
+    preferences: Preferences = Preferences()
+    links: ProfileLinks = ProfileLinks()
+    publications: list[Publication] = []
+    derived: Derived = Derived()
+    assistant_notes: list[AssistantNote] = []
+    updated_at: Optional[str] = None
+
+
+class ProfilePatch(Strict):
+    """Any top-level profile field except assistant_notes / derived / publications. Nested objects are merged."""
+    summary: Optional[str] = Field(None, max_length=3000)
+    fields: Optional[list[str]] = Field(None, max_length=50)
+    keywords: Optional[list[str]] = Field(None, max_length=100)
+    methods: Optional[list[str]] = Field(None, max_length=50)
+    career_stage: Optional[Literal["phd", "postdoc", "professor", "other"]] = None
+    preferences: Optional[PreferencesPatch] = None
+    links: Optional[ProfileLinks] = None
+
+    @field_validator("fields", "keywords", "methods")
+    @classmethod
+    def _short_items(cls, v):
+        if v is None:
+            return v
+        out = []
+        for x in v:
+            x = " ".join(str(x).split())
+            if len(x) > 100:
+                raise ValueError("each entry must be at most 100 characters")
+            if x and x not in out:
+                out.append(x)
+        return out
+
+
+class NoteIn(Strict):
+    text: str = Field(min_length=1, max_length=500)
+
+
+class ProfileImport(Strict):
+    orcid: Optional[str] = Field(None, max_length=100)
+    semantic_scholar_id: Optional[str] = Field(None, max_length=100)
+
+
+class S2Author(Strict):
+    author_id: str
+    name: str
+    affiliations: list[str] = []
+    paper_count: Optional[int] = None
+    url: Optional[str] = None
+
+
+# ---------------------------------------------------------------- proposals & tasks
+
+class ProposeIn(Strict):
+    name: str = Field(min_length=2, max_length=200)
+    url: Optional[str] = Field(None, max_length=300)
+    openalex_id: Optional[str] = Field(None, pattern=OPENALEX_SOURCE)
+    kind: Optional[Literal["conference", "journal"]] = None
+    note: Optional[str] = Field(None, max_length=300)
+
+    _oa = field_validator("openalex_id", mode="before")(short_openalex_id)
+
+
+TaskKind = Literal["research_venue", "check_dates"]
+TaskStatus = Literal["open", "done", "failed"]
+
+
+class TaskPayload(Strict):
+    name: Optional[str] = None
+    url: Optional[str] = None
+    openalex_id: Optional[str] = None
+    note: Optional[str] = None
+
+
+class Task(Strict):
+    id: int
+    kind: TaskKind
+    venue_id: Optional[str] = None
+    payload: TaskPayload
+    status: TaskStatus
+    result: Optional[str] = None
+    created_at: str
+    updated_at: str
+
+
+class TaskUpdate(Strict):
+    status: Literal["done", "failed"]
+    result: Optional[str] = Field(None, max_length=1000)
+
+
+# ---------------------------------------------------------------- recommendations
+
+class RecommendIn(Strict):
+    queries: list[str] = Field(min_length=1, max_length=6)
+    kinds: Optional[list[Literal["journal", "conference"]]] = None
+    since_year: Optional[int] = Field(None, ge=1900, le=2100)
+    open_access_only: bool = False
+    limit: int = Field(12, ge=1, le=25)
+
+    @field_validator("queries")
+    @classmethod
+    def _queries(cls, v):
+        out = []
+        for q in v:
+            q = " ".join(q.split())
+            if not q:
+                raise ValueError("queries must not be empty")
+            if len(q) > 200:
+                raise ValueError("each query must be at most 200 characters")
+            out.append(q)
+        return out

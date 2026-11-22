@@ -1,63 +1,67 @@
-# venues.
+# Callboard
 
-Overview of the publication venues we care about (NLP, ML/AI, data mining & IR, statistics): tier, what gets
-published, example papers, acceptance rate, h5-index, and every edition's dates and deadlines, with
-estimated dates marked `≈` until they are announced. List / calendar / year views, `.ics` export and
-subscription, and a small write API.
+Where and when to publish. Researchers describe their work, see the conferences and journals where similar papers
+were published, follow the ones they like, and get every deadline in a personal calendar feed. A shared catalogue of
+venues is kept current by [Hermes](https://github.com/NousResearch/hermes-agent), which ships with the stack.
 
-**Keeping dates current:** the app projects every conference's next cycle by itself as soon as its last
-known deadline passes (same weekday, one year later, marked estimated, every 6 h). Hermes runs weekly,
-works only through `GET /api/review-queue`, and replaces estimates with official dates. See
-[`hermes/SETUP.md`](hermes/SETUP.md).
+Built for Hochschule Bielefeld (HSBI): only `@hsbi.de` addresses can register (configurable).
 
-## Run locally
+## Start it
 
 ```bash
-./run-local.sh            # http://127.0.0.1:8077  (write token: dev), API docs at /api/docs
-```
-
-The SQLite DB (`data/venues.db`) is created and seeded from `seed/` on first start.
-`python -m app.seed --reset` wipes it and reseeds (this discards API edits).
-
-## Layout
-
-| Path | What |
-|---|---|
-| `app/main.py` | FastAPI routes (read, write, `calendar.ics`, review queue) |
-| `app/core.py` | time zones (AoE…), derived next/last dates, diffs, review queue |
-| `app/db.py` | SQLite store + change log |
-| `app/ics.py` | iCalendar feed |
-| `static/` | the site (plain HTML/CSS/JS, no build) |
-| `seed/venues.yaml` | curated descriptions, scope, submission notes, example papers |
-| `seed/metrics.yaml` | acceptance rates, h5-index, extra example papers (researched 2026-11-21) |
-| `seed/editions.yaml` | editions and dates (researched 2026-11-21) |
-| `hermes/venue-tracker/SKILL.md` | the Hermes skill for the weekly update |
-| `hermes/SETUP.md` | how to install the skill + weekly job on the server |
-
-## Deploy (IONOS box, behind the shared nginx-proxy)
-
-Live at https://venues.cafe-ai.de. On the server the app is the git repo `/srv/venues` (owned by `hermes`, who can
-also change and redeploy it; see `hermes/venues-site-dev/SKILL.md`). First-time setup:
-
-```bash
-cp .env.example .env      # real tokens: python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+git clone https://github.com/fabian-lu/callboard.git && cd callboard
+./setup.sh                       # creates .env: random secrets + asks for your Ollama key and admin email
 docker compose up -d --build
 ```
 
-Needs a DNS `A` record for `venues.cafe-ai.de` → `213.165.65.186`; the proxy issues the certificate.
-The database lives in the `venues-data` volume, so rebuilding the image keeps all edits.
+| | |
+|---|---|
+| Site | http://localhost:3000 |
+| Test inbox (confirmation mails) | http://localhost:8025 |
+| API docs | http://localhost:3000/api/docs |
+| Hermes dashboard (optional, `HERMES_DASHBOARD=1`) | http://localhost:9119 |
 
-## API in one minute
+Register with your HSBI address, click the link in the test inbox, and you're in. Addresses in `ADMIN_EMAILS` get
+the admin page.
 
-Reads are public, writes need `Authorization: Bearer <token>` (tokens are `name:token` pairs in
-`VENUES_API_TOKENS`; the name is logged as the author of every change).
+## What runs
 
-```bash
-curl -s https://venues.cafe-ai.de/api/review-queue
-curl -s -X PATCH https://venues.cafe-ai.de/api/venues/icml/editions/2027 \
-  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"source":"https://icml.cc/...","dates":[{"kind":"paper","date":"2027-01-21","status":"confirmed"}]}'
+```
+browser ──▶ web (Next.js, :3000) ──/api, /cal──▶ api (FastAPI) ──▶ db (PostgreSQL)
+              │                                        ▲
+              └─ /api/copilotkit: assistant ─ Ollama   │ maintainer token (catalogue + task queue only)
+                                                       │
+                                     hermes (scheduled: tasks twice a day, review queue weekly) ─ Ollama
 ```
 
-Dates inside an edition merge by `(kind, label)`. `PUT` creates or replaces an edition, and `POST …/verify` records a
-check with no change. `GET /api/changes` is the audit log, also shown in the site's Log tab.
+| Service | What it does |
+|---|---|
+| `web` | The site, plus the in-app assistant ([CopilotKit](https://github.com/CopilotKit/CopilotKit)). The assistant's tools run in the user's browser and call the API with that user's session, so it can only do what the user can do. |
+| `api` | Accounts, boards, research profiles, calendar feeds, venue recommendations (from [OpenAlex](https://openalex.org)), the shared catalogue and the task queue. Contract: [`docs/api-v2.md`](docs/api-v2.md). |
+| `db` | PostgreSQL. |
+| `hermes` | Official Hermes image, configured on start by `hermes/bootstrap/start.sh`: model, the `callboard-maintainer` skill, two cron jobs. It researches venues users added and confirms estimated dates from official sites. It never sees user chats or profiles. |
+| `mailpit` | Catches outgoing mail locally. In production set `SMTP_*` in `.env`. |
+
+## How dates stay current
+
+1. The API projects each conference's next cycle as soon as its last known deadline passes (same weekday, one year
+   later, marked ≈ estimated).
+2. Users (or their assistant) add missing venues and can request a date check. Both create tasks.
+3. Hermes works the tasks twice a day and the review queue weekly, writes confirmed dates with their source, and
+   everything lands in the public change log (`/changes`).
+
+## Development
+
+```bash
+# database for development
+docker run -d --name callboard-pg -e POSTGRES_USER=callboard -e POSTGRES_PASSWORD=callboard -e POSTGRES_DB=callboard -p 127.0.0.1:5433:5432 postgres:16-alpine
+# API on :8100
+cd api && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && MAINTAINER_TOKENS=hermes:dev .venv/bin/uvicorn app.main:app --reload --port 8100
+# web on :3000 (put OLLAMA_API_KEY in web/.env.local for the assistant)
+cd web && npm install && npm run dev
+```
+
+Moving data from the old single-user site (v1): put its `venues.db` into `import/` and set
+`IMPORT_V1_SQLITE=/import/venues.db` before the first start.
+
+The v1 site (venues.cafe-ai.de) is the `v1` tag.

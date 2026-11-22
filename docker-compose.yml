@@ -1,27 +1,82 @@
-# Runs behind the shared nginx-proxy on the IONOS box (see ionos_christoph_server).
-#   cp .env.example .env   # set real tokens
-#   docker compose up -d --build
+# Callboard: the whole stack. First run:  ./setup.sh && docker compose up -d --build
+# Then open http://localhost:3000 (site), http://localhost:8025 (test inbox for confirmation mails).
+name: callboard
+
 services:
-  venues:
-    build: .
-    container_name: venues-web
+  db:
+    image: postgres:16-alpine
     restart: unless-stopped
-    expose:
-      - "8000"
-    env_file: .env
     environment:
-      VIRTUAL_HOST: ${VENUES_HOST:-venues.cafe-ai.de}
-      VIRTUAL_PORT: "8000"
-      LETSENCRYPT_HOST: ${VENUES_HOST:-venues.cafe-ai.de}
+      POSTGRES_USER: callboard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-callboard}
+      POSTGRES_DB: callboard
+    volumes: [db-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U callboard"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql+psycopg://callboard:${POSTGRES_PASSWORD:-callboard}@db:5432/callboard
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
+      ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-hsbi.de}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      MAINTAINER_TOKENS: hermes:${HERMES_API_TOKEN:?run ./setup.sh first}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-Callboard <no-reply@callboard.local>}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      OPENALEX_MAILTO: ${OPENALEX_MAILTO:-}
+      OPENALEX_API_KEY: ${OPENALEX_API_KEY:-}
+      S2_API_KEY: ${S2_API_KEY:-}
+      IMPORT_V1_SQLITE: ${IMPORT_V1_SQLITE:-}
     volumes:
-      - venues-data:/data
-    networks:
-      - proxy-net
+      - ./import:/import:ro          # optional: put a v1 venues.db here and set IMPORT_V1_SQLITE=/import/venues.db
+
+  web:
+    build:
+      context: ./web
+      args: { API_URL: http://api:8000 }
+    restart: unless-stopped
+    depends_on: [api]
+    environment:
+      API_URL: http://api:8000
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-https://ollama.com/v1}
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-kimi-k3}
+      COPILOTKIT_TELEMETRY_DISABLED: "true"
+    ports: ["${WEB_PORT:-3000}:3000"]
+
+  hermes:
+    image: ${HERMES_IMAGE:-nousresearch/hermes-agent:latest}
+    restart: unless-stopped
+    depends_on: [api]
+    command: ["sh", "/bootstrap/start.sh"]
+    environment:
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
+      HERMES_MODEL: ${ASSISTANT_MODEL:-kimi-k3}
+      CALLBOARD_API_URL: http://api:8000
+      CALLBOARD_API_TOKEN: ${HERMES_API_TOKEN:?run ./setup.sh first}
+      HERMES_DASHBOARD: ${HERMES_DASHBOARD:-0}
+      HERMES_DASHBOARD_BASIC_AUTH_USERNAME: ${HERMES_DASHBOARD_USER:-}
+      HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: ${HERMES_DASHBOARD_PASSWORD:-}
+    volumes:
+      - hermes-data:/opt/data
+      - ./hermes/bootstrap/start.sh:/bootstrap/start.sh:ro
+      - ./hermes/skills:/bootstrap/skills:ro
+    ports: ["127.0.0.1:${HERMES_DASHBOARD_PORT:-9119}:9119"]
+
+  mailpit:   # catches all outgoing mail locally; replace with real SMTP_* settings in production
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports: ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
 
 volumes:
-  venues-data:
-
-networks:
-  proxy-net:
-    external: true
-    name: proxy-net
+  db-data:
+  hermes-data:
