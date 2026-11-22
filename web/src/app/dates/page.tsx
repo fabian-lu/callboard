@@ -179,6 +179,144 @@ function YearView({ items }: { items: Item[] }) {
   );
 }
 
+function CalendarView({ items }: { items: Item[] }) {
+  const [month, setMonth] = useState(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(1);
+    return d;
+  });
+  const startOff = (month.getDay() + 6) % 7; // weeks start on Monday
+  const gridStart = new Date(month);
+  gridStart.setDate(1 - startOff);
+  const last = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+  const weeks = Math.ceil((startOff + last.getDate()) / 7);
+  const now = todayIso();
+  const agenda = items.filter((it) => it.start <= iso(last) && it.end >= iso(month));
+  const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
+
+  return (
+    <div className="mt-4">
+      <div className="flex items-center gap-2 pb-3">
+        <h2 className="mr-auto flex items-baseline gap-3">
+          <span className="text-[26px] font-bold">{fmtDate(month, { month: "long" })}</span>
+          <span className="font-mono text-sm text-muted-foreground">{month.getFullYear()}</span>
+        </h2>
+        <Toggle on={false} onClick={() => shift(-1)}>‹</Toggle>
+        <Toggle
+          on={false}
+          onClick={() => {
+            const d = new Date();
+            setMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+          }}
+        >
+          Today
+        </Toggle>
+        <Toggle on={false} onClick={() => shift(1)}>›</Toggle>
+      </div>
+      <div className="grid grid-cols-7 border-b-2 border-black pb-1.5 font-mono text-[10.5px] tracking-[0.08em] text-muted-foreground uppercase">
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+          <span key={d} className="px-1.5">
+            {d}
+          </span>
+        ))}
+      </div>
+      {Array.from({ length: weeks }, (_, w) => {
+        const days = Array.from({ length: 7 }, (_, i) => {
+          const d = new Date(gridStart);
+          d.setDate(gridStart.getDate() + w * 7 + i);
+          return d;
+        });
+        const a = iso(days[0]);
+        const b = iso(days[6]);
+        const col = (s: string) => Math.round((pday(s).getTime() - days[0].getTime()) / DAY);
+        const lanes: number[] = [];
+        const bars = items
+          .filter((it) => it.type === "event" && it.start <= b && it.end >= a)
+          .map((it) => {
+            const s = Math.max(0, col(it.start));
+            const e = Math.min(6, col(it.end));
+            let lane = lanes.findIndex((end) => end < s);
+            if (lane < 0) {
+              lane = lanes.length;
+              lanes.push(-1);
+            }
+            lanes[lane] = e;
+            return { it, s, e, lane };
+          });
+        const chips = items.filter((it) => it.type !== "event" && it.start >= a && it.start <= b);
+        return (
+          <div key={w} className="relative min-h-[60px] border-b border-border md:min-h-[116px]">
+            <div className="absolute inset-0 grid grid-cols-7">
+              {days.map((d, i) => (
+                <div
+                  key={i}
+                  className={cn(i > 0 && "border-l border-border", d.getMonth() !== month.getMonth() && "bg-[var(--sand-light)]", iso(d) === now && "bg-[#fbf3d9]")}
+                />
+              ))}
+            </div>
+            <div className="relative grid auto-rows-min grid-cols-7 gap-y-[3px] pt-1 pb-2">
+              {days.map((d, i) => (
+                <span
+                  key={i}
+                  style={{ gridColumn: i + 1, gridRow: 1 }}
+                  className={cn("px-1.5 font-mono text-[11.5px]", d.getMonth() !== month.getMonth() && "text-muted-foreground/60")}
+                >
+                  {iso(d) === now ? <b className="bg-black px-1.5 text-white">{d.getDate()}</b> : d.getDate()}
+                </span>
+              ))}
+              {bars.map(({ it, s, e, lane }, i) => {
+                const c = FIELDS[it.v.areas[0]].color;
+                return (
+                  <Link
+                    key={`b${i}`}
+                    href={`/venues/${it.v.id}`}
+                    title={`${it.v.short} ${it.e.year} · ${fRange(it.start, it.end)} · ${it.e.location ?? ""}${it.est ? " (estimated)" : ""}`}
+                    style={{ gridColumn: `${s + 1} / ${e + 2}`, gridRow: lane + 2, ...(it.est ? { border: `1.5px dashed ${c}`, color: c } : { background: c }) }}
+                    className={cn(
+                      "mx-0.5 truncate px-1.5 text-[11px] leading-[18px] font-semibold max-md:h-1.5 max-md:text-[0px] max-md:leading-none",
+                      !it.est && "text-white",
+                    )}
+                  >
+                    {it.v.short} {it.e.year}
+                    {it.e.location ? ` · ${it.e.location}` : ""}
+                  </Link>
+                );
+              })}
+              {chips.map((it, i) => {
+                const c = FIELDS[it.v.areas[0]].color;
+                return (
+                  <Link
+                    key={`c${i}`}
+                    href={`/venues/${it.v.id}`}
+                    title={`${it.v.short} ${it.e.year} · ${it.d!.label} · ${it.d!.time || "23:59"} ${it.d!.tz || "AoE"}${it.est ? " (estimated)" : ""}`}
+                    style={{ gridColumn: col(it.start) + 1 }}
+                    className={cn(
+                      "mx-0.5 flex items-center gap-1.5 truncate border bg-white px-1 text-[11px] leading-[18px] hover:border-black",
+                      it.est ? "border-dashed border-[var(--input)]" : "border-border",
+                    )}
+                  >
+                    <span
+                      className={cn("size-2 shrink-0", it.type === "deadline" ? "rotate-45" : "rounded-full")}
+                      style={it.type === "deadline" && !it.est ? { background: c } : { boxShadow: `inset 0 0 0 1.5px ${c}` }}
+                    />
+                    <span className="hidden truncate md:inline">
+                      {it.v.short} · {it.d!.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+      <div className="mt-8 md:hidden">
+        <ListView items={agenda} showPast />
+      </div>
+    </div>
+  );
+}
+
 function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button onClick={onClick} className={cn("h-9 border px-3 text-[13.5px] font-medium", on ? "border-black bg-black text-white" : "border-[var(--input)] hover:border-black")}>
@@ -191,7 +329,7 @@ export default function DatesPage() {
   const { user } = useSession();
   const { venues } = useVenues();
   const [scope, setScope] = useState<"mine" | "all">("mine");
-  const [mode, setMode] = useState<"list" | "year">("list");
+  const [mode, setMode] = useState<"list" | "calendar" | "year">("list");
   const [show, setShow] = useState({ deadlines: true, events: true, milestones: false });
   const [past, setPast] = useState(false);
   const effective = user ? scope : "all";
@@ -220,6 +358,9 @@ export default function DatesPage() {
           <Toggle on={mode === "list"} onClick={() => setMode("list")}>
             List
           </Toggle>
+          <Toggle on={mode === "calendar"} onClick={() => setMode("calendar")}>
+            Calendar
+          </Toggle>
           <Toggle on={mode === "year"} onClick={() => setMode("year")}>
             Year
           </Toggle>
@@ -243,6 +384,8 @@ export default function DatesPage() {
         <p className="py-16 text-center text-muted-foreground">
           You don&apos;t follow any venues yet. <Link href="/venues" className="link-u">Browse venues</Link> or switch to all venues.
         </p>
+      ) : mode === "calendar" ? (
+        <CalendarView items={items} />
       ) : mode === "list" ? (
         <ListView items={items} showPast={past} />
       ) : (
