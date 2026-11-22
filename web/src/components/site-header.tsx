@@ -17,6 +17,7 @@ import {
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useSession } from "@/hooks/data";
 import { useAssistant } from "./assistant/assistant-context";
+import { ModelPicker } from "./assistant/model-picker";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +52,7 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-6 px-5 pt-5 pb-4 sm:px-8">
         <Brand />
         <div className="flex items-center gap-2">
+          {user && assistant && <ModelPicker compact className="hidden lg:inline-flex" />}
           {user && assistant && (
             <Button variant={assistant.open ? "default" : "outline"} onClick={() => assistant.setOpen(!assistant.open)} className="hidden sm:inline-flex">
               <MessageSquareText />

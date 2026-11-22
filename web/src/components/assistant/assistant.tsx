@@ -14,7 +14,7 @@ import {
 import { AssistantContext } from "./assistant-context";
 import { CandidateCards, Done, parseResult, Working } from "./result-cards";
 import { api } from "@/lib/api";
-import { useBoard, useBoardActions, useProfile, useSession, useVenues } from "@/hooks/data";
+import { useAssistantModel, useBoard, useBoardActions, useProfile, useSession, useVenues } from "@/hooks/data";
 import type { Candidate, Profile, Venue } from "@/lib/types";
 
 /** Compact venue description for the model (keeps prompts small). */
@@ -313,6 +313,7 @@ export function AssistantShell({ children }: { children: React.ReactNode }) {
   const { user } = useSession();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const { current } = useAssistantModel(!!user);
   if (!user) return <AssistantContext.Provider value={null}>{children}</AssistantContext.Provider>;
   return (
     <CopilotKitProvider runtimeUrl="/api/copilotkit" credentials="include">
@@ -321,10 +322,11 @@ export function AssistantShell({ children }: { children: React.ReactNode }) {
         <Tools />
         <Context />
         {pathname !== "/welcome" && <CopilotSidebar
+          agentId={current?.agent_id ?? "default"}
           open={open}
           onOpenChange={setOpen}
           labels={{
-            modalHeaderTitle: "Callboard assistant",
+            modalHeaderTitle: current ? `Callboard assistant · ${current.label}` : "Callboard assistant",
             chatInputPlaceholder: "Describe your paper, or ask about a venue…",
             chatDisclaimerText: "Suggestions are based on where similar papers were published. Check the official call before submitting.",
           }}

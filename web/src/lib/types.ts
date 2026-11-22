@@ -117,6 +117,7 @@ export interface Profile {
   role: string | null;
   current_work: string | null;
   onboarded_at: string | null;
+  assistant_model: string | null;
   fields: string[];
   keywords: string[];
   methods: string[];

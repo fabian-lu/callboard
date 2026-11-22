@@ -3,6 +3,7 @@
 import useSWR, { useSWRConfig } from "swr";
 import { api, fetcher, optionalFetcher } from "@/lib/api";
 import type { BoardItem, Profile, User, Venue } from "@/lib/types";
+import type { AssistantModel } from "@/lib/assistant-models";
 
 export function useSession() {
   const { data, isLoading, mutate } = useSWR<User | null>("/api/me", optionalFetcher, {
@@ -59,5 +60,24 @@ export function useBoardActions() {
       await refresh();
     },
     refresh,
+  };
+}
+
+/** Models the user may pick for the assistant, and the one in use (their choice, else the default). */
+export function useAssistantModel(enabled = true) {
+  const { data } = useSWR<{ default: string; models: AssistantModel[] }>(enabled ? "/api/assistant/models" : null, fetcher, {
+    revalidateOnFocus: false,
+  });
+  const { profile, mutate } = useProfile(enabled);
+  const models = data?.models ?? [];
+  const current = models.find((m) => m.id === profile?.assistant_model) ?? models.find((m) => m.id === data?.default) ?? models[0] ?? null;
+  return {
+    models,
+    defaultId: data?.default ?? null,
+    current,
+    async choose(id: string) {
+      await api("/api/me/profile", { method: "PATCH", json: { assistant_model: id } });
+      await mutate();
+    },
   };
 }

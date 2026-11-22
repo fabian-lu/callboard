@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Container, Loading } from "@/components/page-header";
 import { TierBadge } from "@/components/badges";
 import { Done, Working } from "@/components/assistant/result-cards";
-import { useProfile, useSession, useVenues } from "@/hooks/data";
+import { useAssistantModel, useProfile, useSession, useVenues } from "@/hooks/data";
+import { ModelPicker } from "@/components/assistant/model-picker";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -98,6 +99,7 @@ function Preview() {
 function Interview() {
   const router = useRouter();
   const { mutate } = useProfile();
+  const { current } = useAssistantModel();
   useAgentContext({ description: "Onboarding interview: follow these instructions now", value: STEPS });
   useFrontendTool({
     name: "finish_onboarding",
@@ -113,6 +115,7 @@ function Interview() {
   });
   return (
     <CopilotChat
+      agentId={current?.agent_id ?? "default"}
       className="h-full"
       labels={{
         welcomeMessageText:
@@ -149,9 +152,12 @@ export default function WelcomePage() {
             shows up on the right, and you can change it later under <Link href="/profile" className="link-u">Research profile</Link>.
           </p>
         </div>
-        <Button variant="ghost" onClick={skip}>
-          Skip for now
-        </Button>
+        <div className="flex items-center gap-3">
+          <ModelPicker />
+          <Button variant="ghost" onClick={skip}>
+            Skip for now
+          </Button>
+        </div>
       </div>
       <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
         <div className="h-[68vh] min-h-[460px] border border-black">

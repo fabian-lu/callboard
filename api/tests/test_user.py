@@ -118,3 +118,11 @@ def test_onboarding_fields(user_client):
     first = p["onboarded_at"]
     assert c.patch("/api/me/profile", json={"onboarded": True}).json()["onboarded_at"] == first  # idempotent
     assert c.patch("/api/me/profile", json={"onboarded": False}).json()["onboarded_at"] is None
+
+
+def test_assistant_model_preference(user_client):
+    c = user_client
+    assert c.get("/api/me/profile").json()["assistant_model"] is None
+    assert c.patch("/api/me/profile", json={"assistant_model": "glm-5.3"}).json()["assistant_model"] == "glm-5.3"
+    assert c.patch("/api/me/profile", json={"assistant_model": "deepseek-v4-pro:0813"}).status_code == 200
+    assert c.patch("/api/me/profile", json={"assistant_model": "bad model; rm -rf"}).status_code == 422

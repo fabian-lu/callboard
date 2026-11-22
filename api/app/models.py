@@ -307,6 +307,7 @@ class Profile(Strict):
     role: Optional[str] = None             # e.g. "PhD student, Faculty of Engineering and Mathematics"
     current_work: Optional[str] = None     # what they want to publish next, and by when
     onboarded_at: Optional[str] = None     # set when the welcome interview was finished or skipped
+    assistant_model: Optional[str] = None  # chosen model for the in-app assistant (validated by the web app)
     fields: list[str] = []
     keywords: list[str] = []
     methods: list[str] = []
@@ -325,6 +326,7 @@ class ProfilePatch(Strict):
     role: Optional[str] = Field(None, max_length=300)
     current_work: Optional[str] = Field(None, max_length=2000)
     onboarded: Optional[bool] = Field(None, description="true marks the welcome interview as done, false resets it")
+    assistant_model: Optional[str] = Field(None, max_length=100, pattern=r"^[A-Za-z0-9._:-]+$")
     fields: Optional[list[str]] = Field(None, max_length=50)
     keywords: Optional[list[str]] = Field(None, max_length=100)
     methods: Optional[list[str]] = Field(None, max_length=50)

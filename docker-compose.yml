@@ -50,6 +50,7 @@ services:
       OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-https://ollama.com/v1}
       ASSISTANT_MODEL: ${ASSISTANT_MODEL:-kimi-k3}
+      ASSISTANT_MODELS: ${ASSISTANT_MODELS:-}
       COPILOTKIT_TELEMETRY_DISABLED: "true"
     ports: ["${WEB_PORT:-3000}:3000"]
 
@@ -60,7 +61,7 @@ services:
     command: ["sh", "/bootstrap/start.sh"]
     environment:
       OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
-      HERMES_MODEL: ${ASSISTANT_MODEL:-kimi-k3}
+      HERMES_MODEL: ${HERMES_MODEL:-kimi-k3}
       CALLBOARD_API_URL: http://api:8000
       CALLBOARD_API_TOKEN: ${HERMES_API_TOKEN:-}
       HERMES_DASHBOARD: ${HERMES_DASHBOARD:-0}

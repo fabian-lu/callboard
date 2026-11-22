@@ -6,7 +6,8 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const API_URL = process.env.API_URL || "http://127.0.0.1:8100";
+import { ALLOWED_MODELS, DEFAULT_MODEL, OLLAMA_BASE_URL, currentUser } from "@/lib/assistant-config";
+import { agentIdFor } from "@/lib/assistant-models";
 
 const PROMPT = `You are the Callboard assistant for researchers at Hochschule Bielefeld (HSBI). You help one signed-in researcher decide where and when to publish: finding conferences and journals that fit their work, explaining the options, keeping track of deadlines, and keeping their research profile current.
 
@@ -31,26 +32,19 @@ Style
 - Reply in German if the user writes German, otherwise English.
 - Dates like 14 Jan 2027, with the time zone when it matters (most deadlines are 23:59 AoE).`;
 
-const provider = createOpenAICompatible({
-  name: "ollama",
-  baseURL: process.env.OLLAMA_BASE_URL || "https://ollama.com/v1",
-  apiKey: process.env.OLLAMA_API_KEY,
-});
+const provider = createOpenAICompatible({ name: "ollama", baseURL: OLLAMA_BASE_URL, apiKey: process.env.OLLAMA_API_KEY });
 
-const agent = new BuiltInAgent({
-  name: "Callboard assistant",
-  model: provider(process.env.ASSISTANT_MODEL || "kimi-k3"),
-  prompt: PROMPT,
-  maxSteps: 8,
-  temperature: 0.3,
-});
+// One agent per allowed model; the browser picks one by agent id. Unknown ids simply don't exist here.
+const agentFor = (model: string) =>
+  new BuiltInAgent({ name: `Callboard assistant (${model})`, model: provider(model), prompt: PROMPT, maxSteps: 8, temperature: 0.3 });
+const agents = Object.fromEntries([["default", agentFor(DEFAULT_MODEL)], ...ALLOWED_MODELS.map((m) => [agentIdFor(m), agentFor(m)])]);
 
 process.env.COPILOTKIT_TELEMETRY_DISABLED ??= "true";
 
 // Threads belong to the verified user. The header is set by guarded() below after checking the session
 // cookie with the API, overwriting anything the client sent.
 const copilot = new CopilotRuntime({
-  agents: { default: agent },
+  agents,
   identifyUser: (request: Request) => {
     // guarded() always sets it; a missing header can't reach the handler
     const id = request.headers.get("x-callboard-user") || "anonymous";
@@ -70,10 +64,8 @@ function limited(key: string) {
 }
 
 async function guarded(req: Request) {
-  const cookie = req.headers.get("cookie") || "";
-  const me = await fetch(`${API_URL}/api/me`, { headers: { cookie, accept: "application/json" }, cache: "no-store" }).catch(() => null);
-  if (!me || !me.ok) return Response.json({ detail: "Sign in to use the assistant." }, { status: 401 });
-  const user = (await me.json()) as { id: string };
+  const user = await currentUser(req);
+  if (!user) return Response.json({ detail: "Sign in to use the assistant." }, { status: 401 });
   if (req.method === "POST" && limited(user.id)) return Response.json({ detail: "Slow down a little, please." }, { status: 429 });
   if (!process.env.OLLAMA_API_KEY) return Response.json({ detail: "The assistant is not configured (OLLAMA_API_KEY missing)." }, { status: 503 });
   const headers = new Headers(req.headers);

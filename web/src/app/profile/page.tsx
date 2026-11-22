@@ -13,6 +13,7 @@ import { api } from "@/lib/api";
 import { ago } from "@/lib/dates";
 import type { Profile, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { ModelPicker } from "@/components/assistant/model-picker";
 
 const inputCls = "h-10 rounded-none border-[var(--input)]";
 
@@ -419,6 +420,12 @@ export default function ProfilePage() {
       <ProfileForm profile={profile} onSaved={() => mutate()} />
       <Accounts profile={profile} onChanged={() => mutate()} />
       <Memory profile={profile} onChanged={() => mutate()} />
+      <section className="mt-14">
+        <SectionTitle>Assistant model</SectionTitle>
+        <Row label="Model" hint="Which AI model the assistant runs on. Kimi K3 is the default; flash models answer faster.">
+          <ModelPicker />
+        </Row>
+      </section>
       <Account user={user} />
     </Container>
   );
