@@ -114,6 +114,9 @@ export interface Publication {
 
 export interface Profile {
   summary: string | null;
+  role: string | null;
+  current_work: string | null;
+  onboarded_at: string | null;
   fields: string[];
   keywords: string[];
   methods: string[];

@@ -304,6 +304,9 @@ class AssistantNote(Strict):
 
 class Profile(Strict):
     summary: Optional[str] = None
+    role: Optional[str] = None             # e.g. "PhD student, Faculty of Engineering and Mathematics"
+    current_work: Optional[str] = None     # what they want to publish next, and by when
+    onboarded_at: Optional[str] = None     # set when the welcome interview was finished or skipped
     fields: list[str] = []
     keywords: list[str] = []
     methods: list[str] = []
@@ -319,6 +322,9 @@ class Profile(Strict):
 class ProfilePatch(Strict):
     """Any top-level profile field except assistant_notes / derived / publications. Nested objects are merged."""
     summary: Optional[str] = Field(None, max_length=3000)
+    role: Optional[str] = Field(None, max_length=300)
+    current_work: Optional[str] = Field(None, max_length=2000)
+    onboarded: Optional[bool] = Field(None, description="true marks the welcome interview as done, false resets it")
     fields: Optional[list[str]] = Field(None, max_length=50)
     keywords: Optional[list[str]] = Field(None, max_length=100)
     methods: Optional[list[str]] = Field(None, max_length=50)

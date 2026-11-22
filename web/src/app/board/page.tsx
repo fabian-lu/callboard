@@ -73,6 +73,10 @@ function Board() {
   useEffect(() => {
     if (!isLoading && !user) router.replace("/login?next=/board");
   }, [isLoading, user, router]);
+  // first visit: the welcome interview builds the profile and the board
+  useEffect(() => {
+    if (profile && !profile.onboarded_at) router.replace("/welcome");
+  }, [profile, router]);
 
   // one-time import of stars from the old single-user site (stored in this browser)
   useEffect(() => {

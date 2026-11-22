@@ -195,7 +195,17 @@ function Tools() {
     name: "update_my_profile",
     description: "Update parts of the research profile. Only send fields that change. Tell the user what you saved.",
     parameters: z.object({
-      summary: z.string().max(1200).optional(),
+      role: z.string().max(300).optional().describe("Position and faculty/department, e.g. 'PhD student, Faculty of Engineering and Mathematics'"),
+      summary: z.string().max(1200).optional().describe("2-5 sentences on what they research and how"),
+      current_work: z.string().max(1500).optional().describe("The paper or project they want to publish next, its state, and the timeline"),
+      links: z
+        .object({
+          orcid: z.string().optional(),
+          google_scholar: z.string().optional(),
+          semantic_scholar: z.string().optional(),
+          homepage: z.string().optional(),
+        })
+        .optional(),
       fields: z.array(z.string()).optional(),
       keywords: z.array(z.string()).optional(),
       methods: z.array(z.string()).optional(),
@@ -271,7 +281,10 @@ function Context() {
     description: "The signed-in researcher",
     value: {
       name: user?.name ?? null,
+      role: profile?.role ?? null,
       research_summary: profile?.summary ?? null,
+      current_work: profile?.current_work ?? null,
+      onboarding_done: !!profile?.onboarded_at,
       fields: profile?.fields ?? [],
       keywords: profile?.keywords ?? [],
       methods: profile?.methods ?? [],
@@ -299,6 +312,7 @@ function Context() {
 export function AssistantShell({ children }: { children: React.ReactNode }) {
   const { user } = useSession();
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
   if (!user) return <AssistantContext.Provider value={null}>{children}</AssistantContext.Provider>;
   return (
     <CopilotKitProvider runtimeUrl="/api/copilotkit" credentials="include">
@@ -306,7 +320,7 @@ export function AssistantShell({ children }: { children: React.ReactNode }) {
         {children}
         <Tools />
         <Context />
-        <CopilotSidebar
+        {pathname !== "/welcome" && <CopilotSidebar
           open={open}
           onOpenChange={setOpen}
           labels={{
@@ -314,7 +328,7 @@ export function AssistantShell({ children }: { children: React.ReactNode }) {
             chatInputPlaceholder: "Describe your paper, or ask about a venue…",
             chatDisclaimerText: "Suggestions are based on where similar papers were published. Check the official call before submitting.",
           }}
-        />
+        />}
       </AssistantContext.Provider>
     </CopilotKitProvider>
   );

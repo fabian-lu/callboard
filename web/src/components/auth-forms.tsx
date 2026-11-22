@@ -186,7 +186,7 @@ export function VerifyBox() {
     api<User>("/api/auth/verify", { json: { token } })
       .then(async (u) => {
         await mutate(u, { revalidate: false });
-        router.replace("/board?welcome=1");
+        router.replace("/welcome");
       })
       .catch((e) => setErr(e instanceof Error ? e.message : "This link did not work."));
   }, [params, router, mutate]);

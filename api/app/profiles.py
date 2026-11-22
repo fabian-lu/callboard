@@ -43,7 +43,12 @@ def save(uid: str, data: dict) -> dict:
 def patch(uid: str, changes: dict) -> dict:
     p = load(uid)
     for k, v in changes.items():
-        if k in ("preferences", "links") and v is not None:
+        if k == "onboarded":
+            if v and not p.get("onboarded_at"):
+                p["onboarded_at"] = db.z(db.utcnow())
+            elif v is False:
+                p["onboarded_at"] = None
+        elif k in ("preferences", "links") and v is not None:
             p[k] = {**p[k], **v}
         elif k in ("preferences", "links"):
             p[k] = empty()[k]

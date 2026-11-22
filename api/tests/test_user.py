@@ -105,3 +105,16 @@ def test_personal_ics(user_client):
     assert anon.get("/cal/not-a-real-token-at-all.ics").status_code == 404
     c.post("/api/me/calendar/rotate", headers=JSON)
     assert anon.get(path).status_code == 404
+
+
+def test_onboarding_fields(user_client):
+    c = user_client
+    p = c.get("/api/me/profile").json()
+    assert p["onboarded_at"] is None and p["role"] is None
+    r = c.patch("/api/me/profile", json={"role": "PhD student, Engineering", "current_work": "Paper on change points, submit by March", "onboarded": True})
+    assert r.status_code == 200, r.text
+    p = r.json()
+    assert p["role"].startswith("PhD") and p["current_work"].startswith("Paper") and p["onboarded_at"]
+    first = p["onboarded_at"]
+    assert c.patch("/api/me/profile", json={"onboarded": True}).json()["onboarded_at"] == first  # idempotent
+    assert c.patch("/api/me/profile", json={"onboarded": False}).json()["onboarded_at"] is None
