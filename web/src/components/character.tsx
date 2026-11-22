@@ -3,30 +3,36 @@ import { cn } from "@/lib/utils";
 
 export type Pose = "avatar" | "thinking" | "presenting" | "happy" | "waiting";
 
+/** Entrance effects for the whole drawing. Each pose also moves a little on its own (see `still`). */
 const MOTION = {
   none: "",
-  bob: "cb-anim animate-[cb-bob_2.4s_ease-in-out_infinite]",
-  think: "cb-anim animate-[cb-think_1.1s_ease-in-out_infinite]",
   pop: "cb-anim animate-[cb-pop_.5s_cubic-bezier(.3,1.5,.5,1)_both]",
 } as const;
 
-/** The flap-tile announcer, Callboard's assistant. Light backgrounds only: its body is black. */
+/**
+ * The flap-tile announcer, Callboard's assistant. Light backgrounds only: its body is black.
+ * By default each pose has a small idle movement (blinking, swinging legs, a flipping board),
+ * built into the SVGs in /brand/characters/motion (design/characters/build_motion.py).
+ * `still` shows the plain drawing.
+ */
 export function Character({
   pose,
   size = 64,
   motion = "none",
   alt = "",
+  still = false,
   className,
 }: {
   pose: Pose;
   size?: number;
   motion?: keyof typeof MOTION;
   alt?: string;
+  still?: boolean;
   className?: string;
 }) {
   return (
     <Image
-      src={`/brand/characters/${pose}.svg`}
+      src={`/brand/characters/${still ? "" : "motion/"}${pose}.svg`}
       width={size}
       height={size}
       alt={alt}

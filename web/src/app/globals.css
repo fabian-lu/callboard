@@ -114,8 +114,6 @@
   --copilot-kit-muted-color: #5f5850;
 }
 /* the character's small movements */
-@keyframes cb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
-@keyframes cb-think { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 @keyframes cb-pop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .cb-anim { animation: none !important; } }
 
