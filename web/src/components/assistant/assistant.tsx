@@ -12,6 +12,7 @@ import {
   useFrontendTool,
 } from "@copilotkit/react-core/v2";
 import { AssistantContext } from "./assistant-context";
+import { attachmentsConfig } from "./attachments";
 import { CandidateCards, Done, parseResult, Working } from "./result-cards";
 import { api } from "@/lib/api";
 import { useAssistantModel, useBoard, useBoardActions, useProfile, useSession, useVenues } from "@/hooks/data";
@@ -323,11 +324,12 @@ export function AssistantShell({ children }: { children: React.ReactNode }) {
         <Context />
         {pathname !== "/welcome" && <CopilotSidebar
           agentId={current?.agent_id ?? "default"}
+          attachments={attachmentsConfig}
           open={open}
           onOpenChange={setOpen}
           labels={{
             modalHeaderTitle: current ? `Callboard assistant · ${current.label}` : "Callboard assistant",
-            chatInputPlaceholder: "Describe your paper, or ask about a venue…",
+            chatInputPlaceholder: "Describe your paper, upload it (PDF), or ask about a venue…",
             chatDisclaimerText: "Suggestions are based on where similar papers were published. Check the official call before submitting.",
           }}
         />}

@@ -126,3 +126,35 @@ def test_assistant_model_preference(user_client):
     assert c.patch("/api/me/profile", json={"assistant_model": "glm-5.3"}).json()["assistant_model"] == "glm-5.3"
     assert c.patch("/api/me/profile", json={"assistant_model": "deepseek-v4-pro:0813"}).status_code == 200
     assert c.patch("/api/me/profile", json={"assistant_model": "bad model; rm -rf"}).status_code == 422
+
+
+def _tiny_pdf(text: str) -> bytes:
+    """A minimal one-page PDF with a line of Helvetica text (pypdf can extract it)."""
+    stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode()
+    objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+            b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"]
+    out, offs = b"%PDF-1.4\n", []
+    for i, o in enumerate(objs, 1):
+        offs.append(len(out)); out += b"%d 0 obj\n" % i + o + b"\nendobj\n"
+    xref = len(out)
+    out += b"xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1) + b"".join(b"%010d 00000 n \n" % x for x in offs)
+    return out + b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, xref)
+
+
+def test_extract_text(user_client):
+    import base64
+    c = user_client
+    pdf = _tiny_pdf("Bayesian change point detection for energy time series, a study")
+    r = c.post("/api/me/extract-text", json={"filename": "paper.pdf", "data_base64": base64.b64encode(pdf).decode()})
+    assert r.status_code == 200, r.text
+    assert "change point detection" in r.json()["text"] and r.json()["pages"] == 1
+    md = base64.b64encode(("# Title\n\n" + "We study venue recommendation for researchers. " * 3).encode()).decode()
+    assert "venue recommendation" in c.post("/api/me/extract-text", json={"filename": "abstract.md", "data_base64": md}).json()["text"]
+    assert c.post("/api/me/extract-text", json={"filename": "x.exe", "data_base64": md}).status_code == 415
+    assert c.post("/api/me/extract-text", json={"filename": "x.pdf", "data_base64": "%%%"}).status_code == 400
+
+
+def test_extract_needs_login(client):
+    assert client.post("/api/me/extract-text", json={"filename": "a.txt", "data_base64": "YQ=="}).status_code == 401

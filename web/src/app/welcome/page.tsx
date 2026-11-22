@@ -12,23 +12,31 @@ import { TierBadge } from "@/components/badges";
 import { Done, Working } from "@/components/assistant/result-cards";
 import { useAssistantModel, useProfile, useSession, useVenues } from "@/hooks/data";
 import { ModelPicker } from "@/components/assistant/model-picker";
+import { attachmentsConfig } from "@/components/assistant/attachments";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const STEPS = `You are running the welcome interview for a researcher who just created their Callboard account. Goal: a useful research profile and a first set of followed venues, in about five minutes.
 
-Ask at most two short questions per message, in this order, and skip what you already know from the context:
-1. Their role at HSBI (PhD student, postdoc, professor, other) and faculty or department.
-2. What they research and how (a few sentences or a pasted abstract are both fine).
-3. What they want to publish next: the paper or project, how far along it is, and when they want to submit.
-4. Links: ORCID iD, Google Scholar profile, Semantic Scholar profile, homepage. Any subset is fine; "none" is fine.
-5. Preferences: journals, conferences or both; open access required or not; prestige versus a fast decision.
+Ask one topic per message, in this order, and skip anything you already know from the context or an uploaded file. Use plain words; explain any term a newcomer might not know (open access, ARR, AoE). When you offer choices, put them in a short bulleted list.
 
-After every answer, save what you learned right away with update_my_profile (role, summary, current_work, fields, keywords, methods, career_stage, links, preferences) or remember_note, without announcing each save at length.
-If they give an ORCID iD or Semantic Scholar id, call import_publications, then mention in one sentence what you see (main topics, where they publish). If they only give their name, you may use find_semantic_scholar_author and ask which profile is theirs.
-Then call find_venues with 2 to 5 queries built from their research and current paper. Present four to six options with one line each on why it fits and the next deadline, recommend where to start, and ask which ones to follow. Follow the ones they pick.
+1. Role: "What is your role at HSBI (for example PhD student, postdoc, professor) and which faculty or department are you in?"
+2. Research: "What do you work on? A few sentences are enough. You can also paste an abstract or upload a paper (PDF or Word)."
+3. Next paper: "Is there a paper or project you want to publish soon? Tell me what it is about, how far along it is, and when you'd like to submit."
+4. Links: "Do you have any of these? Each one helps me see where you have published before:" then list ORCID iD, Google Scholar profile link, Semantic Scholar profile, personal homepage. Add: "Any of them is fine, or just say none."
+5. Preferences, worded like this:
+   "Last question, so I can rank suggestions for you. All three are optional:
+   - Journals, conferences, or both?
+   - Open access: required (for example by your funder), nice to have, or no preference? Open-access journals often charge a publication fee.
+   - Which matters more right now: a top-ranked venue even if review takes months, or a quick decision (for example because of a thesis deadline)?
+   A short answer is enough, like 'journals, open access nice to have, quick decision'. You can also say 'skip'."
+
+After every answer, save what you learned right away with update_my_profile (role, summary, current_work, fields, keywords, methods, career_stage, links, preferences) or remember_note. Don't announce each save; a short "Noted." is enough.
+If they give an ORCID iD or Semantic Scholar id, call import_publications, then say in one sentence what you see (main topics, where they usually publish). If they only give their name, you may use find_semantic_scholar_author and ask which profile is theirs.
+If they upload a paper, read it, save a short current_work note (title and one sentence) and use it for the venue search.
+Then call find_venues with 2 to 5 queries built from their research and next paper. Present four to six options, one line each on why it fits and when the next deadline is, say where you would start, and ask which ones to follow. Follow the ones they pick.
 Finally call finish_onboarding and tell them their board is ready. If they want to stop early, call finish_onboarding anyway.
-Keep every message short. No long introductions.`;
+Keep every message short.`;
 
 function Item({ done, children }: { done: boolean; children: React.ReactNode }) {
   return (
@@ -116,10 +124,11 @@ function Interview() {
   return (
     <CopilotChat
       agentId={current?.agent_id ?? "default"}
+      attachments={attachmentsConfig}
       className="h-full"
       labels={{
         welcomeMessageText:
-          "Welcome to Callboard. I'll ask a few questions to set up your view; it takes about five minutes. First: what is your role at HSBI, and what do you work on? A few sentences or a pasted abstract both work.",
+          "Welcome to Callboard. I'll ask a few short questions to set up your view; it takes about five minutes. First: what is your role at HSBI (for example PhD student, postdoc, professor), and which faculty or department are you in?",
         chatInputPlaceholder: "Type your answer…",
       }}
     />

@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from starlette.concurrency import run_in_threadpool
 
-from . import db, profiles, tasks
+from . import db, extract, profiles, tasks
 from .auth import require_user
 from .catalog import need_venue
 from .external import SHAPE_ERRORS, malformed, s2
@@ -76,6 +77,18 @@ def import_board(body: BoardImport, user: dict = Depends(require_user)):
 
 
 # ---------------------------------------------------------------- profile
+
+class ExtractIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    filename: str = Field(max_length=300)
+    data_base64: str = Field(max_length=21_000_000)  # ~15 MB file
+
+
+@router.post("/api/me/extract-text", tags=["assistant"], summary="Text of an uploaded paper (PDF, .docx, .txt, .md, .tex) for the assistant")
+async def extract_text(body: ExtractIn, user: dict = Depends(require_user)):
+    rate_limit(f"extract:{user['id']}", 30, 3600, "Too many uploads. Please wait a bit.")
+    return await run_in_threadpool(extract.extract, body.filename, body.data_base64)
+
 
 @router.get("/api/me/profile", response_model=Profile, tags=["profile"])
 def get_profile(user: dict = Depends(require_user)):
