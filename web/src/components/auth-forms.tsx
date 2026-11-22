@@ -173,23 +173,20 @@ export function VerifyBox() {
   const params = useSearchParams();
   const router = useRouter();
   const { mutate } = useSession();
-  const [err, setErr] = useState<string | null>(null);
+  const token = params.get("token");
+  const [fetchErr, setErr] = useState<string | null>(null);
+  const err = token ? fetchErr : "This link is incomplete.";
   const ran = useRef(false);
   useEffect(() => {
-    if (ran.current) return;
+    if (ran.current || !token) return;
     ran.current = true;
-    const token = params.get("token");
-    if (!token) {
-      setErr("This link is incomplete.");
-      return;
-    }
     api<User>("/api/auth/verify", { json: { token } })
       .then(async (u) => {
         await mutate(u, { revalidate: false });
         router.replace("/welcome");
       })
       .catch((e) => setErr(e instanceof Error ? e.message : "This link did not work."));
-  }, [params, router, mutate]);
+  }, [token, router, mutate]);
   return err ? (
     <div className="space-y-4">
       <ErrorText>{err}</ErrorText>

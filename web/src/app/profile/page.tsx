@@ -83,7 +83,6 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => void }) {
   const [p, setP] = useState(profile);
   const [busy, setBusy] = useState(false);
-  useEffect(() => setP(profile), [profile]);
   const dirty = JSON.stringify(p) !== JSON.stringify(profile);
   async function save() {
     setBusy(true);
@@ -417,7 +416,7 @@ export default function ProfilePage() {
         title="What you work on."
         intro="The assistant reads this before it suggests anything. You can fill it in yourself, import your publications, or just talk to the assistant and let it take notes."
       />
-      <ProfileForm profile={profile} onSaved={() => mutate()} />
+      <ProfileForm key={profile.updated_at ?? "new"} profile={profile} onSaved={() => mutate()} />
       <Accounts profile={profile} onChanged={() => mutate()} />
       <Memory profile={profile} onChanged={() => mutate()} />
       <section className="mt-14">

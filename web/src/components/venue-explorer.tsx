@@ -13,6 +13,7 @@ import { fDay, fRange, timeLeft, todayIso } from "@/lib/dates";
 import { useSession, useVenues } from "@/hooks/data";
 import type { Field, Venue } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "./character";
 
 const SORTS = {
   tier: { label: "Tier", cmp: (a: Venue, b: Venue) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || (b.h5 ?? -1) - (a.h5 ?? -1) || a.short.localeCompare(b.short) },
@@ -230,7 +231,9 @@ export function VenueExplorer() {
       {isLoading ? (
         <div className="py-16 text-center text-muted-foreground">Loading venues…</div>
       ) : list.length === 0 ? (
-        <div className="py-16 text-center text-muted-foreground">Nothing matches. Try removing a filter.</div>
+        <EmptyState pose="thinking" title="Nothing matches.">
+          Try removing a filter, or ask the assistant to look for venues outside the catalogue.
+        </EmptyState>
       ) : group ? (
         FIELD_ORDER.map((f) => {
           const rows = list.filter((v) => v.areas[0] === f);

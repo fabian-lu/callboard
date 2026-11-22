@@ -9,6 +9,7 @@ import { DepartureBoard } from "@/components/departure-board";
 import { useSession, useVenues } from "@/hooks/data";
 import { FIELDS, FIELD_ORDER } from "@/lib/fields";
 import { useAssistant } from "@/components/assistant/assistant-context";
+import { Character } from "@/components/character";
 
 const STEPS = [
   {
@@ -81,8 +82,13 @@ export default function Home() {
 
       <section id="how" className="bg-[var(--sand-light)] py-16 sm:py-20">
         <Container>
-          <div className="kicker mb-3">How it works</div>
-          <h2 className="max-w-2xl text-[34px] leading-tight font-bold sm:text-[44px]">From a paragraph about your work to a calendar of deadlines.</h2>
+          <div className="flex items-end justify-between gap-8">
+            <div>
+              <div className="kicker mb-3">How it works</div>
+              <h2 className="max-w-2xl text-[34px] leading-tight font-bold sm:text-[44px]">From a paragraph about your work to a calendar of deadlines.</h2>
+            </div>
+            <Character pose="presenting" size={190} className="-mb-6 hidden md:block" />
+          </div>
           <div className="mt-12 grid gap-10 md:grid-cols-3">
             {STEPS.map((s) => (
               <div key={s.n} className="border-t-2 border-black pt-5">

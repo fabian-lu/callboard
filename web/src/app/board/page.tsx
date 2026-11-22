@@ -15,6 +15,7 @@ import { useBoardActions, useProfile, useSession, useVenues } from "@/hooks/data
 import { fDay, fRange } from "@/lib/dates";
 import { FIELDS } from "@/lib/fields";
 import type { Venue } from "@/lib/types";
+import { EmptyState } from "@/components/character";
 
 function NoteField({ v }: { v: Venue }) {
   const actions = useBoardActions();
@@ -146,7 +147,9 @@ function Board() {
         <section>
           <SectionTitle aside={`${mine.length} followed`}>Venues you follow</SectionTitle>
           {mine.length === 0 ? (
-            <p className="py-6 text-muted-foreground">Nothing yet.</p>
+            <EmptyState title="No departures yet.">
+              Tell the assistant what you work on and it suggests venues, or browse the catalogue and follow a few yourself.
+            </EmptyState>
           ) : (
             <ul className="divide-y divide-border">
               {mine

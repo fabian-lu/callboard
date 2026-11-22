@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { LogOut, Menu, MessageSquareText, Settings, User as UserIcon } from "lucide-react";
+import { LogOut, Menu, Settings, User as UserIcon } from "lucide-react";
+import { Character } from "./character";
 import { Brand } from "./brand";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,7 +56,9 @@ export function SiteHeader() {
           {user && assistant && <ModelPicker compact className="hidden lg:inline-flex" />}
           {user && assistant && (
             <Button variant={assistant.open ? "default" : "outline"} onClick={() => assistant.setOpen(!assistant.open)} className="hidden sm:inline-flex">
-              <MessageSquareText />
+              <span className="-my-1 grid size-7 place-items-center bg-white">
+                <Character pose="avatar" size={24} />
+              </span>
               Assistant
             </Button>
           )}

@@ -9,12 +9,13 @@ import { Check, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container, Loading } from "@/components/page-header";
 import { TierBadge } from "@/components/badges";
-import { Done, Working } from "@/components/assistant/result-cards";
+import { Working } from "@/components/assistant/result-cards";
 import { useAssistantModel, useProfile, useSession, useVenues } from "@/hooks/data";
 import { ModelPicker } from "@/components/assistant/model-picker";
 import { attachmentsConfig } from "@/components/assistant/attachments";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { Character } from "@/components/character";
 
 const STEPS = `You are running the welcome interview for a researcher who just created their Callboard account. Goal: a useful research profile and a first set of followed venues, in about five minutes.
 
@@ -119,7 +120,14 @@ function Interview() {
       setTimeout(() => router.push("/board?welcome=1"), 2500);
       return { ok: true };
     },
-    render: ({ status }) => (status === "complete" ? <Done text="All set. Opening your board…" /> : <Working text="Finishing…" />),
+    render: ({ status }) =>
+      status === "complete" ? (
+        <div className="my-2 flex items-center gap-3 border-l-2 border-black bg-[var(--sand-light)] px-3 py-2 text-[14px]">
+          <Character pose="happy" size={64} motion="pop" /> All set. Opening your board…
+        </div>
+      ) : (
+        <Working text="Finishing…" />
+      ),
   });
   return (
     <CopilotChat
@@ -153,13 +161,16 @@ export default function WelcomePage() {
   return (
     <Container className="py-8 md:py-12">
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
+        <div className="flex items-end gap-5">
+          <Character pose="avatar" size={96} motion="bob" className="hidden sm:block" />
+          <div>
           <div className="kicker mb-2">Welcome{user.name ? `, ${user.name.split(" ")[0]}` : ""}</div>
           <h1 className="text-[34px] leading-tight font-bold sm:text-[44px]">Let&apos;s set up your view.</h1>
           <p className="mt-2 max-w-2xl text-black/70">
             The assistant asks about your research and what you want to publish, then suggests venues. Everything it learns
             shows up on the right, and you can change it later under <Link href="/profile" className="link-u">Research profile</Link>.
           </p>
+        </div>
         </div>
         <div className="flex items-center gap-3">
           <ModelPicker />

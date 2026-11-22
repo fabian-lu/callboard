@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Check, ExternalLink, Loader2, Plus } from "lucide-react";
+import { Check, ExternalLink, Plus } from "lucide-react";
+import { Character } from "@/components/character";
 import { Button } from "@/components/ui/button";
 import { TierBadge, CountPill, Approx } from "@/components/badges";
 import { FollowButton } from "@/components/follow-button";
@@ -26,8 +27,8 @@ export function parseResult<T>(result: unknown): T | null {
 
 export function Working({ text }: { text: string }) {
   return (
-    <div className="my-2 flex items-center gap-2 border border-border bg-[var(--sand-light)] px-3 py-2 text-[13px] text-muted-foreground">
-      <Loader2 className="size-3.5 animate-spin" /> {text}
+    <div className="my-2 flex items-center gap-2.5 border border-border bg-[var(--sand-light)] px-3 py-2 text-[13px] text-muted-foreground">
+      <Character pose="thinking" size={30} motion="think" /> {text}
     </div>
   );
 }

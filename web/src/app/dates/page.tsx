@@ -9,6 +9,7 @@ import { DAY, daysTo, fDay, fmtDate, fRange, iso, localDue, nowIso, pday, relDay
 import { FIELDS } from "@/lib/fields";
 import type { Edition, KeyDate, Venue } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/character";
 
 type Item = { type: "deadline" | "event" | "milestone"; v: Venue; e: Edition; d?: KeyDate; start: string; end: string; est: boolean };
 
@@ -381,9 +382,9 @@ export default function DatesPage() {
         )}
       </div>
       {effective === "mine" && pool.length === 0 ? (
-        <p className="py-16 text-center text-muted-foreground">
+        <EmptyState title="No departures yet.">
           You don&apos;t follow any venues yet. <Link href="/venues" className="link-u">Browse venues</Link> or switch to all venues.
-        </p>
+        </EmptyState>
       ) : mode === "calendar" ? (
         <CalendarView items={items} />
       ) : mode === "list" ? (

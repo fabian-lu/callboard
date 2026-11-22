@@ -9,8 +9,11 @@ import {
   CopilotSidebar,
   useAgentContext,
   useConfigureSuggestions,
+  useAgent,
   useFrontendTool,
+  UseAgentUpdate,
 } from "@copilotkit/react-core/v2";
+import { Character } from "@/components/character";
 import { AssistantContext } from "./assistant-context";
 import { attachmentsConfig } from "./attachments";
 import { CandidateCards, Done, parseResult, Working } from "./result-cards";
@@ -310,6 +313,22 @@ function Context() {
   return null;
 }
 
+/** Sidebar header: the character, thinking while the assistant works. */
+function AssistantHeader({ agentId, titleContent, closeButton }: { agentId: string; titleContent: React.ReactNode; closeButton: React.ReactNode }) {
+  const { agent } = useAgent({ agentId, updates: [UseAgentUpdate.OnRunStatusChanged] });
+  const busy = agent.isRunning;
+  return (
+    <div className="flex items-center gap-3 border-b border-border px-4 py-2.5">
+      <Character pose={busy ? "thinking" : "avatar"} size={44} motion={busy ? "think" : "none"} />
+      <div className="min-w-0 flex-1">
+        {titleContent}
+        <div className="text-[11.5px] text-muted-foreground">{busy ? "Looking into it…" : "Ask about venues, deadlines or your paper"}</div>
+      </div>
+      {closeButton}
+    </div>
+  );
+}
+
 const DEFAULT_WIDTH = 440;
 const clampWidth = (w: number) => Math.round(Math.max(340, Math.min(w, Math.min(1100, window.innerWidth * 0.9))));
 
@@ -382,6 +401,11 @@ export function AssistantShell({ children }: { children: React.ReactNode }) {
           agentId={current?.agent_id ?? "default"}
           attachments={attachmentsConfig}
           width={width}
+          header={{
+            children: ({ titleContent, closeButton }) => (
+              <AssistantHeader agentId={current?.agent_id ?? "default"} titleContent={titleContent} closeButton={closeButton} />
+            ),
+          }}
           open={open}
           onOpenChange={setOpen}
           labels={{
