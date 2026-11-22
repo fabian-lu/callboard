@@ -391,7 +391,7 @@ export function AssistantShell({ children }: { children: React.ReactNode }) {
   };
   if (!user) return <AssistantContext.Provider value={null}>{children}</AssistantContext.Provider>;
   return (
-    <CopilotKitProvider runtimeUrl="/api/copilotkit" credentials="include">
+    <CopilotKitProvider runtimeUrl="/api/copilotkit" credentials="include" enableInspector={false}>
       <AssistantContext.Provider value={{ open, setOpen }}>
         {children}
         <Tools />
@@ -400,6 +400,7 @@ export function AssistantShell({ children }: { children: React.ReactNode }) {
         {pathname !== "/welcome" && <CopilotSidebar
           agentId={current?.agent_id ?? "default"}
           attachments={attachmentsConfig}
+          inspectorTools={false}
           width={width}
           header={{
             children: ({ titleContent, closeButton }) => (

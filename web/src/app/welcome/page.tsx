@@ -133,6 +133,7 @@ function Interview() {
     <CopilotChat
       agentId={current?.agent_id ?? "default"}
       attachments={attachmentsConfig}
+      inspectorTools={false}
       className="h-full"
       labels={{
         welcomeMessageText:
