@@ -12,6 +12,7 @@ Server-only files (not in git): `.env` and `deploy/server/htpasswd`.
     CALLBOARD_HOST=venues.cafe-ai.de
     PUBLIC_URL=https://venues.cafe-ai.de
     REGISTRATION_OPEN=false
+    AUTO_LOGIN_EMAIL=<account email>   # demo mode: everyone past the site password is signed in as this account
 
 Update after a push:
 
@@ -24,3 +25,8 @@ Change the site password:
 
 The old v1 (`/srv/venues`, container venues-web) is stopped, not deleted; its data volume
 `venues_venues-data` and backups in `/srv/venues-backups` stay.
+
+Demo mode (`AUTO_LOGIN_EMAIL`) is on since 2026-12-01 for showing Callboard: it also
+avoids repeated password prompts, which happen when the app answers "not signed in"
+(401) behind basic auth. Remove the line from `.env` and run `docker compose up -d api`
+to switch it off; never use it without the basic-auth gate.
