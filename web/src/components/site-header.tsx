@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
-import { LogOut, Menu, Settings, User as UserIcon } from "lucide-react";
+import { Suspense, useState } from "react";
+import { LogOut, Map, Menu, Settings, User as UserIcon } from "lucide-react";
 import { Character } from "./character";
 import { Brand } from "./brand";
 import { IfRegistrationOpen } from "./if-registration-open";
 import { DemoBanner } from "./demo-banner";
+import { TourFromUrl } from "./tour";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -55,6 +56,9 @@ export function SiteHeader() {
   return (
     <header className="border-b border-border bg-white">
       <DemoBanner />
+      <Suspense>
+        <TourFromUrl />
+      </Suspense>
       <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-6 px-5 pt-5 pb-4 sm:px-8">
         <Brand />
         <div className="flex items-center gap-2">
@@ -96,6 +100,9 @@ export function SiteHeader() {
                   <Settings /> Account & calendar
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => router.push("/board?tour=board")}>
+                  <Map /> Take the tour
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={signOut}>
                   <LogOut /> Sign out
                 </DropdownMenuItem>

@@ -93,6 +93,7 @@ function Row({ v }: { v: Venue }) {
   const router = useRouter();
   return (
     <div
+      data-tour="venues-row"
       onClick={() => router.push(`/venues/${v.id}`)}
       className="group grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-border px-1 py-4 transition-colors hover:bg-[var(--sand-light)] md:grid-cols-[48px_minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_56px_120px] md:px-3"
     >
@@ -170,11 +171,11 @@ export function VenueExplorer() {
     <div>
       <div className="sticky top-0 z-10 -mx-5 space-y-3 border-b border-border bg-white/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[240px] flex-1 md:max-w-md">
+          <div className="relative min-w-[240px] flex-1 md:max-w-md" data-tour="venues-search">
             <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search venues, topics, papers…" className="h-10 rounded-none border-[var(--input)] pl-9" />
           </div>
-          <div className="flex border border-black">
+          <div className="flex border border-black" data-tour="venues-type">
             {(["all", "conference", "journal", "track"] as const).map((t) => (
               <button key={t} onClick={() => setType(t)} className={cn("h-9 px-3 text-[13.5px] font-semibold capitalize", type === t ? "bg-black text-white" : "hover:bg-[var(--sand-light)]")}>
                 {t === "all" ? "All" : t + "s"}
@@ -192,7 +193,7 @@ export function VenueExplorer() {
             </select>
           </label>
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" data-tour="venues-filters">
           {FIELD_ORDER.map((f) => (
             <Chip key={f} on={fields.has(f)} onClick={() => toggle(fields, f, setFields)} color={FIELDS[f].color}>
               {FIELDS[f].short}
@@ -219,7 +220,7 @@ export function VenueExplorer() {
         </div>
       </div>
 
-      <div className="mt-2 hidden grid-cols-[48px_minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_56px_120px] gap-x-4 border-b-2 border-black px-3 py-2 text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase md:grid">
+      <div data-tour="venues-columns" className="mt-2 hidden grid-cols-[48px_minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_56px_120px] gap-x-4 border-b-2 border-black px-3 py-2 text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase md:grid">
         <span>Tier</span>
         <span>Venue</span>
         <span>Field</span>

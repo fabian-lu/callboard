@@ -16,7 +16,6 @@ import { fDay, fRange } from "@/lib/dates";
 import { FIELDS } from "@/lib/fields";
 import type { Venue } from "@/lib/types";
 import { EmptyState } from "@/components/character";
-import { TourFromUrl } from "@/components/tour";
 
 function NoteField({ v }: { v: Venue }) {
   const actions = useBoardActions();
@@ -145,7 +144,6 @@ function Board() {
       <div data-tour="departures">
         <DepartureBoard venues={mine} limit={8} kicker="Your departures" title="Next deadlines on your board" empty="Follow a few venues and their deadlines will appear here." />
       </div>
-      <TourFromUrl ready={!!profile?.onboarded_at} />
 
       <div className="mt-14 grid gap-12 lg:grid-cols-[1.6fr_1fr]">
         <section data-tour="following">

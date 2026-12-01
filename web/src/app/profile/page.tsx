@@ -68,9 +68,9 @@ function Choice<T extends string>({ value, options, onChange }: { value: T | nul
   );
 }
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+function Row({ label, hint, children, tour }: { label: string; hint?: string; children: React.ReactNode; tour?: string }) {
   return (
-    <div className="grid gap-2 border-b border-border py-5 md:grid-cols-[220px_1fr] md:gap-8">
+    <div data-tour={tour} className="grid gap-2 border-b border-border py-5 md:grid-cols-[220px_1fr] md:gap-8">
       <div>
         <div className="font-semibold">{label}</div>
         {hint && <div className="mt-1 text-[13px] text-muted-foreground">{hint}</div>}
@@ -101,7 +101,7 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
   }
   const pref = p.preferences;
   return (
-    <section>
+    <section data-tour="profile-about">
       <SectionTitle>About your research</SectionTitle>
       <Row label="In a few sentences" hint="What you work on and how. The assistant uses this for suggestions.">
         <Textarea
@@ -124,7 +124,7 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
       <Row label="Career stage">
         <Choice value={p.career_stage} onChange={(v) => setP({ ...p, career_stage: v })} options={[["phd", "PhD"], ["postdoc", "Postdoc"], ["professor", "Professor"], ["other", "Other"]]} />
       </Row>
-      <Row label="Preferences" hint="Used to weigh suggestions. Leave empty if you don't mind.">
+      <Row tour="profile-prefs" label="Preferences" hint="Used to weigh suggestions. Leave empty if you don't mind.">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3">
             <span className="w-28 text-[13.5px] text-muted-foreground">Open access</span>
@@ -175,7 +175,7 @@ function Accounts({ profile, onChanged }: { profile: Profile; onChanged: () => v
   }
 
   return (
-    <section className="mt-14">
+    <section className="mt-14" data-tour="profile-accounts">
       <SectionTitle>Linked accounts</SectionTitle>
       <Row label="ORCID" hint="Your publications are fetched through OpenAlex, using your ORCID iD.">
         <div className="flex flex-wrap gap-2">
@@ -272,7 +272,7 @@ function Accounts({ profile, onChanged }: { profile: Profile; onChanged: () => v
 
 function Memory({ profile, onChanged }: { profile: Profile; onChanged: () => void }) {
   return (
-    <section className="mt-14">
+    <section className="mt-14" data-tour="profile-memory">
       <SectionTitle aside="Delete anything you don't want it to keep">What the assistant remembers</SectionTitle>
       {profile.assistant_notes.length === 0 ? (
         <p className="py-4 text-muted-foreground">Nothing yet. When you tell the assistant something lasting, like a target venue or a budget limit, it shows up here.</p>

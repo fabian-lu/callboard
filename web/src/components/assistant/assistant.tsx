@@ -1,7 +1,7 @@
 "use client";
 
 import "@copilotkit/react-core/v2/styles.css";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { z } from "zod";
 import {
@@ -369,6 +369,12 @@ export function AssistantShell({ children }: { children: React.ReactNode }) {
   const { user } = useSession();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // the guided tour opens the panel with window.dispatchEvent(new CustomEvent("callboard:assistant", { detail: true }))
+  useEffect(() => {
+    const onEvent = (e: Event) => setOpen(Boolean((e as CustomEvent).detail));
+    window.addEventListener("callboard:assistant", onEvent);
+    return () => window.removeEventListener("callboard:assistant", onEvent);
+  }, []);
   const { current } = useAssistantModel(!!user);
   // the sidebar only renders in the browser (after the session loads), so reading storage here is safe
   const [width, setWidth] = useState(() => {

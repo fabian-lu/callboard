@@ -154,7 +154,7 @@ function Interview() {
     handler: async () => {
       await api("/api/me/profile", { method: "PATCH", json: { onboarded: true } });
       await mutate();
-      setTimeout(() => router.push(user?.demo ? "/board?welcome=1&tour=1" : "/board?welcome=1"), 2500);
+      setTimeout(() => router.push(user?.demo ? "/board?welcome=1&tour=board" : "/board?welcome=1"), 2500);
       return { ok: true };
     },
     render: ({ status }) =>
@@ -193,7 +193,7 @@ export default function WelcomePage() {
   async function skip() {
     await api("/api/me/profile", { method: "PATCH", json: { onboarded: true } });
     await mutate();
-    router.push(user?.demo ? "/board?tour=1" : "/board");
+    router.push(user?.demo ? "/board?tour=board" : "/board");
   }
 
   return (

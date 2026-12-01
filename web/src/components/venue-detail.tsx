@@ -105,7 +105,7 @@ export function VenueDetail({ id }: { id: string }) {
     <>
       <div className="border-b border-border bg-[var(--sand-light)]">
         <Container className="grid gap-8 py-10 lg:grid-cols-[1fr_auto] lg:py-14">
-          <div>
+          <div data-tour="venue-header">
             <Link href="/venues" className="kicker hover:underline">
               ← {FIELDS[v.areas[0]].label}
             </Link>
@@ -120,7 +120,7 @@ export function VenueDetail({ id }: { id: string }) {
             <h1 className="mt-3 text-[48px] leading-none font-extrabold tracking-[-0.03em] sm:text-[64px]">{v.short}</h1>
             <p className="mt-2 text-[18px] text-black/70">{v.name}</p>
             <p className="mt-5 max-w-2xl text-[17px] leading-relaxed">{v.summary}</p>
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-6 flex flex-wrap gap-2" data-tour="venue-actions">
               <FollowButton venue={v} size="default" />
               <Button variant="outline" render={<a href={v.url} target="_blank" rel="noreferrer" />} nativeButton={false}>
                 Website <ArrowUpRight />
@@ -143,13 +143,13 @@ export function VenueDetail({ id }: { id: string }) {
             </div>
           </div>
           {v.kind === "journal" ? (
-            <div className="self-end bg-black p-6 text-white lg:min-w-[340px]">
+            <div className="self-end bg-black p-6 text-white lg:min-w-[340px]" data-tour="venue-next">
               <div className="text-[11px] tracking-[0.14em] text-[var(--sand)] uppercase">Submission</div>
               <div className="mt-2 text-[30px] font-bold">Rolling</div>
               <div className="mt-1 text-white/70">No deadlines. Submit when the paper is ready.</div>
             </div>
           ) : d && t ? (
-            <div className="self-end bg-black p-6 text-white lg:min-w-[380px]">
+            <div className="self-end bg-black p-6 text-white lg:min-w-[380px]" data-tour="venue-next">
               <div className="flex items-center justify-between gap-4">
                 <span className="text-[11px] tracking-[0.14em] text-[var(--sand)] uppercase">Time left</span>
                 <UrgencyBadge date={d} className={cn(d.status === "estimated" && "border-[var(--sand)] text-[var(--sand)]")} />
@@ -174,7 +174,7 @@ export function VenueDetail({ id }: { id: string }) {
 
       <Container className="grid gap-12 py-12 lg:grid-cols-[1.15fr_1fr]">
         <div className="space-y-10">
-          <section>
+          <section data-tour="venue-scope">
             <h2 className="mb-3 border-b-2 border-black pb-2 text-[22px] font-bold">What gets published</h2>
             <p className="text-[16px] leading-relaxed text-black/80">{v.scope}</p>
           </section>
@@ -183,7 +183,7 @@ export function VenueDetail({ id }: { id: string }) {
             <p className="text-[16px] leading-relaxed text-black/80">{v.submission}</p>
           </section>
           {v.examples.length > 0 && (
-            <section>
+            <section data-tour="venue-papers">
               <h2 className="mb-1 border-b-2 border-black pb-2 text-[22px] font-bold">Papers to get a feel for it</h2>
               <ol className="divide-y divide-border">
                 {v.examples.map((p, i) => (
@@ -210,7 +210,7 @@ export function VenueDetail({ id }: { id: string }) {
           )}
         </div>
         <div className="space-y-10">
-          <section>
+          <section data-tour="venue-dates">
             <h2 className="mb-3 border-b-2 border-black pb-2 text-[22px] font-bold">{v.kind === "journal" ? "Facts" : "Editions and key dates"}</h2>
             {v.kind !== "journal" && (
               <div className="space-y-4">
@@ -218,7 +218,7 @@ export function VenueDetail({ id }: { id: string }) {
               </div>
             )}
           </section>
-          <section>
+          <section data-tour="venue-facts">
             {v.kind !== "journal" && <h2 className="mb-1 border-b-2 border-black pb-2 text-[22px] font-bold">Facts</h2>}
             <dl>
               {v.cadence && <Fact k="Cadence">{v.cadence}</Fact>}

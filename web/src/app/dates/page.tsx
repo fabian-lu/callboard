@@ -197,7 +197,7 @@ function CalendarView({ items }: { items: Item[] }) {
   const shift = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1));
 
   return (
-    <div className="mt-4">
+    <div className="mt-4" data-tour="dates-calendar" data-entries={agenda.length}>
       <div className="flex items-center gap-2 pb-3">
         <h2 className="mr-auto flex items-baseline gap-3">
           <span className="text-[26px] font-bold">{fmtDate(month, { month: "long" })}</span>
@@ -213,7 +213,7 @@ function CalendarView({ items }: { items: Item[] }) {
         >
           Today
         </Toggle>
-        <Toggle on={false} onClick={() => shift(1)}>›</Toggle>
+        <Toggle tour="dates-next-month" on={false} onClick={() => shift(1)}>›</Toggle>
       </div>
       <div className="grid grid-cols-7 border-b-2 border-black pb-1.5 font-mono text-[10.5px] tracking-[0.08em] text-muted-foreground uppercase">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
@@ -318,9 +318,9 @@ function CalendarView({ items }: { items: Item[] }) {
   );
 }
 
-function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+function Toggle({ on, onClick, children, tour }: { on: boolean; onClick: () => void; children: React.ReactNode; tour?: string }) {
   return (
-    <button onClick={onClick} className={cn("h-9 border px-3 text-[13.5px] font-medium", on ? "border-black bg-black text-white" : "border-[var(--input)] hover:border-black")}>
+    <button data-tour={tour} onClick={onClick} className={cn("h-9 border px-3 text-[13.5px] font-medium", on ? "border-black bg-black text-white" : "border-[var(--input)] hover:border-black")}>
       {children}
     </button>
   );
@@ -344,7 +344,7 @@ export default function DatesPage() {
         title="Dates"
         intro="Every deadline and conference in one place. Dates marked ≈ are estimated from earlier years until the venue announces them."
       />
-      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-4">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-4" data-tour="dates-toolbar">
         {user && (
           <div className="mr-2 flex">
             <Toggle on={effective === "mine"} onClick={() => setScope("mine")}>
@@ -356,13 +356,13 @@ export default function DatesPage() {
           </div>
         )}
         <div className="mr-2 flex">
-          <Toggle on={mode === "list"} onClick={() => setMode("list")}>
+          <Toggle tour="dates-mode-list" on={mode === "list"} onClick={() => setMode("list")}>
             List
           </Toggle>
-          <Toggle on={mode === "calendar"} onClick={() => setMode("calendar")}>
+          <Toggle tour="dates-mode-calendar" on={mode === "calendar"} onClick={() => setMode("calendar")}>
             Calendar
           </Toggle>
-          <Toggle on={mode === "year"} onClick={() => setMode("year")}>
+          <Toggle tour="dates-mode-year" on={mode === "year"} onClick={() => setMode("year")}>
             Year
           </Toggle>
         </div>
@@ -381,17 +381,19 @@ export default function DatesPage() {
           </Toggle>
         )}
       </div>
-      {effective === "mine" && pool.length === 0 ? (
-        <EmptyState title="No departures yet.">
-          You don&apos;t follow any venues yet. <Link href="/venues" className="link-u">Browse venues</Link> or switch to all venues.
-        </EmptyState>
-      ) : mode === "calendar" ? (
-        <CalendarView items={items} />
-      ) : mode === "list" ? (
-        <ListView items={items} showPast={past} />
-      ) : (
-        <YearView items={items} />
-      )}
+      <div data-tour="dates-view">
+        {effective === "mine" && pool.length === 0 ? (
+          <EmptyState title="No departures yet.">
+            You don&apos;t follow any venues yet. <Link href="/venues" className="link-u">Browse venues</Link> or switch to all venues.
+          </EmptyState>
+        ) : mode === "calendar" ? (
+          <CalendarView items={items} />
+        ) : mode === "list" ? (
+          <ListView items={items} showPast={past} />
+        ) : (
+          <YearView items={items} />
+        )}
+      </div>
     </Container>
   );
 }

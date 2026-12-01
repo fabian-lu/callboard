@@ -24,7 +24,7 @@ export function DemoBanner() {
         <span className="text-black/70">Everything you do here is deleted after 24 hours.</span>
         <span className="ml-auto flex gap-4">
           {pathname !== "/welcome" && (
-            <button type="button" className="link-u font-semibold" onClick={() => router.push("/board?tour=1")}>
+            <button type="button" className="link-u font-semibold" onClick={() => router.push("/board?tour=board")}>
               Show the tour
             </button>
           )}
