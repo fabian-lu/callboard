@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api";
-import { useSession } from "@/hooks/data";
+import { useMeta, useSession } from "@/hooks/data";
 import type { User } from "@/lib/types";
 
 export function AuthFrame({ title, intro, children }: { title: string; intro?: React.ReactNode; children: React.ReactNode }) {
@@ -56,6 +56,7 @@ export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { mutate } = useSession();
+  const { registrationOpen } = useMeta();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [unverified, setUnverified] = useState<string | null>(null);
@@ -89,9 +90,11 @@ export function LoginForm() {
         <Link href="/forgot" className="link-u">
           Forgot password?
         </Link>
-        <Link href="/register" className="link-u font-semibold">
-          Create an account
-        </Link>
+        {registrationOpen && (
+          <Link href="/register" className="link-u font-semibold">
+            Create an account
+          </Link>
+        )}
       </div>
     </form>
   );
@@ -116,6 +119,7 @@ function ResendLink({ email }: { email: string }) {
 }
 
 export function RegisterForm() {
+  const { registrationOpen } = useMeta();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -138,6 +142,17 @@ export function RegisterForm() {
       setBusy(false);
     }
   }
+
+  if (!registrationOpen)
+    return (
+      <div className="space-y-4">
+        <h2 className="text-[22px] font-bold">Registration is closed at the moment</h2>
+        <p className="text-black/70">New accounts cannot be created right now. If you already have one, sign in.</p>
+        <Link href="/login" className="link-u font-semibold">
+          Sign in
+        </Link>
+      </div>
+    );
 
   if (done)
     return (

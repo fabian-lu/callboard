@@ -6,6 +6,7 @@ import { useState } from "react";
 import { LogOut, Menu, Settings, User as UserIcon } from "lucide-react";
 import { Character } from "./character";
 import { Brand } from "./brand";
+import { IfRegistrationOpen } from "./if-registration-open";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -97,7 +98,9 @@ export function SiteHeader() {
               <Button variant="ghost" onClick={() => router.push("/login")}>
                 Sign in
               </Button>
-              <Button onClick={() => router.push("/register")}>Create account</Button>
+              <IfRegistrationOpen>
+                <Button onClick={() => router.push("/register")}>Create account</Button>
+              </IfRegistrationOpen>
             </div>
           )}
           <Sheet open={open} onOpenChange={setOpen}>
@@ -128,9 +131,11 @@ export function SiteHeader() {
                     <Link href="/login" onClick={() => setOpen(false)} className="py-2 text-lg font-semibold">
                       Sign in
                     </Link>
-                    <Link href="/register" onClick={() => setOpen(false)} className="py-2 text-lg font-semibold">
-                      Create account
-                    </Link>
+                    <IfRegistrationOpen>
+                      <Link href="/register" onClick={() => setOpen(false)} className="py-2 text-lg font-semibold">
+                        Create account
+                      </Link>
+                    </IfRegistrationOpen>
                   </>
                 )}
               </nav>

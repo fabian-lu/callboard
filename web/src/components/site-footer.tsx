@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IfRegistrationOpen } from "./if-registration-open";
 
 export function SiteFooter() {
   return (
@@ -17,7 +18,9 @@ export function SiteFooter() {
           <ul className="space-y-2">
             <li><Link className="link-u" href="/venues">Browse venues</Link></li>
             <li><Link className="link-u" href="/dates">Deadline calendar</Link></li>
-            <li><Link className="link-u" href="/register">Create an account</Link></li>
+            <IfRegistrationOpen>
+              <li><Link className="link-u" href="/register">Create an account</Link></li>
+            </IfRegistrationOpen>
           </ul>
         </div>
         <div className="text-sm">

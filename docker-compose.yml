@@ -24,6 +24,7 @@ services:
       DATABASE_URL: postgresql+psycopg://callboard:${POSTGRES_PASSWORD:-callboard}@db:5432/callboard
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:3000}
       ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-hsbi.de}
+      REGISTRATION_OPEN: ${REGISTRATION_OPEN:-true}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
       MAINTAINER_TOKENS: hermes:${HERMES_API_TOKEN:-}
       SMTP_HOST: ${SMTP_HOST:-mailpit}

@@ -22,6 +22,18 @@ def test_register_domain_rules(client):
     assert "http://localhost:3000/verify?token=" in mail.outbox[-1]["body"]
 
 
+def test_registration_closed(client, monkeypatch):
+    from app.config import settings
+
+    assert client.get("/api/meta").json() == {"registration_open": True}
+    monkeypatch.setattr(settings, "registration_open", False)
+    assert client.get("/api/meta").json() == {"registration_open": False}
+    sent = len(mail.outbox)
+    r = register(client, email="new@hsbi.de")
+    assert r.status_code == 403 and r.json()["detail"] == "Registration is closed at the moment."
+    assert len(mail.outbox) == sent
+
+
 def test_login_before_and_after_verify(client):
     assert register(client).status_code == 201
     assert register(client).json() == {"ok": True}  # duplicate: same answer, no second account

@@ -13,6 +13,12 @@ export function useSession() {
   return { user: data ?? null, isLoading, mutate };
 }
 
+/** Public site settings (e.g. whether new accounts can be created). Assumes open until it loads. */
+export function useMeta() {
+  const { data } = useSWR<{ registration_open: boolean }>("/api/meta", fetcher, { revalidateOnFocus: false });
+  return { registrationOpen: data?.registration_open ?? true };
+}
+
 export function useVenues() {
   const { data, error, isLoading, mutate } = useSWR<Venue[]>("/api/venues", fetcher, { revalidateOnFocus: false });
   return { venues: data ?? [], error, isLoading, mutate };

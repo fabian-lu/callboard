@@ -10,6 +10,7 @@ import { useSession, useVenues } from "@/hooks/data";
 import { FIELDS, FIELD_ORDER } from "@/lib/fields";
 import { useAssistant } from "@/components/assistant/assistant-context";
 import { Character } from "@/components/character";
+import { IfRegistrationOpen } from "@/components/if-registration-open";
 
 const STEPS = [
   {
@@ -63,16 +64,28 @@ export default function Home() {
               </>
             ) : (
               <>
-                <ButtonLink size="lg" href="/register">
-                  Create an account <ArrowRight />
-                </ButtonLink>
+                <IfRegistrationOpen
+                  otherwise={
+                    <ButtonLink size="lg" href="/login">
+                      Sign in <ArrowRight />
+                    </ButtonLink>
+                  }
+                >
+                  <ButtonLink size="lg" href="/register">
+                    Create an account <ArrowRight />
+                  </ButtonLink>
+                </IfRegistrationOpen>
                 <ButtonLink size="lg" variant="outline" href="/venues">
                   Browse venues
                 </ButtonLink>
               </>
             )}
           </div>
-          {!user && <p className="mt-4 text-sm text-muted-foreground">Free for everyone with an @hsbi.de address.</p>}
+          {!user && (
+            <IfRegistrationOpen>
+              <p className="mt-4 text-sm text-muted-foreground">Free for everyone with an @hsbi.de address.</p>
+            </IfRegistrationOpen>
+          )}
         </div>
         <div className="relative">
           <div className="absolute -top-5 -right-5 hidden h-full w-full bg-[var(--sand)] lg:block" aria-hidden />

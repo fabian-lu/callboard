@@ -39,8 +39,16 @@ def _login(user: dict, request: Request, response: Response) -> dict:
 
 # ---------------------------------------------------------------- auth
 
+@router.get("/api/meta")
+def meta():
+    """Public facts the site needs before anyone signs in."""
+    return {"registration_open": settings.registration_open}
+
+
 @router.post("/api/auth/register", status_code=201)
 def register(body: RegisterIn, request: Request, bg: BackgroundTasks):
+    if not settings.registration_open:
+        raise HTTPException(403, "Registration is closed at the moment.")
     email = auth.normalise_email(body.email)
     _limit(request, email)
     if not auth.domain_allowed(email):

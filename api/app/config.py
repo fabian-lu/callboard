@@ -32,6 +32,7 @@ class Settings:
     database_url: str = "postgresql+psycopg://callboard:callboard@localhost:5433/callboard"
     public_url: str = "http://localhost:3000"
     allowed_email_domains: list[str] = field(default_factory=lambda: ["hsbi.de"])
+    registration_open: bool = True  # REGISTRATION_OPEN=false: no new accounts (existing ones can sign in)
     admin_emails: set[str] = field(default_factory=set)
     maintainer_tokens: dict[str, str] = field(default_factory=dict)  # token -> name
     session_days: int = 30
@@ -72,6 +73,7 @@ class Settings:
             database_url=env.get("DATABASE_URL", "").strip() or cls.database_url,
             public_url=public_url,
             allowed_email_domains=[d.lower().lstrip("@") for d in _list(env.get("ALLOWED_EMAIL_DOMAINS", "hsbi.de"))] or ["hsbi.de"],
+            registration_open=_bool(env.get("REGISTRATION_OPEN"), default=True),
             admin_emails={e.lower() for e in _list(env.get("ADMIN_EMAILS"))},
             maintainer_tokens=parse_tokens(tokens),
             session_days=int(env.get("SESSION_DAYS", "30") or 30),

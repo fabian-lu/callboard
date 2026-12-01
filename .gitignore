@@ -11,3 +11,4 @@ web/.env.local
 web/tsconfig.tsbuildinfo
 .env.bak
 *.bak
+deploy/server/htpasswd

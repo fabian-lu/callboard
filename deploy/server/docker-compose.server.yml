@@ -1,0 +1,44 @@
+# Server overrides: Callboard behind the shared nginx-proxy on the IONOS box
+# (see the ionos_christoph_server repo), with basic auth in front of the whole site.
+#
+# In the server's .env:
+#   COMPOSE_FILE=docker-compose.yml:deploy/server/docker-compose.server.yml
+#   CALLBOARD_HOST=venues.cafe-ai.de
+# and next to this file an htpasswd file (never in git):
+#   printf 'fabian:%s\n' "$(openssl passwd -apr1 'PASSWORD')" > deploy/server/htpasswd
+#
+# Nothing is published on the host; only the gate joins proxy-net.
+
+services:
+  api:
+    environment:
+      # No mail server yet: mails are only logged (registration is closed anyway).
+      SMTP_HOST: ${SMTP_HOST:-}
+
+  web:
+    ports: !reset []
+
+  hermes:
+    ports: !reset []
+
+  mailpit:
+    profiles: ["local-mail"]   # not started on the server
+
+  gate:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on: [web]
+    expose: ["80"]
+    environment:
+      VIRTUAL_HOST: ${CALLBOARD_HOST:-venues.cafe-ai.de}
+      VIRTUAL_PORT: "80"
+      LETSENCRYPT_HOST: ${CALLBOARD_HOST:-venues.cafe-ai.de}
+    volumes:
+      - ./deploy/server/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/server/htpasswd:/etc/nginx/htpasswd:ro
+    networks: [default, proxy-net]
+
+networks:
+  proxy-net:
+    external: true
+    name: proxy-net
