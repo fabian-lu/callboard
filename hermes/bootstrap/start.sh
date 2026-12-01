@@ -42,6 +42,9 @@ if [ -n "${OLLAMA_API_KEY:-}" ] && ! grep -q '^OLLAMA_API_KEY=' "$HERMES_HOME/.e
 fi
 printf 'CALLBOARD_API_URL=%s\nCALLBOARD_API_TOKEN=%s\nexport CALLBOARD_API_URL CALLBOARD_API_TOKEN\n' \
   "$CALLBOARD_API_URL" "${CALLBOARD_API_TOKEN:-}" > "$HERMES_HOME/callboard.env"
+# The agent's shell runs with HOME=$HERMES_HOME/home (Hermes >= 0.23), and the skill sources ~/callboard.env.
+mkdir -p "$HERMES_HOME/home"
+cp "$HERMES_HOME/callboard.env" "$HERMES_HOME/home/callboard.env"
 umask 022
 
 # 3. skills from the repo (overwritten on each start so repo updates apply)
