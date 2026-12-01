@@ -106,7 +106,8 @@ def delete_user(uid: str) -> None:
 
 # ---------------------------------------------------------------- sessions
 
-def create_session(user: dict, response: Response, request: Request | None = None) -> None:
+def create_session(user: dict, response: Response, request: Request | None = None) -> str:
+    """Creates a session, sets its cookie, and returns the session id (the token's hash)."""
     tok, now = new_token(), db.utcnow()
     values = {"id": token_hash(tok), "user_id": user["id"], "created_at": now,
               "expires_at": now + timedelta(days=settings.session_days)}
@@ -116,6 +117,7 @@ def create_session(user: dict, response: Response, request: Request | None = Non
     with db.engine.begin() as c:
         c.execute(insert(db.sessions).values(**values))
     set_cookie(response, tok)
+    return values["id"]
 
 
 def set_cookie(response: Response, tok: str) -> None:
@@ -178,14 +180,14 @@ def current_user(request: Request, response: Response) -> dict | None:
     request.state.user = None
     tok = request.cookies.get(COOKIE)
     if not tok or len(tok) > 200:
-        return None
+        return _auto_login(request, response)
     sid, now = token_hash(tok), db.utcnow()
     with db.engine.connect() as c:
         r = c.execute(select(db.users, db.sessions.c.expires_at.label("session_expires_at"))
                       .join(db.sessions, db.sessions.c.user_id == db.users.c.id)
                       .where(db.sessions.c.id == sid, db.sessions.c.expires_at > now)).first()
     if not r:
-        return None
+        return _auto_login(request, response)
     user = dict(r._mapping)
     lifetime = timedelta(days=settings.session_days)
     if user.pop("session_expires_at") - now < lifetime / 2:
@@ -193,6 +195,18 @@ def current_user(request: Request, response: Response) -> dict | None:
             c.execute(update(db.sessions).where(db.sessions.c.id == sid).values(expires_at=now + lifetime))
         set_cookie(response, tok)
     request.state.user, request.state.session_id = user, sid
+    return user
+
+
+def _auto_login(request: Request, response: Response) -> dict | None:
+    """Demo mode (AUTO_LOGIN_EMAIL): sign a visitor without a session in as that account."""
+    if not settings.auto_login_email:
+        return None
+    user = get_user_by_email(settings.auto_login_email)
+    if not user or user["verified_at"] is None:
+        return None
+    request.state.session_id = create_session(user, response, request)
+    request.state.user = user
     return user
 
 

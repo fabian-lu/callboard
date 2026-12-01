@@ -21,6 +21,9 @@ from .routes_user import router as user_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("callboard")
+if settings.auto_login_email:
+    log.warning("AUTO_LOGIN_EMAIL is set: every visitor is signed in as %s. Only behind another protection.",
+                settings.auto_login_email)
 
 
 def startup() -> None:

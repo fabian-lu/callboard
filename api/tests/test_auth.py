@@ -34,6 +34,23 @@ def test_registration_closed(client, monkeypatch):
     assert len(mail.outbox) == sent
 
 
+def test_auto_login_demo_mode(client, monkeypatch):
+    from app.config import settings
+
+    signup(client, email="demo@hsbi.de")
+    client.post("/api/auth/logout", headers=JSON)
+    client.cookies.clear()
+    assert client.get("/api/me").status_code == 401
+    monkeypatch.setattr(settings, "auto_login_email", "demo@hsbi.de")
+    r = client.get("/api/me")
+    assert r.status_code == 200 and r.json()["email"] == "demo@hsbi.de"
+    assert "cb_session" in client.cookies  # later requests use the session
+    assert client.get("/api/me").json()["email"] == "demo@hsbi.de"
+    monkeypatch.setattr(settings, "auto_login_email", "nobody@hsbi.de")  # unknown account: no sign-in
+    client.cookies.clear()
+    assert client.get("/api/me").status_code == 401
+
+
 def test_login_before_and_after_verify(client):
     assert register(client).status_code == 201
     assert register(client).json() == {"ok": True}  # duplicate: same answer, no second account
