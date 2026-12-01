@@ -16,6 +16,7 @@ import { fDay, fRange } from "@/lib/dates";
 import { FIELDS } from "@/lib/fields";
 import type { Venue } from "@/lib/types";
 import { EmptyState } from "@/components/character";
+import { TourFromUrl } from "@/components/tour";
 
 function NoteField({ v }: { v: Venue }) {
   const actions = useBoardActions();
@@ -34,7 +35,7 @@ function NoteField({ v }: { v: Venue }) {
 function CalendarCard({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="border border-black p-5">
+    <div className="border border-black p-5" data-tour="calendar">
       <div className="flex items-center gap-2 text-[17px] font-bold">
         <CalendarPlus className="size-5" /> Your calendar feed
       </div>
@@ -141,10 +142,13 @@ function Board() {
         </div>
       )}
 
-      <DepartureBoard venues={mine} limit={8} kicker="Your departures" title="Next deadlines on your board" empty="Follow a few venues and their deadlines will appear here." />
+      <div data-tour="departures">
+        <DepartureBoard venues={mine} limit={8} kicker="Your departures" title="Next deadlines on your board" empty="Follow a few venues and their deadlines will appear here." />
+      </div>
+      <TourFromUrl ready={!!profile?.onboarded_at} />
 
       <div className="mt-14 grid gap-12 lg:grid-cols-[1.6fr_1fr]">
-        <section>
+        <section data-tour="following">
           <SectionTitle aside={`${mine.length} followed`}>Venues you follow</SectionTitle>
           {mine.length === 0 ? (
             <EmptyState title="No departures yet.">

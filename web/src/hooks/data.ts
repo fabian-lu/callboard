@@ -1,22 +1,35 @@
 "use client";
 
 import useSWR, { useSWRConfig } from "swr";
-import { api, fetcher, optionalFetcher } from "@/lib/api";
+import { api, fetcher } from "@/lib/api";
 import type { BoardItem, Profile, User, Venue } from "@/lib/types";
 import type { AssistantModel } from "@/lib/assistant-models";
 
+// /api/session answers 200 with {user: null} when nobody is signed in, so a site behind
+// basic auth never sees a 401 from the app (browsers would ask for the site password again).
+const sessionFetcher = () => api<{ user: User | null }>("/api/session").then((r) => r.user);
+
 export function useSession() {
-  const { data, isLoading, mutate } = useSWR<User | null>("/api/me", optionalFetcher, {
+  const { data, isLoading, mutate } = useSWR<User | null>("/api/me", sessionFetcher, {
     revalidateOnFocus: false,
     shouldRetryOnError: false,
   });
   return { user: data ?? null, isLoading, mutate };
 }
 
-/** Public site settings (e.g. whether new accounts can be created). Assumes open until it loads. */
+type Meta = { registration_open: boolean; demo: boolean; owner: string | null };
+
+/** Public site settings: registration open or closed, showcase mode with demo accounts. */
 export function useMeta() {
-  const { data } = useSWR<{ registration_open: boolean }>("/api/meta", fetcher, { revalidateOnFocus: false });
-  return { registrationOpen: data?.registration_open ?? true };
+  const { data, isLoading } = useSWR<Meta>("/api/meta", fetcher, { revalidateOnFocus: false });
+  return {
+    registrationOpen: data?.registration_open ?? true,
+    demo: data?.demo ?? false,
+    owner: data?.owner ?? null,
+    isLoading,
+    /** where "Sign in" leads: the start page in showcase mode */
+    signInHref: data?.demo ? "/start" : "/login",
+  };
 }
 
 export function useVenues() {

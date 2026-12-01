@@ -12,7 +12,8 @@ Server-only files (not in git): `.env` and `deploy/server/htpasswd`.
     CALLBOARD_HOST=venues.cafe-ai.de
     PUBLIC_URL=https://venues.cafe-ai.de
     REGISTRATION_OPEN=false
-    AUTO_LOGIN_EMAIL=<account email>   # demo mode: everyone past the site password is signed in as this account
+    DEMO_MODE=true                      # start page: "Start a demo" (temporary account + tour)
+    DEMO_OWNER_EMAIL=<account email>    # ... and "Continue as <owner>" without a password
 
 Update after a push:
 
@@ -26,7 +27,9 @@ Change the site password:
 The old v1 (`/srv/venues`, container venues-web) is stopped, not deleted; its data volume
 `venues_venues-data` and backups in `/srv/venues-backups` stay.
 
-Demo mode (`AUTO_LOGIN_EMAIL`) is on since 2026-12-01 for showing Callboard: it also
-avoids repeated password prompts, which happen when the app answers "not signed in"
-(401) behind basic auth. Remove the line from `.env` and run `docker compose up -d api`
-to switch it off; never use it without the basic-auth gate.
+Showcase mode (`DEMO_MODE`, since 2026-12-01): after the site password, a start page offers
+"Start a demo" (a temporary account under @demo.invalid: the welcome interview, optionally
+with an example researcher, then a guided tour; deleted after 24 hours or with "End demo")
+and "Continue as <owner>". The site asks the app who is signed in via /api/session, which
+never answers 401, so browsers do not ask for the site password again. Switch it off by
+removing the two lines and running `docker compose up -d api`; never use it without the gate.

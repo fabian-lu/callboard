@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/button-link";
 import { Container } from "@/components/page-header";
 import { DepartureBoard } from "@/components/departure-board";
-import { useSession, useVenues } from "@/hooks/data";
+import { useMeta, useSession, useVenues } from "@/hooks/data";
 import { FIELDS, FIELD_ORDER } from "@/lib/fields";
 import { useAssistant } from "@/components/assistant/assistant-context";
 import { Character } from "@/components/character";
@@ -32,6 +32,7 @@ const STEPS = [
 
 export default function Home() {
   const { user } = useSession();
+  const { signInHref, demo } = useMeta();
   const { venues } = useVenues();
   const assistant = useAssistant();
   const counts = FIELD_ORDER.map((f) => ({ f, n: venues.filter((v) => v.areas[0] === f).length, ex: venues.filter((v) => v.areas[0] === f).slice(0, 4).map((v) => v.short) }));
@@ -66,8 +67,8 @@ export default function Home() {
               <>
                 <IfRegistrationOpen
                   otherwise={
-                    <ButtonLink size="lg" href="/login">
-                      Sign in <ArrowRight />
+                    <ButtonLink size="lg" href={signInHref}>
+                      {demo ? "Start the demo" : "Sign in"} <ArrowRight />
                     </ButtonLink>
                   }
                 >

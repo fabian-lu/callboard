@@ -217,6 +217,7 @@ class User(Strict):
     role: Literal["user", "admin"]
     created_at: str
     calendar_url: str
+    demo: bool = False  # a temporary demo account (showcase mode)
 
 
 # ---------------------------------------------------------------- board

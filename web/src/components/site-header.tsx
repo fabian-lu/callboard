@@ -7,6 +7,7 @@ import { LogOut, Menu, Settings, User as UserIcon } from "lucide-react";
 import { Character } from "./character";
 import { Brand } from "./brand";
 import { IfRegistrationOpen } from "./if-registration-open";
+import { DemoBanner } from "./demo-banner";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { useSession } from "@/hooks/data";
+import { useMeta, useSession } from "@/hooks/data";
 import { useAssistant } from "./assistant/assistant-context";
 import { ModelPicker } from "./assistant/model-picker";
 import { api } from "@/lib/api";
@@ -38,6 +39,7 @@ const NAV_PUBLIC = [
 
 export function SiteHeader() {
   const { user, mutate } = useSession();
+  const { signInHref, demo } = useMeta();
   const pathname = usePathname();
   const router = useRouter();
   const assistant = useAssistant();
@@ -52,12 +54,18 @@ export function SiteHeader() {
 
   return (
     <header className="border-b border-border bg-white">
+      <DemoBanner />
       <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-6 px-5 pt-5 pb-4 sm:px-8">
         <Brand />
         <div className="flex items-center gap-2">
           {user && assistant && <ModelPicker compact className="hidden lg:inline-flex" />}
           {user && assistant && (
-            <Button variant={assistant.open ? "default" : "outline"} onClick={() => assistant.setOpen(!assistant.open)} className="hidden sm:inline-flex">
+            <Button
+              data-tour="assistant"
+              variant={assistant.open ? "default" : "outline"}
+              onClick={() => assistant.setOpen(!assistant.open)}
+              className="hidden sm:inline-flex"
+            >
               <span className="-my-1 grid size-7 place-items-center bg-white">
                 <Character pose="avatar" size={24} />
               </span>
@@ -95,8 +103,8 @@ export function SiteHeader() {
             </DropdownMenu>
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
-              <Button variant="ghost" onClick={() => router.push("/login")}>
-                Sign in
+              <Button variant="ghost" onClick={() => router.push(signInHref)}>
+                {demo ? "Start" : "Sign in"}
               </Button>
               <IfRegistrationOpen>
                 <Button onClick={() => router.push("/register")}>Create account</Button>
@@ -128,8 +136,8 @@ export function SiteHeader() {
                 )}
                 {!user && (
                   <>
-                    <Link href="/login" onClick={() => setOpen(false)} className="py-2 text-lg font-semibold">
-                      Sign in
+                    <Link href={signInHref} onClick={() => setOpen(false)} className="py-2 text-lg font-semibold">
+                      {demo ? "Start" : "Sign in"}
                     </Link>
                     <IfRegistrationOpen>
                       <Link href="/register" onClick={() => setOpen(false)} className="py-2 text-lg font-semibold">
@@ -150,6 +158,7 @@ export function SiteHeader() {
             <Link
               key={n.href}
               href={n.href}
+              data-tour={`nav-${n.href.replace(/^\/#?/, "")}`}
               className={cn(
                 "border-b-2 pb-1 text-[17px] font-semibold transition-colors",
                 active ? "border-black" : "border-transparent text-black/80 hover:border-[var(--sand)] hover:text-black",

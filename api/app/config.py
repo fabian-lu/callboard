@@ -33,9 +33,12 @@ class Settings:
     public_url: str = "http://localhost:3000"
     allowed_email_domains: list[str] = field(default_factory=lambda: ["hsbi.de"])
     registration_open: bool = True  # REGISTRATION_OPEN=false: no new accounts (existing ones can sign in)
-    # Demo mode: every visitor without a session is signed in as this account. Only for a site
-    # that is protected otherwise (e.g. basic auth in front); never on a public site.
-    auto_login_email: str | None = None
+    # Showcase mode, only for a site protected otherwise (basic auth in front), never public:
+    # signed-out visitors get a start page with "Start a demo" (a temporary account, deleted after
+    # demo_hours) and, if demo_owner_email is set, "Continue as <owner>" (no password).
+    demo_mode: bool = False
+    demo_owner_email: str | None = None
+    demo_hours: int = 24
     admin_emails: set[str] = field(default_factory=set)
     maintainer_tokens: dict[str, str] = field(default_factory=dict)  # token -> name
     session_days: int = 30
@@ -77,7 +80,9 @@ class Settings:
             public_url=public_url,
             allowed_email_domains=[d.lower().lstrip("@") for d in _list(env.get("ALLOWED_EMAIL_DOMAINS", "hsbi.de"))] or ["hsbi.de"],
             registration_open=_bool(env.get("REGISTRATION_OPEN"), default=True),
-            auto_login_email=(env.get("AUTO_LOGIN_EMAIL") or "").strip().lower() or None,
+            demo_mode=_bool(env.get("DEMO_MODE")),
+            demo_owner_email=(env.get("DEMO_OWNER_EMAIL") or "").strip().lower() or None,
+            demo_hours=int(env.get("DEMO_HOURS", "24") or 24),
             admin_emails={e.lower() for e in _list(env.get("ADMIN_EMAILS"))},
             maintainer_tokens=parse_tokens(tokens),
             session_days=int(env.get("SESSION_DAYS", "30") or 30),

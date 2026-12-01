@@ -15,15 +15,16 @@ from .config import settings
 from .external import UpstreamError
 from .routes_account import router as account_router
 from .routes_admin import router as admin_router
+from .routes_demo import router as demo_router
 from .routes_assist import router as assist_router
 from .routes_catalogue import router as catalogue_router
 from .routes_user import router as user_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("callboard")
-if settings.auto_login_email:
-    log.warning("AUTO_LOGIN_EMAIL is set: every visitor is signed in as %s. Only behind another protection.",
-                settings.auto_login_email)
+if settings.demo_mode:
+    log.warning("DEMO_MODE is on: anyone can start a demo account%s. Only behind another protection (basic auth).",
+                f" or sign in as {settings.demo_owner_email}" if settings.demo_owner_email else "")
 
 
 def startup() -> None:
@@ -88,6 +89,7 @@ app.include_router(assist_router)
 app.include_router(account_router)
 app.include_router(user_router)
 app.include_router(admin_router)
+app.include_router(demo_router)
 
 
 @app.get("/healthz", include_in_schema=False)

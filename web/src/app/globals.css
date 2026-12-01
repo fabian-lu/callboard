@@ -138,3 +138,12 @@
 }
 @keyframes cb-av-shade { 0%, 45.8% { fill: #1c1c1c; } 79.2%, 100% { fill: #3c3c3c; } }
 @media (prefers-reduced-motion: reduce) { .cb-av * { animation: none !important; transition: none !important; } }
+
+/* Guided tour (components/tour.tsx, Driver.js) in the site's style */
+.driver-popover.cb-tour { border-radius: 0; border: 2px solid #000; padding: 18px 20px; max-width: 340px; font-family: inherit; color: #000; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+.cb-tour .driver-popover-title { font-size: 18px; font-weight: 700; font-family: inherit; }
+.cb-tour .driver-popover-description { font-size: 14.5px; line-height: 1.5; color: rgba(0, 0, 0, 0.75); font-family: inherit; }
+.cb-tour .driver-popover-progress-text { font-family: var(--font-mono, monospace); font-size: 12px; color: rgba(0, 0, 0, 0.55); }
+.cb-tour .driver-popover-footer button { border-radius: 0; text-shadow: none; font-family: inherit; font-size: 13.5px; padding: 6px 12px; border: 1px solid #000; }
+.cb-tour .driver-popover-footer .driver-popover-next-btn { background: #000; color: #fff; }
+.cb-tour .driver-popover-footer .driver-popover-next-btn:hover { background: #222; }

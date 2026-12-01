@@ -43,11 +43,21 @@ def is_admin_email(email: str) -> bool:
     return email.lower() in settings.admin_emails
 
 
+# Temporary demo accounts (showcase mode) live under this reserved domain (RFC 2606).
+DEMO_DOMAIN = "demo.invalid"
+
+
+def is_demo(u) -> bool:
+    m = u if isinstance(u, dict) else u._mapping
+    return str(m["email"]).endswith("@" + DEMO_DOMAIN)
+
+
 def user_out(u) -> dict:
     """Public shape of a user (contract `User`)."""
     m = u if isinstance(u, dict) else u._mapping
     return {"id": m["id"], "email": m["email"], "name": m["name"], "role": m["role"],
-            "created_at": db.z(m["created_at"]), "calendar_url": f"{settings.public_base}/cal/{m['calendar_token']}.ics"}
+            "created_at": db.z(m["created_at"]), "calendar_url": f"{settings.public_base}/cal/{m['calendar_token']}.ics",
+            "demo": is_demo(m)}
 
 
 def actor_name(user: dict) -> str:
@@ -180,14 +190,14 @@ def current_user(request: Request, response: Response) -> dict | None:
     request.state.user = None
     tok = request.cookies.get(COOKIE)
     if not tok or len(tok) > 200:
-        return _auto_login(request, response)
+        return None
     sid, now = token_hash(tok), db.utcnow()
     with db.engine.connect() as c:
         r = c.execute(select(db.users, db.sessions.c.expires_at.label("session_expires_at"))
                       .join(db.sessions, db.sessions.c.user_id == db.users.c.id)
                       .where(db.sessions.c.id == sid, db.sessions.c.expires_at > now)).first()
     if not r:
-        return _auto_login(request, response)
+        return None
     user = dict(r._mapping)
     lifetime = timedelta(days=settings.session_days)
     if user.pop("session_expires_at") - now < lifetime / 2:
@@ -195,18 +205,6 @@ def current_user(request: Request, response: Response) -> dict | None:
             c.execute(update(db.sessions).where(db.sessions.c.id == sid).values(expires_at=now + lifetime))
         set_cookie(response, tok)
     request.state.user, request.state.session_id = user, sid
-    return user
-
-
-def _auto_login(request: Request, response: Response) -> dict | None:
-    """Demo mode (AUTO_LOGIN_EMAIL): sign a visitor without a session in as that account."""
-    if not settings.auto_login_email:
-        return None
-    user = get_user_by_email(settings.auto_login_email)
-    if not user or user["verified_at"] is None:
-        return None
-    request.state.session_id = create_session(user, response, request)
-    request.state.user = user
     return user
 
 
@@ -280,3 +278,6 @@ def purge_expired() -> None:
         c.execute(delete(db.sessions).where(db.sessions.c.expires_at < now))
         c.execute(delete(db.email_tokens).where(db.email_tokens.c.expires_at < now - timedelta(days=1)))
         c.execute(delete(db.openalex_cache).where(db.openalex_cache.c.fetched_at < now - timedelta(days=2)))
+        # demo accounts expire (their board, profile and sessions go with them)
+        c.execute(delete(db.users).where(db.users.c.email.like(f"%@{DEMO_DOMAIN}"),
+                                         db.users.c.created_at < now - timedelta(hours=settings.demo_hours)))

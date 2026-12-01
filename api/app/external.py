@@ -45,14 +45,29 @@ def malformed(service: str, exc: Exception) -> UpstreamError:
     return UpstreamError(f"{service} sent data in an unexpected format. Please try again later.")
 
 
-async def _get(service: str, url: str, params: dict, headers: dict | None = None) -> dict:
+RETRY_WAITS = (1.5, 4.0)  # seconds before the second and third try after a 429
+
+
+def _retry_after(r: httpx.Response, default: float) -> float:
     try:
-        async with httpx.AsyncClient(timeout=TIMEOUT, headers={"User-Agent": USER_AGENT}, follow_redirects=True) as c:
-            r = await c.get(url, params=params, headers=headers or {})
-    except httpx.TimeoutException:
-        raise UpstreamError(f"{service} did not answer in time. Please try again in a minute.")
-    except httpx.HTTPError as e:
-        raise UpstreamError(f"Could not reach {service} ({type(e).__name__}). Please try again later.")
+        return min(max(float(r.headers.get("retry-after", default)), 0.5), 10.0)
+    except ValueError:
+        return default
+
+
+async def _get(service: str, url: str, params: dict, headers: dict | None = None) -> dict:
+    for attempt in range(len(RETRY_WAITS) + 1):
+        try:
+            async with httpx.AsyncClient(timeout=TIMEOUT, headers={"User-Agent": USER_AGENT}, follow_redirects=True) as c:
+                r = await c.get(url, params=params, headers=headers or {})
+        except httpx.TimeoutException:
+            raise UpstreamError(f"{service} did not answer in time. Please try again in a minute.")
+        except httpx.HTTPError as e:
+            raise UpstreamError(f"Could not reach {service} ({type(e).__name__}). Please try again later.")
+        if r.status_code != 429 or attempt == len(RETRY_WAITS):
+            break
+        # short bursts (several searches at once) hit the per-second limit: wait and try again
+        await asyncio.sleep(_retry_after(r, RETRY_WAITS[attempt]))
     if r.status_code == 404:
         raise UpstreamNotFound(service)
     if r.status_code == 429:

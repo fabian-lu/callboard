@@ -56,7 +56,10 @@ export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const { mutate } = useSession();
-  const { registrationOpen } = useMeta();
+  const { registrationOpen, demo } = useMeta();
+  useEffect(() => {
+    if (demo) router.replace("/start");
+  }, [demo, router]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [unverified, setUnverified] = useState<string | null>(null);

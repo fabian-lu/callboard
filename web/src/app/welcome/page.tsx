@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
-import { CopilotChat, useAgent, useAgentContext, useFrontendTool, UseAgentUpdate } from "@copilotkit/react-core/v2";
+import { CopilotChat, useAgent, useAgentContext, useCopilotKit, useFrontendTool, UseAgentUpdate } from "@copilotkit/react-core/v2";
 import { Check, Circle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container, Loading } from "@/components/page-header";
@@ -113,8 +113,37 @@ function WelcomeAvatar() {
   return <AnimatedAvatar size={96} thinking={agent.isRunning} className="hidden sm:block" />;
 }
 
+/** A plausible researcher for demos, answering every interview question in one message. */
+const EXAMPLE_RESEARCHER =
+  "I'm a PhD student in computer science at HSBI, in the Faculty of Engineering and Mathematics. " +
+  "I work on retrieval-augmented generation for teaching: course chatbots that answer students' questions and cite the lecture material they used. " +
+  "My next paper reports a field study of such a tutor in two university courses. The study is finished and I'd like to submit in spring 2027. " +
+  "I don't have an ORCID iD or a Google Scholar profile yet. " +
+  "I prefer conferences over journals, open access is a plus, and both NLP and education venues are fine.";
+
+function ExampleResearcherButton() {
+  const { current } = useAssistantModel();
+  const { agent } = useAgent({ agentId: current?.agent_id ?? "default", updates: [UseAgentUpdate.OnRunStatusChanged] });
+  const { copilotkit } = useCopilotKit();
+  const [used, setUsed] = useState(false);
+  return (
+    <Button
+      variant="outline"
+      disabled={used || agent.isRunning}
+      onClick={async () => {
+        setUsed(true);
+        agent.addMessage({ id: crypto.randomUUID(), role: "user", content: EXAMPLE_RESEARCHER });
+        await copilotkit.runAgent({ agent });
+      }}
+    >
+      Use an example researcher
+    </Button>
+  );
+}
+
 function Interview() {
   const router = useRouter();
+  const { user } = useSession();
   const { mutate } = useProfile();
   const { current } = useAssistantModel();
   useAgentContext({ description: "Onboarding interview: follow these instructions now", value: STEPS });
@@ -125,7 +154,7 @@ function Interview() {
     handler: async () => {
       await api("/api/me/profile", { method: "PATCH", json: { onboarded: true } });
       await mutate();
-      setTimeout(() => router.push("/board?welcome=1"), 2500);
+      setTimeout(() => router.push(user?.demo ? "/board?welcome=1&tour=1" : "/board?welcome=1"), 2500);
       return { ok: true };
     },
     render: ({ status }) =>
@@ -164,7 +193,7 @@ export default function WelcomePage() {
   async function skip() {
     await api("/api/me/profile", { method: "PATCH", json: { onboarded: true } });
     await mutate();
-    router.push("/board");
+    router.push(user?.demo ? "/board?tour=1" : "/board");
   }
 
   return (
@@ -182,6 +211,7 @@ export default function WelcomePage() {
         </div>
         </div>
         <div className="flex items-center gap-3">
+          {user.demo && <ExampleResearcherButton />}
           <ModelPicker />
           <Button variant="ghost" onClick={skip}>
             Skip for now

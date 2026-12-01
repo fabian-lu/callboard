@@ -25,30 +25,13 @@ def test_register_domain_rules(client):
 def test_registration_closed(client, monkeypatch):
     from app.config import settings
 
-    assert client.get("/api/meta").json() == {"registration_open": True}
+    assert client.get("/api/meta").json()["registration_open"] is True
     monkeypatch.setattr(settings, "registration_open", False)
-    assert client.get("/api/meta").json() == {"registration_open": False}
+    assert client.get("/api/meta").json()["registration_open"] is False
     sent = len(mail.outbox)
     r = register(client, email="new@hsbi.de")
     assert r.status_code == 403 and r.json()["detail"] == "Registration is closed at the moment."
     assert len(mail.outbox) == sent
-
-
-def test_auto_login_demo_mode(client, monkeypatch):
-    from app.config import settings
-
-    signup(client, email="demo@hsbi.de")
-    client.post("/api/auth/logout", headers=JSON)
-    client.cookies.clear()
-    assert client.get("/api/me").status_code == 401
-    monkeypatch.setattr(settings, "auto_login_email", "demo@hsbi.de")
-    r = client.get("/api/me")
-    assert r.status_code == 200 and r.json()["email"] == "demo@hsbi.de"
-    assert "cb_session" in client.cookies  # later requests use the session
-    assert client.get("/api/me").json()["email"] == "demo@hsbi.de"
-    monkeypatch.setattr(settings, "auto_login_email", "nobody@hsbi.de")  # unknown account: no sign-in
-    client.cookies.clear()
-    assert client.get("/api/me").status_code == 401
 
 
 def test_login_before_and_after_verify(client):
@@ -64,7 +47,7 @@ def test_login_before_and_after_verify(client):
     r = client.post("/api/auth/verify", json={"token": tok})
     assert r.status_code == 200
     me = r.json()
-    assert set(me) == {"id", "email", "name", "role", "created_at", "calendar_url"}
+    assert set(me) == {"id", "email", "name", "role", "created_at", "calendar_url", "demo"}
     assert me["role"] == "user" and me["calendar_url"].startswith("http://localhost:3000/cal/")
     assert client.cookies.get("cb_session")
     assert client.get("/api/me").json()["email"] == "ada@hsbi.de"

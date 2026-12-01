@@ -14,7 +14,8 @@ services:
     image: node:22-slim
     build: !reset null
     working_dir: /app
-    command: ["sh", "-c", "[ -x node_modules/.bin/next ] || npm ci --no-audit --no-fund; exec npx next dev -H 0.0.0.0 -p 3000"]
+    # reinstall packages whenever package-lock.json changed (e.g. after a pull), then start the dev server
+    command: ["sh", "-c", "H=$$(sha1sum package-lock.json | cut -c1-40); [ \"$$(cat node_modules/.lock-sha 2>/dev/null)\" = \"$$H\" ] || { npm ci --no-audit --no-fund && echo $$H > node_modules/.lock-sha; }; exec npx next dev -H 0.0.0.0 -p 3000"]
     environment:
       NODE_ENV: development
       NEXT_TELEMETRY_DISABLED: "1"

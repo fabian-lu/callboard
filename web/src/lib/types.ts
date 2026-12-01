@@ -91,6 +91,8 @@ export interface User {
   role: "user" | "admin";
   created_at: string;
   calendar_url: string;
+  /** a temporary demo account (showcase mode) */
+  demo?: boolean;
 }
 
 export interface BoardItem {

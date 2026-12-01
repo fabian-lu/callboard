@@ -42,7 +42,11 @@ def _login(user: dict, request: Request, response: Response) -> dict:
 @router.get("/api/meta")
 def meta():
     """Public facts the site needs before anyone signs in."""
-    return {"registration_open": settings.registration_open}
+    owner = None
+    if settings.demo_mode and settings.demo_owner_email:
+        u = auth.get_user_by_email(settings.demo_owner_email)
+        owner = u["name"] if u and u["verified_at"] is not None else None
+    return {"registration_open": settings.registration_open, "demo": settings.demo_mode, "owner": owner}
 
 
 @router.post("/api/auth/register", status_code=201)
