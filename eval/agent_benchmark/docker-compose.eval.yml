@@ -1,0 +1,16 @@
+# E3: an isolated Callboard stack (db, api, hermes) for the agent benchmark.
+# Started by stack.sh with its own project name (cbeval1, cbeval2, ...), so containers and volumes never mix
+# with a running Callboard. Test writes therefore never reach a public change log.
+services:
+  api:
+    environment:
+      MAINTAINER_TOKENS: hermes:${HERMES_API_TOKEN},eval:${EVAL_TOKEN}
+      SMTP_HOST: ""
+    ports: ["127.0.0.1:${EVAL_API_PORT}:8000"]
+  hermes:
+    image: ${HERMES_IMAGE}
+    environment:
+      # the benchmark triggers the weekly job itself; the schedules are moved out of the way
+      CALLBOARD_TASKS_SCHEDULE: "0 0 1 1 *"
+      CALLBOARD_WEEKLY_SCHEDULE: "0 0 1 1 *"
+    ports: !reset []
