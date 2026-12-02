@@ -1,0 +1,26 @@
+[
+  {
+    "run": 1,
+    "started": "2026-12-01T22:24:20+00:00",
+    "seconds": 258,
+    "status": "failed",
+    "queue_before": 28,
+    "tasks_before": 0
+  },
+  {
+    "run": 2,
+    "started": "2026-12-01T22:28:38+00:00",
+    "seconds": 5,
+    "status": "failed",
+    "queue_before": 13,
+    "tasks_before": 0
+  },
+  {
+    "run": 3,
+    "started": "2026-12-01T22:28:43+00:00",
+    "seconds": 5,
+    "status": "failed",
+    "queue_before": 13,
+    "tasks_before": 0
+  }
+]

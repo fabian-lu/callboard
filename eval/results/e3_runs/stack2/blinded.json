@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-12-01T22:23:59+00:00",
-  "commit": "08cef1c",
+  "run_at": "2026-12-02T10:14:02+00:00",
+  "commit": "a2f6f61",
   "deleted": [
     "aaai/2028",
     "acl/2027",
@@ -512,7 +512,7 @@
           "source": "https://aaai.org/conference/aaai/aaai-26/submission-instructions/",
           "status": "confirmed",
           "location": "Singapore, Singapore",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -578,7 +578,7 @@
           "source": "https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/",
           "status": "confirmed",
           "location": "Montreal, Canada",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -644,7 +644,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -799,7 +799,7 @@
           "source": "https://2026.aclweb.org/",
           "status": "confirmed",
           "location": "San Diego, USA",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -855,7 +855,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -983,7 +983,7 @@
           "source": "https://2026.aclweb.org/calls/system_demonstration/",
           "status": "confirmed",
           "location": "San Diego, USA",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -1029,7 +1029,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -1157,7 +1157,7 @@
           "source": "https://virtual.aistats.org/Conferences/2026",
           "status": "confirmed",
           "location": "Tangier, Morocco",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -1203,7 +1203,7 @@
           "source": "https://virtual.aistats.org/Conferences/2027/SubmissionFAQ",
           "status": "confirmed",
           "location": "Montreal, Canada",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -1249,7 +1249,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -1554,7 +1554,7 @@
           "source": "https://coling2025.org/",
           "status": "confirmed",
           "location": "Abu Dhabi, UAE",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -1668,7 +1668,7 @@
           "source": "https://learningtheory.org/colt2026/",
           "status": "confirmed",
           "location": "San Diego, USA",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -1714,7 +1714,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -1890,7 +1890,7 @@
           "source": "https://2026.eacl.org/",
           "status": "confirmed",
           "location": "Rabat, Morocco",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -1946,7 +1946,7 @@
           "source": "https://2027.eacl.org/calls/papers/",
           "status": "confirmed",
           "location": "Athens, Greece",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2074,7 +2074,7 @@
           "source": "https://ecmlpkdd.org/2026/submissions-research-track/",
           "status": "confirmed",
           "location": "Naples, Italy",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2120,7 +2120,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -2281,7 +2281,7 @@
           "source": "https://2026.emnlp.org/",
           "status": "confirmed",
           "location": "Budapest, Hungary",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2347,7 +2347,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -2475,7 +2475,7 @@
           "source": "https://2026.emnlp.org/calls/demos/",
           "status": "confirmed",
           "location": "Budapest, Hungary",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2521,7 +2521,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -2622,7 +2622,7 @@
           "source": "https://icde2026.github.io/",
           "status": "confirmed",
           "location": "Montreal, Canada",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2688,7 +2688,7 @@
           "source": "https://icde2027.github.io/cf-research-papers.html",
           "status": "confirmed",
           "location": "Copenhagen, Denmark",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2754,7 +2754,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -2891,7 +2891,7 @@
           "source": "https://www3.cs.stonybrook.edu/~icdm2026/calls/list.htm",
           "status": "confirmed",
           "location": "Shenyang, China",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2937,7 +2937,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -3078,7 +3078,7 @@
           "source": "https://iclr.cc/Conferences/2026/Dates",
           "status": "confirmed",
           "location": "Rio de Janeiro, Brazil",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -3134,7 +3134,7 @@
           "source": "https://iclr.cc/Conferences/2027",
           "status": "confirmed",
           "location": "California, USA",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -3190,7 +3190,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -3331,7 +3331,7 @@
           "source": "https://icml.cc/Conferences/2026",
           "status": "confirmed",
           "location": "Seoul, South Korea",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -3377,7 +3377,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -3528,7 +3528,7 @@
           "source": "https://2026.ijcai.org/?p=2117",
           "status": "confirmed",
           "location": "Bremen, Germany",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -3584,7 +3584,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -4027,7 +4027,7 @@
           "source": "https://kdd2026.kdd.org/",
           "status": "confirmed",
           "location": "Jeju, South Korea",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4093,7 +4093,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -4214,7 +4214,7 @@
           "source": "https://2025.naacl.org/",
           "status": "confirmed",
           "location": "Albuquerque, USA",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4348,7 +4348,7 @@
           "source": "https://neurips.cc/Conferences/2025/Dates",
           "status": "confirmed",
           "location": "San Diego, USA",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4394,7 +4394,7 @@
           "source": "https://neurips.cc/Conferences/2026/Dates",
           "status": "confirmed",
           "location": "Sydney, Australia",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4440,7 +4440,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -4568,7 +4568,7 @@
           "source": "https://neurips.cc/Conferences/2025/Dates",
           "status": "confirmed",
           "location": "San Diego, USA",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4624,7 +4624,7 @@
           "source": "https://neurips.cc/Conferences/2026/Dates",
           "status": "confirmed",
           "location": "Sydney, Australia",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4680,7 +4680,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -4818,7 +4818,7 @@
           "source": "https://groups.google.com/g/ML-news/c/K0gI_9aldQg",
           "status": "confirmed",
           "location": "Salt Lake City, USA",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4864,7 +4864,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:23:59Z",
+          "updated_at": "2026-12-02T10:14:02Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -4971,7 +4971,7 @@
           "source": "https://conferenceinc.net/event/49th-international-acm-sigir-conference-research-development-melbourne-2026/",
           "status": "confirmed",
           "location": "Melbourne, Australia",
-          "updated_at": "2026-12-01T22:23:58Z",
+          "updated_at": "2026-12-02T10:14:01Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null

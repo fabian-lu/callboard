@@ -1,26 +1,26 @@
 [
   {
     "run": 1,
-    "started": "2026-12-01T22:24:20+00:00",
-    "seconds": 258,
-    "status": "failed",
+    "started": "2026-12-02T10:14:23+00:00",
+    "seconds": 622,
+    "status": "succeeded",
     "queue_before": 28,
     "tasks_before": 0
   },
   {
     "run": 2,
-    "started": "2026-12-01T22:28:38+00:00",
-    "seconds": 5,
-    "status": "failed",
+    "started": "2026-12-02T10:24:45+00:00",
+    "seconds": 183,
+    "status": "succeeded",
     "queue_before": 13,
     "tasks_before": 0
   },
   {
     "run": 3,
-    "started": "2026-12-01T22:28:43+00:00",
-    "seconds": 5,
-    "status": "failed",
-    "queue_before": 13,
+    "started": "2026-12-02T10:27:48+00:00",
+    "seconds": 71,
+    "status": "succeeded",
+    "queue_before": 1,
     "tasks_before": 0
   }
 ]

@@ -96,11 +96,12 @@ the benchmark runs. The skill also says now that scheduled runs block `python -c
 The user study, the expert judgements, the usage data of the deployment, the adversarial task set (E4), the
 assistant benchmark (E5) and the freshness snapshot (E7) of the evaluation plan were not run.
 
-## Status of the runs (2026-12-01)
+## Status of the runs
 
 - E1: done (`results/e1_projection_backtest.*`).
-- E3: three repetitions were started in parallel on 2026-12-01. Repetition 1 completed one weekly run. Repetitions 2
-  and 3 were stopped after about four minutes by the usage limit of the Ollama Cloud account (`HTTP 429: session
-  usage limit`), which the live instance shares. Snapshots of the catalogue and change log of each stack are in
-  `results/e3_runs/`. Run the remaining repetitions one at a time.
+- E3: three repetitions, all from the same blinded catalogue. Repetition 1 on 2026-12-01 (one weekly run, then the
+  Ollama Cloud session limit), repetitions 2 and 3 on 2026-12-02, one after the other (2: three runs until the queue
+  was empty; 3: one run, then the session limit). Snapshots in `results/e3_runs/`; the two repetitions that were cut
+  off on 2026-12-01 are kept in `results/e3_runs/partial_2026-12-01/` and are not scored. Run repetitions one at a
+  time: three in parallel reached the limit within minutes.
 - E2: harness ready and tested with mocked responses. It needs an OpenAlex API key.

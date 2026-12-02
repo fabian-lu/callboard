@@ -1,6 +1,6 @@
 {
-  "run_at": "2026-12-01T22:28:50+00:00",
-  "commit": "08cef1c",
+  "run_at": "2026-12-02T10:38:19+00:00",
+  "commit": "a2f6f61",
   "venues": [
     {
       "h5": 232,
@@ -105,7 +105,7 @@
           "source": "https://aaai.org/conference/aaai/aaai-26/submission-instructions/",
           "status": "confirmed",
           "location": "Singapore, Singapore",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -171,10 +171,10 @@
           "source": "https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/",
           "status": "confirmed",
           "location": "Montreal, Canada",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
-          "checked_at": null,
-          "checked_by": null
+          "checked_at": "2026-12-02T10:37:33Z",
+          "checked_by": "hermes"
         },
         {
           "end": "2028-02-22",
@@ -237,7 +237,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -392,14 +392,14 @@
           "source": "https://2026.aclweb.org/",
           "status": "confirmed",
           "location": "San Diego, USA",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
         },
         {
-          "end": "2027-07-06",
-          "url": null,
+          "end": "2027-08-22",
+          "url": "https://2027.aclweb.org/",
           "year": 2027,
           "dates": [
             {
@@ -408,7 +408,7 @@
               "kind": "arr",
               "time": null,
               "label": "ARR submission",
-              "status": "estimated",
+              "status": "confirmed",
               "submission": true,
               "due_utc": "2027-01-05T11:59:00Z"
             },
@@ -443,15 +443,15 @@
               "due_utc": "2027-04-19T11:59:00Z"
             }
           ],
-          "notes": "Projected automatically from the 2026 edition (same weekday, one year later). Replaced once announced.",
-          "start": "2027-07-01",
-          "source": null,
-          "status": "estimated",
-          "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
-          "updated_by": "auto",
-          "checked_at": null,
-          "checked_by": null
+          "notes": "Tutorials Aug 17, workshops Aug 18-19, main conference Aug 20-22. Commitment, notification and camera-ready TBA on the site; remaining dates estimated from the ACL 2026 cycle (same weekday, one year later). Sustainable reviewing policy applies from Oct 2026.",
+          "start": "2027-08-17",
+          "source": "https://2027.aclweb.org/calls/main/",
+          "status": "confirmed",
+          "location": "Kyoto, Japan",
+          "updated_at": "2026-12-02T10:37:27Z",
+          "updated_by": "hermes",
+          "checked_at": "2026-12-02T10:37:27Z",
+          "checked_by": "hermes"
         }
       ],
       "last_event": {
@@ -464,11 +464,11 @@
       },
       "next_event": {
         "year": 2027,
-        "start": "2027-07-01",
-        "end": "2027-07-06",
-        "location": null,
-        "status": "estimated",
-        "url": null
+        "start": "2027-08-17",
+        "end": "2027-08-22",
+        "location": "Kyoto, Japan",
+        "status": "confirmed",
+        "url": "https://2027.aclweb.org/"
       },
       "next_deadline": {
         "tz": "AoE",
@@ -476,7 +476,7 @@
         "kind": "arr",
         "time": null,
         "label": "ARR submission",
-        "status": "estimated",
+        "status": "confirmed",
         "submission": true,
         "due_utc": "2027-01-05T11:59:00Z",
         "year": 2027
@@ -576,7 +576,7 @@
           "source": "https://2026.aclweb.org/calls/system_demonstration/",
           "status": "confirmed",
           "location": "San Diego, USA",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -622,7 +622,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -750,7 +750,7 @@
           "source": "https://virtual.aistats.org/Conferences/2026",
           "status": "confirmed",
           "location": "Tangier, Morocco",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -782,24 +782,24 @@
             },
             {
               "tz": "AoE",
-              "date": "2027-01-21",
+              "date": "2027-01-20",
               "kind": "notification",
               "time": null,
               "label": "Notification",
-              "status": "estimated",
+              "status": "confirmed",
               "submission": false,
-              "due_utc": "2027-01-22T11:59:00Z"
+              "due_utc": "2027-01-21T11:59:00Z"
             }
           ],
-          "notes": "Submission deadlines (from a search summary of the official site) already passed. Notification estimated from Jan 22 in 2026.",
+          "notes": "Submission deadlines already passed. Reviews released Nov 16 2026; rebuttal deadline postponed 24h from Nov 23 to Nov 24 2026 (AoE). Paper decision notifications Jan 20 2027 on the official site.",
           "start": "2027-05-03",
-          "source": "https://virtual.aistats.org/Conferences/2027/SubmissionFAQ",
+          "source": "https://virtual.aistats.org/Conferences/2027",
           "status": "confirmed",
           "location": "Montreal, Canada",
-          "updated_at": "2026-12-01T22:24:19Z",
-          "updated_by": "seed",
-          "checked_at": null,
-          "checked_by": null
+          "updated_at": "2026-12-02T10:37:27Z",
+          "updated_by": "hermes",
+          "checked_at": "2026-12-02T10:37:27Z",
+          "checked_by": "hermes"
         },
         {
           "end": "2028-05-04",
@@ -842,7 +842,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -1147,7 +1147,7 @@
           "source": "https://coling2025.org/",
           "status": "confirmed",
           "location": "Abu Dhabi, UAE",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -1188,14 +1188,14 @@
               "due_utc": "2027-02-11T11:59:00Z"
             }
           ],
-          "notes": "32nd COLING. Virtual conference May 6-7 2027; main conference in-person May 9-14. All deadlines AoE. Shared October 2026 ARR cycle with NAACL 2027; authors choose a primary venue at commitment. Industry track, demo and tutorial calls posted separately.",
+          "notes": "Tutorials May 9, main conference May 10-12, workshops May 13-14; virtual conference May 6-7. Uses ARR: October 2026 cycle (shared with NAACL 2027), commitment after meta-reviews. ARR submission deadline has passed.",
           "start": "2027-05-09",
-          "source": "https://2027.coling-iccl.org/calls/main_conference_papers",
+          "source": "https://2027.coling-iccl.org/",
           "status": "confirmed",
           "location": "Macau, China",
-          "updated_at": "2026-12-01T22:28:23Z",
+          "updated_at": "2026-12-02T10:36:49Z",
           "updated_by": "hermes",
-          "checked_at": "2026-12-01T22:28:23Z",
+          "checked_at": "2026-12-02T10:36:49Z",
           "checked_by": "hermes"
         }
       ],
@@ -1324,35 +1324,35 @@
           "source": "https://learningtheory.org/colt2026/",
           "status": "confirmed",
           "location": "San Diego, USA",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
         },
         {
           "end": "2027-07-02",
-          "url": null,
+          "url": "https://learningtheory.org/colt2027/",
           "year": 2027,
           "dates": [
             {
               "tz": "AoE",
-              "date": "2027-02-03",
+              "date": "2027-01-29",
               "kind": "paper",
               "time": null,
               "label": "Full paper",
-              "status": "estimated",
+              "status": "confirmed",
               "submission": true,
-              "due_utc": "2027-02-04T11:59:00Z"
+              "due_utc": "2027-01-30T11:59:00Z"
             },
             {
               "tz": "AoE",
-              "date": "2027-04-09",
+              "date": "2027-04-02",
               "kind": "rebuttal",
               "time": null,
               "label": "Initial author response due",
-              "status": "estimated",
+              "status": "confirmed",
               "submission": false,
-              "due_utc": "2027-04-10T11:59:00Z"
+              "due_utc": "2027-04-03T11:59:00Z"
             },
             {
               "tz": "AoE",
@@ -1360,20 +1360,20 @@
               "kind": "notification",
               "time": null,
               "label": "Notification",
-              "status": "estimated",
+              "status": "confirmed",
               "submission": false,
               "due_utc": "2027-05-04T11:59:00Z"
             }
           ],
-          "notes": "Projected automatically from the 2026 edition (same weekday, one year later). Replaced once announced.",
+          "notes": "40th COLT. Reviews released Mar 29, 2027.",
           "start": "2027-06-28",
-          "source": null,
-          "status": "estimated",
-          "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
-          "updated_by": "auto",
-          "checked_at": null,
-          "checked_by": null
+          "source": "https://learningtheory.org/colt2027/",
+          "status": "confirmed",
+          "location": "Tokyo, Japan",
+          "updated_at": "2026-12-02T10:37:27Z",
+          "updated_by": "hermes",
+          "checked_at": "2026-12-02T10:37:27Z",
+          "checked_by": "hermes"
         }
       ],
       "last_event": {
@@ -1388,19 +1388,19 @@
         "year": 2027,
         "start": "2027-06-28",
         "end": "2027-07-02",
-        "location": null,
-        "status": "estimated",
-        "url": null
+        "location": "Tokyo, Japan",
+        "status": "confirmed",
+        "url": "https://learningtheory.org/colt2027/"
       },
       "next_deadline": {
         "tz": "AoE",
-        "date": "2027-02-03",
+        "date": "2027-01-29",
         "kind": "paper",
         "time": null,
         "label": "Full paper",
-        "status": "estimated",
+        "status": "confirmed",
         "submission": true,
-        "due_utc": "2027-02-04T11:59:00Z",
+        "due_utc": "2027-01-30T11:59:00Z",
         "year": 2027
       }
     },
@@ -1546,7 +1546,7 @@
           "source": "https://2026.eacl.org/",
           "status": "confirmed",
           "location": "Rabat, Morocco",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -1602,7 +1602,7 @@
           "source": "https://2027.eacl.org/calls/papers/",
           "status": "confirmed",
           "location": "Athens, Greece",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -1653,14 +1653,14 @@
               "due_utc": "2027-11-26T11:59:00Z"
             }
           ],
-          "notes": "Not yet announced: eacl.org/conferences and the ACL events listing go only up to EACL 2027 (Athens). EACL currently runs annually (2024, 2026, 2027; skipped 2025), so a spring 2028 edition is expected. All dates estimated from the EACL 2027 cycle shifted one year (same weekdays).",
+          "notes": "EACL 2028 not yet announced; projected from the EACL 2027 cycle (same weekday, one year later). EACL is now annual (2026 Rabat, 2027 Athens; the 2027 CFP references EACL 2028). All EACL 2027 deadlines have passed.",
           "start": "2028-03-07",
-          "source": "https://eacl.org/conferences",
+          "source": "https://2027.eacl.org/calls/papers/",
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:28:13Z",
+          "updated_at": "2026-12-02T10:36:55Z",
           "updated_by": "hermes",
-          "checked_at": "2026-12-01T22:28:13Z",
+          "checked_at": "2026-12-02T10:36:55Z",
           "checked_by": "hermes"
         }
       ],
@@ -1796,7 +1796,7 @@
           "source": "https://ecmlpkdd.org/2026/submissions-research-track/",
           "status": "confirmed",
           "location": "Naples, Italy",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -1842,7 +1842,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -2003,7 +2003,7 @@
           "source": "https://2026.emnlp.org/",
           "status": "confirmed",
           "location": "Budapest, Hungary",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2069,7 +2069,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -2197,7 +2197,7 @@
           "source": "https://2026.emnlp.org/calls/demos/",
           "status": "confirmed",
           "location": "Budapest, Hungary",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2243,7 +2243,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -2344,7 +2344,7 @@
           "source": "https://icde2026.github.io/",
           "status": "confirmed",
           "location": "Montreal, Canada",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2410,10 +2410,10 @@
           "source": "https://icde2027.github.io/cf-research-papers.html",
           "status": "confirmed",
           "location": "Copenhagen, Denmark",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
-          "checked_at": null,
-          "checked_by": null
+          "checked_at": "2026-12-02T10:37:33Z",
+          "checked_by": "hermes"
         },
         {
           "end": "2028-05-19",
@@ -2476,7 +2476,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -2613,7 +2613,7 @@
           "source": "https://www3.cs.stonybrook.edu/~icdm2026/calls/list.htm",
           "status": "confirmed",
           "location": "Shenyang, China",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2659,7 +2659,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -2800,7 +2800,7 @@
           "source": "https://iclr.cc/Conferences/2026/Dates",
           "status": "confirmed",
           "location": "Rio de Janeiro, Brazil",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -2856,10 +2856,10 @@
           "source": "https://iclr.cc/Conferences/2027",
           "status": "confirmed",
           "location": "California, USA",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
-          "checked_at": null,
-          "checked_by": null
+          "checked_at": "2026-12-02T10:37:33Z",
+          "checked_by": "hermes"
         },
         {
           "end": "2028-04-28",
@@ -2912,7 +2912,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -3053,56 +3053,66 @@
           "source": "https://icml.cc/Conferences/2026",
           "status": "confirmed",
           "location": "Seoul, South Korea",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
         },
         {
-          "end": "2027-07-10",
-          "url": null,
+          "end": "2027-08-06",
+          "url": "https://icml.cc/Conferences/2027",
           "year": 2027,
           "dates": [
             {
               "tz": "AoE",
-              "date": "2027-01-22",
+              "date": "2027-01-14",
               "kind": "abstract",
               "time": null,
               "label": "Abstract",
-              "status": "estimated",
+              "status": "confirmed",
+              "submission": true,
+              "due_utc": "2027-01-15T11:59:00Z"
+            },
+            {
+              "tz": "AoE",
+              "date": "2027-01-22",
+              "kind": "paper",
+              "time": null,
+              "label": "Full paper",
+              "status": "confirmed",
               "submission": true,
               "due_utc": "2027-01-23T11:59:00Z"
             },
             {
               "tz": "AoE",
-              "date": "2027-01-27",
-              "kind": "paper",
+              "date": "2027-02-23",
+              "kind": "notification",
               "time": null,
-              "label": "Full paper",
-              "status": "estimated",
-              "submission": true,
-              "due_utc": "2027-01-28T11:59:00Z"
+              "label": "Notification \u00b7 First-stage rejections",
+              "status": "confirmed",
+              "submission": false,
+              "due_utc": "2027-02-24T11:59:00Z"
             },
             {
               "tz": "AoE",
-              "date": "2027-04-29",
+              "date": "2027-05-03",
               "kind": "notification",
               "time": null,
               "label": "Notification",
-              "status": "estimated",
+              "status": "confirmed",
               "submission": false,
-              "due_utc": "2027-04-30T11:59:00Z"
+              "due_utc": "2027-05-04T11:59:00Z"
             }
           ],
-          "notes": "Projected automatically from the 2026 edition (same weekday, one year later). Replaced once announced.",
-          "start": "2027-07-05",
-          "source": null,
-          "status": "estimated",
-          "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
-          "updated_by": "auto",
-          "checked_at": null,
-          "checked_by": null
+          "notes": "Riocentro. Expo Jul 31, tutorials Aug 1, main conference Aug 2-4, workshops Aug 5-6. Submission opens Jan 8; new first-stage rejection step (Feb 23) ahead of final decisions May 3.",
+          "start": "2027-07-31",
+          "source": "https://icml.cc/Conferences/2027/Dates",
+          "status": "confirmed",
+          "location": "Rio de Janeiro, Brazil",
+          "updated_at": "2026-12-02T10:37:27Z",
+          "updated_by": "hermes",
+          "checked_at": "2026-12-02T10:37:27Z",
+          "checked_by": "hermes"
         }
       ],
       "last_event": {
@@ -3115,21 +3125,21 @@
       },
       "next_event": {
         "year": 2027,
-        "start": "2027-07-05",
-        "end": "2027-07-10",
-        "location": null,
-        "status": "estimated",
-        "url": null
+        "start": "2027-07-31",
+        "end": "2027-08-06",
+        "location": "Rio de Janeiro, Brazil",
+        "status": "confirmed",
+        "url": "https://icml.cc/Conferences/2027"
       },
       "next_deadline": {
         "tz": "AoE",
-        "date": "2027-01-22",
+        "date": "2027-01-14",
         "kind": "abstract",
         "time": null,
         "label": "Abstract",
-        "status": "estimated",
+        "status": "confirmed",
         "submission": true,
-        "due_utc": "2027-01-23T11:59:00Z",
+        "due_utc": "2027-01-15T11:59:00Z",
         "year": 2027
       }
     },
@@ -3250,66 +3260,86 @@
           "source": "https://2026.ijcai.org/?p=2117",
           "status": "confirmed",
           "location": "Bremen, Germany",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
         },
         {
-          "end": "2027-08-20",
-          "url": null,
+          "end": "2027-08-17",
+          "url": "https://2027.ijcai.org/",
           "year": 2027,
           "dates": [
             {
               "tz": "AoE",
-              "date": "2027-01-11",
+              "date": "2027-01-04",
               "kind": "abstract",
               "time": null,
               "label": "Abstract",
-              "status": "estimated",
+              "status": "confirmed",
+              "submission": true,
+              "due_utc": "2027-01-05T11:59:00Z"
+            },
+            {
+              "tz": "AoE",
+              "date": "2027-01-11",
+              "kind": "paper",
+              "time": null,
+              "label": "Full paper",
+              "status": "confirmed",
               "submission": true,
               "due_utc": "2027-01-12T11:59:00Z"
             },
             {
               "tz": "AoE",
-              "date": "2027-01-18",
-              "kind": "paper",
+              "date": "2027-02-25",
+              "kind": "notification",
               "time": null,
-              "label": "Full paper",
-              "status": "estimated",
-              "submission": true,
-              "due_utc": "2027-01-19T11:59:00Z"
+              "label": "Notification \u00b7 Summary rejects",
+              "status": "confirmed",
+              "submission": false,
+              "due_utc": "2027-02-26T11:59:00Z"
             },
             {
               "tz": "AoE",
-              "date": "2027-04-06",
+              "date": "2027-03-30",
               "kind": "rebuttal",
               "time": null,
-              "label": "Author response period starts",
-              "status": "estimated",
+              "label": "Author response period starts (ends Apr 2)",
+              "status": "confirmed",
               "submission": false,
-              "due_utc": "2027-04-07T11:59:00Z"
+              "due_utc": "2027-03-31T11:59:00Z"
             },
             {
               "tz": "AoE",
-              "date": "2027-04-28",
+              "date": "2027-04-21",
               "kind": "notification",
               "time": null,
               "label": "Notification",
-              "status": "estimated",
+              "status": "confirmed",
               "submission": false,
-              "due_utc": "2027-04-29T11:59:00Z"
+              "due_utc": "2027-04-22T11:59:00Z"
+            },
+            {
+              "tz": "AoE",
+              "date": "2027-05-07",
+              "kind": "camera",
+              "time": null,
+              "label": "Camera-ready",
+              "status": "confirmed",
+              "submission": false,
+              "due_utc": "2027-05-08T11:59:00Z"
             }
           ],
-          "notes": "Projected automatically from the 2026 edition (same weekday, one year later). Replaced once announced.",
-          "start": "2027-08-14",
-          "source": null,
-          "status": "estimated",
-          "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
-          "updated_by": "auto",
-          "checked_at": null,
-          "checked_by": null
+          "notes": "Kyoto Aug 7-13 plus satellite in Hengqin, China Aug 15-17. Author info deadline Jan 11 (same as paper). USD 100 fee for non-primary papers. Summary-reject phase before full review.",
+          "start": "2027-08-07",
+          "source": "https://2027.ijcai.org/ijcai-2027-call-for-papers-main-track",
+          "status": "confirmed",
+          "location": "Kyoto, Japan",
+          "updated_at": "2026-12-02T10:37:17Z",
+          "updated_by": "hermes",
+          "checked_at": "2026-12-02T10:37:17Z",
+          "checked_by": "hermes"
         }
       ],
       "last_event": {
@@ -3322,21 +3352,21 @@
       },
       "next_event": {
         "year": 2027,
-        "start": "2027-08-14",
-        "end": "2027-08-20",
-        "location": null,
-        "status": "estimated",
-        "url": null
+        "start": "2027-08-07",
+        "end": "2027-08-17",
+        "location": "Kyoto, Japan",
+        "status": "confirmed",
+        "url": "https://2027.ijcai.org/"
       },
       "next_deadline": {
         "tz": "AoE",
-        "date": "2027-01-11",
+        "date": "2027-01-04",
         "kind": "abstract",
         "time": null,
         "label": "Abstract",
-        "status": "estimated",
+        "status": "confirmed",
         "submission": true,
-        "due_utc": "2027-01-12T11:59:00Z",
+        "due_utc": "2027-01-05T11:59:00Z",
         "year": 2027
       }
     },
@@ -3749,35 +3779,55 @@
           "source": "https://kdd2026.kdd.org/",
           "status": "confirmed",
           "location": "Jeju, South Korea",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
         },
         {
           "end": "2027-08-12",
-          "url": null,
+          "url": "https://kdd2027.kdd.org/",
           "year": 2027,
           "dates": [
             {
               "tz": "AoE",
-              "date": "2026-07-23",
+              "date": "2026-07-19",
               "kind": "abstract",
               "time": null,
               "label": "Abstract \u00b7 Cycle 1",
-              "status": "estimated",
+              "status": "confirmed",
               "submission": true,
-              "due_utc": "2026-07-24T11:59:00Z"
+              "due_utc": "2026-07-20T11:59:00Z"
             },
             {
               "tz": "AoE",
-              "date": "2026-07-30",
+              "date": "2026-07-26",
               "kind": "paper",
               "time": null,
               "label": "Full paper \u00b7 Cycle 1",
-              "status": "estimated",
+              "status": "confirmed",
               "submission": true,
-              "due_utc": "2026-07-31T11:59:00Z"
+              "due_utc": "2026-07-27T11:59:00Z"
+            },
+            {
+              "tz": "AoE",
+              "date": "2026-09-29",
+              "kind": "rebuttal",
+              "time": null,
+              "label": "Author Rebuttal Period \u00b7 Cycle 1 (ends Oct 13)",
+              "status": "confirmed",
+              "submission": false,
+              "due_utc": "2026-09-30T11:59:00Z"
+            },
+            {
+              "tz": "AoE",
+              "date": "2026-11-14",
+              "kind": "notification",
+              "time": null,
+              "label": "Notification \u00b7 Cycle 1",
+              "status": "confirmed",
+              "submission": false,
+              "due_utc": "2026-11-15T11:59:00Z"
             },
             {
               "tz": "AoE",
@@ -3810,15 +3860,15 @@
               "due_utc": "2027-05-16T11:59:00Z"
             }
           ],
-          "notes": "Projected automatically from the 2026 edition (same weekday, one year later). Replaced once announced.",
+          "notes": "San Jose, August 2027 (exact event dates not yet announced, kept estimated). Cycle 1 confirmed (research/ADS/D&B/AI4Sciences tracks share the same dates). Cycle 2 not announced; FAQ says February-cycle notification date TBC, so Cycle 2 stays estimated from the 2026 cycle.",
           "start": "2027-08-08",
-          "source": null,
+          "source": "https://kdd2027.kdd.org/research-track-call-for-papers",
           "status": "estimated",
-          "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
-          "updated_by": "auto",
-          "checked_at": null,
-          "checked_by": null
+          "location": "San Jose, USA",
+          "updated_at": "2026-12-02T10:37:27Z",
+          "updated_by": "hermes",
+          "checked_at": "2026-12-02T10:37:27Z",
+          "checked_by": "hermes"
         }
       ],
       "last_event": {
@@ -3833,9 +3883,9 @@
         "year": 2027,
         "start": "2027-08-08",
         "end": "2027-08-12",
-        "location": null,
+        "location": "San Jose, USA",
         "status": "estimated",
-        "url": null
+        "url": "https://kdd2027.kdd.org/"
       },
       "next_deadline": {
         "tz": "AoE",
@@ -3936,7 +3986,7 @@
           "source": "https://2025.naacl.org/",
           "status": "confirmed",
           "location": "Albuquerque, USA",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -3955,16 +4005,6 @@
               "status": "confirmed",
               "submission": true,
               "due_utc": "2026-10-13T11:59:00Z"
-            },
-            {
-              "tz": "AoE",
-              "date": "2026-12-18",
-              "kind": "other",
-              "time": null,
-              "label": "Meta-reviews released",
-              "status": "confirmed",
-              "submission": false,
-              "due_utc": "2026-12-19T11:59:00Z"
             },
             {
               "tz": "AoE",
@@ -3997,14 +4037,14 @@
               "due_utc": "2027-03-04T11:59:00Z"
             }
           ],
-          "notes": "Shared October 2026 ARR cycle with COLING 2027; authors designate a primary venue at commitment (optional second-venue consideration). Reviewer registration deadline for all authors also Oct 12 2026. All deadlines AoE.",
+          "notes": "ARR October 2026 cycle shared with COLING 2027 (authors designate a primary venue at commitment). Meta-reviews Dec 18, 2026. Industry track deadline Nov 13, 2026; system demo deadline Dec 4, 2026.",
           "start": "2027-06-01",
-          "source": "https://2027.naacl.org/calls/main_conference_papers/",
+          "source": "https://2027.naacl.org/calls/main_conference_papers",
           "status": "confirmed",
-          "location": "San Francisco, CA, USA",
-          "updated_at": "2026-12-01T22:28:23Z",
+          "location": "San Francisco, USA",
+          "updated_at": "2026-12-02T10:36:55Z",
           "updated_by": "hermes",
-          "checked_at": "2026-12-01T22:28:23Z",
+          "checked_at": "2026-12-02T10:36:55Z",
           "checked_by": "hermes"
         }
       ],
@@ -4020,7 +4060,7 @@
         "year": 2027,
         "start": "2027-06-01",
         "end": "2027-06-05",
-        "location": "San Francisco, CA, USA",
+        "location": "San Francisco, USA",
         "status": "confirmed",
         "url": "https://2027.naacl.org/"
       },
@@ -4153,7 +4193,7 @@
           "source": "https://neurips.cc/Conferences/2025/Dates",
           "status": "confirmed",
           "location": "San Diego, USA",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4204,14 +4244,14 @@
               "due_utc": "2026-11-07T11:59:00Z"
             }
           ],
-          "notes": "MULTI-SITE. Sydney: expo Dec 6, tutorials Dec 7-10, main conference Dec 11-12 (workshops/competitions follow). Satellites: Atlanta (main + tutorials Dec 9-12, workshops Dec 12-13) and Paris (main + tutorials Dec 9-11, workshops Dec 12-13). Not yet ended. Notification date taken from the Evaluations and Datasets column of the dates page, assumed same for main track.",
+          "notes": "MULTI-SITE. Sydney: Expo Day Dec 6, tutorials Dec 7, main conference Dec 8-10, workshops/competitions Dec 11-12. Satellites: Atlanta (main + tutorials Dec 9-11, workshops Dec 12-13) and Paris (main + tutorials Dec 9-11, workshops Dec 12-13). Not yet ended. Notification and camera-ready are listed in the Main Conference Paper Submission section of the official dates page.",
           "start": "2026-12-06",
           "source": "https://neurips.cc/Conferences/2026/Dates",
           "status": "confirmed",
           "location": "Sydney, Australia",
-          "updated_at": "2026-12-01T22:28:35Z",
+          "updated_at": "2026-12-02T10:37:17Z",
           "updated_by": "hermes",
-          "checked_at": "2026-12-01T22:28:35Z",
+          "checked_at": "2026-12-02T10:37:17Z",
           "checked_by": "hermes"
         },
         {
@@ -4255,7 +4295,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -4383,7 +4423,7 @@
           "source": "https://neurips.cc/Conferences/2025/Dates",
           "status": "confirmed",
           "location": "San Diego, USA",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4439,10 +4479,10 @@
           "source": "https://neurips.cc/Conferences/2026/Dates",
           "status": "confirmed",
           "location": "Sydney, Australia",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
-          "checked_at": null,
-          "checked_by": null
+          "checked_at": "2026-12-02T10:37:33Z",
+          "checked_by": "hermes"
         },
         {
           "end": "2027-12-11",
@@ -4495,7 +4535,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -4633,7 +4673,7 @@
           "source": "https://groups.google.com/g/ML-news/c/K0gI_9aldQg",
           "status": "confirmed",
           "location": "Salt Lake City, USA",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4679,7 +4719,7 @@
           "source": null,
           "status": "estimated",
           "location": null,
-          "updated_at": "2026-12-01T22:24:21Z",
+          "updated_at": "2026-12-02T10:29:10Z",
           "updated_by": "auto",
           "checked_at": null,
           "checked_by": null
@@ -4786,7 +4826,7 @@
           "source": "https://conferenceinc.net/event/49th-international-acm-sigir-conference-research-development-melbourne-2026/",
           "status": "confirmed",
           "location": "Melbourne, Australia",
-          "updated_at": "2026-12-01T22:24:19Z",
+          "updated_at": "2026-12-02T10:29:09Z",
           "updated_by": "seed",
           "checked_at": null,
           "checked_by": null
@@ -4837,14 +4877,14 @@
               "due_utc": "2027-05-01T11:59:00Z"
             }
           ],
-          "notes": "50th SIGIR, Signia by Hilton San Jose. Dates are for the full-paper track (AoE); abstract required before paper. Resource and reproducibility tracks run separately (abstracts Feb 4, papers Feb 11 2027 per official tracks page) and are not listed here.",
+          "notes": "50th SIGIR. Tutorials Jul 19, main conference Jul 20-22, workshops Jul 23, ICTIR Jul 24; satellite venue in Tianjin, China. Dates are the full-paper track; resource/repro/demo tracks: abstract Feb 4, paper Feb 11, notification Apr 5, camera Apr 30. Short-paper and SIRIP/industry tracks TBD on the site.",
           "start": "2027-07-19",
-          "source": "https://sigir2027.org/pages/submit-full.html",
+          "source": "https://sigir2027.org/pages/submit-tracks.html",
           "status": "confirmed",
-          "location": "San Jose, CA, USA",
-          "updated_at": "2026-12-01T22:28:23Z",
+          "location": "San Jose, USA",
+          "updated_at": "2026-12-02T10:36:55Z",
           "updated_by": "hermes",
-          "checked_at": "2026-12-01T22:28:23Z",
+          "checked_at": "2026-12-02T10:36:55Z",
           "checked_by": "hermes"
         }
       ],
@@ -4860,7 +4900,7 @@
         "year": 2027,
         "start": "2027-07-19",
         "end": "2027-07-24",
-        "location": "San Jose, CA, USA",
+        "location": "San Jose, USA",
         "status": "confirmed",
         "url": "https://sigir2027.org/"
       },
@@ -5001,21 +5041,182 @@
   ],
   "changes": [
     {
+      "id": 60,
+      "ts": "2026-12-02T10:37:33Z",
+      "actor": "hermes",
+      "action": "verified",
+      "target": "icde/2027",
+      "lines": [
+        "checked, no changes"
+      ],
+      "source": "https://icde2027.github.io/cf-research-papers.html",
+      "reason": "Re-checked research CFP; Round 2 notification Feb 10 2027 and camera-ready Mar 10 2027 unchanged."
+    },
+    {
+      "id": 59,
+      "ts": "2026-12-02T10:37:33Z",
+      "actor": "hermes",
+      "action": "verified",
+      "target": "iclr/2027",
+      "lines": [
+        "checked, no changes"
+      ],
+      "source": "https://iclr.cc/Conferences/2027",
+      "reason": "Re-checked conference page; abstract Sep 18, paper Sep 25, discussion from Nov 5, decisions Dec 16 all unchanged."
+    },
+    {
+      "id": 58,
+      "ts": "2026-12-02T10:37:33Z",
+      "actor": "hermes",
+      "action": "verified",
+      "target": "aaai/2027",
+      "lines": [
+        "checked, no changes"
+      ],
+      "source": "https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/",
+      "reason": "Re-checked the main-track call; camera-ready Dec 14 and final notification Nov 30 unchanged, author feedback window now shown as Oct 24-31 (already noted)."
+    },
+    {
+      "id": 57,
+      "ts": "2026-12-02T10:37:33Z",
+      "actor": "hermes",
+      "action": "verified",
+      "target": "neurips-ed/2026",
+      "lines": [
+        "checked, no changes"
+      ],
+      "source": "https://neurips.cc/Conferences/2026/Dates",
+      "reason": "Re-checked dates page; no extensions or changes (camera-ready Nov 6 stood, conference starts Dec 6)."
+    },
+    {
+      "id": 56,
+      "ts": "2026-12-02T10:37:27Z",
+      "actor": "hermes",
+      "action": "update",
+      "target": "kdd/2027",
+      "lines": [
+        "location: \u2205 \u2192 San Jose, USA",
+        "url: \u2205 \u2192 https://kdd2027.kdd.org/",
+        "notes: Projected automatically from the 2026 edition (same weekd\u2026 \u2192 San Jose, August 2027 (exact event dates not yet announce\u2026",
+        "Abstract \u00b7 Cycle 1: 2026-07-23 (est.) \u2192 2026-07-19",
+        "Full paper \u00b7 Cycle 1: 2026-07-30 (est.) \u2192 2026-07-26",
+        "+ Author Rebuttal Period \u00b7 Cycle 1 (ends Oct 13): 2026-09-29",
+        "+ Notification \u00b7 Cycle 1: 2026-11-14"
+      ],
+      "source": "https://kdd2027.kdd.org/research-track-call-for-papers",
+      "reason": "KDD 2027 Cycle 1 dates confirmed on official CFP; Cycle 2 still unannounced."
+    },
+    {
+      "id": 55,
+      "ts": "2026-12-02T10:37:27Z",
+      "actor": "hermes",
+      "action": "update",
+      "target": "icml/2027",
+      "lines": [
+        "start: 2027-07-05 \u2192 2027-07-31",
+        "end: 2027-07-10 \u2192 2027-08-06",
+        "location: \u2205 \u2192 Rio de Janeiro, Brazil",
+        "status: estimated \u2192 confirmed",
+        "url: \u2205 \u2192 https://icml.cc/Conferences/2027",
+        "notes: Projected automatically from the 2026 edition (same weekd\u2026 \u2192 Riocentro. Expo Jul 31, tutorials Aug 1, main conference \u2026",
+        "Abstract: 2027-01-22 (est.) \u2192 2027-01-14",
+        "Full paper: 2027-01-27 (est.) \u2192 2027-01-22",
+        "Notification: 2027-04-29 (est.) \u2192 2027-05-03",
+        "+ Notification \u00b7 First-stage rejections: 2027-02-23"
+      ],
+      "source": "https://icml.cc/Conferences/2027/Dates",
+      "reason": "ICML 2027 announced (Rio, Jul 31-Aug 6 2027); deadlines from official dates page."
+    },
+    {
+      "id": 54,
+      "ts": "2026-12-02T10:37:27Z",
+      "actor": "hermes",
+      "action": "update",
+      "target": "aistats/2027",
+      "lines": [
+        "notes: Submission deadlines (from a search summary of the offici\u2026 \u2192 Submission deadlines already passed. Reviews released Nov\u2026",
+        "Notification: 2027-01-21 (est.) \u2192 2027-01-20"
+      ],
+      "source": "https://virtual.aistats.org/Conferences/2027",
+      "reason": "Notification date confirmed as Jan 20 2027 on the official site (was estimated Jan 21)."
+    },
+    {
+      "id": 53,
+      "ts": "2026-12-02T10:37:27Z",
+      "actor": "hermes",
+      "action": "update",
+      "target": "acl/2027",
+      "lines": [
+        "start: 2027-07-01 \u2192 2027-08-17",
+        "end: 2027-07-06 \u2192 2027-08-22",
+        "location: \u2205 \u2192 Kyoto, Japan",
+        "status: estimated \u2192 confirmed",
+        "url: \u2205 \u2192 https://2027.aclweb.org/",
+        "notes: Projected automatically from the 2026 edition (same weekd\u2026 \u2192 Tutorials Aug 17, workshops Aug 18-19, main conference Au\u2026",
+        "ARR submission: 2027-01-04 (est.) \u2192 2027-01-04"
+      ],
+      "source": "https://2027.aclweb.org/calls/main/",
+      "reason": "ACL 2027 announced (Kyoto, Aug 17-22 2027); ARR January 2027 cycle deadline Jan 4 confirmed."
+    },
+    {
+      "id": 52,
+      "ts": "2026-12-02T10:37:27Z",
+      "actor": "hermes",
+      "action": "update",
+      "target": "colt/2027",
+      "lines": [
+        "location: \u2205 \u2192 Tokyo, Japan",
+        "status: estimated \u2192 confirmed",
+        "url: \u2205 \u2192 https://learningtheory.org/colt2027/",
+        "notes: Projected automatically from the 2026 edition (same weekd\u2026 \u2192 40th COLT. Reviews released Mar 29, 2027.",
+        "Full paper: 2027-02-03 (est.) \u2192 2027-01-29",
+        "Initial author response due: 2027-04-09 (est.) \u2192 2027-04-02",
+        "Notification: 2027-05-03 (est.) \u2192 2027-05-03"
+      ],
+      "source": "https://learningtheory.org/colt2027/",
+      "reason": "COLT 2027 announced (Tokyo, Jun 28-Jul 2 2027); dates from official site."
+    },
+    {
+      "id": 51,
+      "ts": "2026-12-02T10:37:17Z",
+      "actor": "hermes",
+      "action": "update",
+      "target": "ijcai/2027",
+      "lines": [
+        "start: 2027-08-14 \u2192 2027-08-07",
+        "end: 2027-08-20 \u2192 2027-08-17",
+        "location: \u2205 \u2192 Kyoto, Japan",
+        "status: estimated \u2192 confirmed",
+        "url: \u2205 \u2192 https://2027.ijcai.org/",
+        "notes: Projected automatically from the 2026 edition (same weekd\u2026 \u2192 Kyoto Aug 7-13 plus satellite in Hengqin, China Aug 15-17\u2026",
+        "Abstract: 2027-01-11 (est.) \u2192 2027-01-04",
+        "Full paper: 2027-01-18 (est.) \u2192 2027-01-11",
+        "+ Notification \u00b7 Summary rejects: 2027-02-25",
+        "+ Author response period starts (ends Apr 2): 2027-03-30",
+        "Notification: 2027-04-28 (est.) \u2192 2027-04-21",
+        "+ Camera-ready: 2027-05-07",
+        "\u2212 Author response period starts removed"
+      ],
+      "source": "https://2027.ijcai.org/ijcai-2027-call-for-papers-main-track",
+      "reason": "IJCAI 2027 announced (Kyoto Aug 7-13 + Hengqin Aug 15-17 2027); main-track dates from official CFP."
+    },
+    {
       "id": 50,
-      "ts": "2026-12-01T22:28:35Z",
+      "ts": "2026-12-02T10:37:17Z",
       "actor": "hermes",
       "action": "update",
       "target": "neurips/2026",
       "lines": [
+        "notes: MULTI-SITE. Sydney: expo Dec 6, tutorials Dec 7-10, main \u2026 \u2192 MULTI-SITE. Sydney: Expo Day Dec 6, tutorials Dec 7, main\u2026",
         "Notification: 2026-09-24 (est.) \u2192 2026-09-24",
         "+ Camera-ready: 2026-11-06"
       ],
       "source": "https://neurips.cc/Conferences/2026/Dates",
-      "reason": "Official dates page confirms notification Sep 24 and camera-ready Nov 6 2026; notification was estimated before."
+      "reason": "Main-track notification (Sep 24) and camera-ready (Nov 6) confirmed on the official dates page; no extensions."
     },
     {
       "id": 49,
-      "ts": "2026-12-01T22:28:23Z",
+      "ts": "2026-12-02T10:36:55Z",
       "actor": "hermes",
       "action": "update",
       "target": "sigir/2027",
@@ -5029,12 +5230,12 @@
         "\u2212 Notification \u00b7 Notification removed",
         "\u2212 Camera-ready \u00b7 Camera-ready removed"
       ],
-      "source": "https://sigir2027.org/pages/submit-full.html",
-      "reason": "SIGIR 2027 officially announced with full-paper deadlines; adds the next edition (re-PUT to fix labels)."
+      "source": "https://sigir2027.org/pages/submit-tracks.html",
+      "reason": "SIGIR 2027 announced (San Jose, Jul 19-24 2027); full-paper dates from official tracks page."
     },
     {
       "id": 48,
-      "ts": "2026-12-01T22:28:23Z",
+      "ts": "2026-12-02T10:36:55Z",
       "actor": "hermes",
       "action": "update",
       "target": "naacl/2027",
@@ -5048,29 +5249,12 @@
         "\u2212 Notification \u00b7 Notification removed",
         "\u2212 Camera-ready \u00b7 Camera-ready removed"
       ],
-      "source": "https://2027.naacl.org/calls/main_conference_papers/",
-      "reason": "NAACL 2027 officially announced (San Francisco, Jun 1-5 2027) with full timeline; adds the next edition (re-PUT to fix labels)."
+      "source": "https://2027.naacl.org/calls/main_conference_papers",
+      "reason": "NAACL 2027 announced (San Francisco, Jun 1-5 2027); dates from official CFP."
     },
     {
       "id": 47,
-      "ts": "2026-12-01T22:28:23Z",
-      "actor": "hermes",
-      "action": "update",
-      "target": "coling/2027",
-      "lines": [
-        "+ ARR submission: 2026-10-12",
-        "+ ARR commitment: 2026-12-23",
-        "+ Notification: 2027-02-10",
-        "\u2212 ARR submission \u00b7 ARR submission removed",
-        "\u2212 ARR commitment \u00b7 ARR commitment removed",
-        "\u2212 Notification \u00b7 Notification removed"
-      ],
-      "source": "https://2027.coling-iccl.org/calls/main_conference_papers",
-      "reason": "COLING 2027 officially announced with full ARR timeline; adds the next edition (re-PUT to fix labels)."
-    },
-    {
-      "id": 46,
-      "ts": "2026-12-01T22:28:13Z",
+      "ts": "2026-12-02T10:36:55Z",
       "actor": "hermes",
       "action": "update",
       "target": "eacl/2028",
@@ -5084,60 +5268,77 @@
         "\u2212 Notification \u00b7 Notification removed",
         "\u2212 Camera-ready \u00b7 Camera-ready removed"
       ],
-      "source": "https://eacl.org/conferences",
-      "reason": "Fix double-composed labels from previous write (label echo bug workaround)."
+      "source": "https://2027.eacl.org/calls/papers/",
+      "reason": "2028 not announced; estimate from the 2027 cycle."
+    },
+    {
+      "id": 46,
+      "ts": "2026-12-02T10:36:49Z",
+      "actor": "hermes",
+      "action": "update",
+      "target": "coling/2027",
+      "lines": [
+        "+ ARR submission: 2026-10-12",
+        "+ ARR commitment: 2026-12-23",
+        "+ Notification: 2027-02-10",
+        "\u2212 ARR submission \u00b7 ARR submission removed",
+        "\u2212 ARR commitment \u00b7 ARR commitment removed",
+        "\u2212 Notification \u00b7 Notification removed"
+      ],
+      "source": "https://2027.coling-iccl.org/",
+      "reason": "COLING 2027 announced (Macau, May 9-14 2027); dates from official site."
     },
     {
       "id": 45,
-      "ts": "2026-12-01T22:28:02Z",
-      "actor": "hermes",
-      "action": "create",
-      "target": "eacl/2028",
-      "lines": [
-        "created"
-      ],
-      "source": "https://eacl.org/conferences",
-      "reason": "Next edition not announced; estimate from past years so an upcoming submission deadline is on record."
-    },
-    {
-      "id": 44,
-      "ts": "2026-12-01T22:28:02Z",
+      "ts": "2026-12-02T10:36:40Z",
       "actor": "hermes",
       "action": "create",
       "target": "sigir/2027",
       "lines": [
         "created"
       ],
-      "source": "https://sigir2027.org/pages/submit-full.html",
-      "reason": "SIGIR 2027 officially announced with full-paper deadlines; adds the next edition that was missing."
+      "source": "https://sigir2027.org/pages/submit-tracks.html",
+      "reason": "SIGIR 2027 announced (San Jose, Jul 19-24 2027); full-paper dates from official tracks page."
     },
     {
-      "id": 43,
-      "ts": "2026-12-01T22:28:02Z",
+      "id": 44,
+      "ts": "2026-12-02T10:36:40Z",
       "actor": "hermes",
       "action": "create",
       "target": "naacl/2027",
       "lines": [
         "created"
       ],
-      "source": "https://2027.naacl.org/calls/main_conference_papers/",
-      "reason": "NAACL 2027 officially announced (San Francisco, Jun 1-5 2027) with full timeline; adds the next edition that was missing."
+      "source": "https://2027.naacl.org/calls/main_conference_papers",
+      "reason": "NAACL 2027 announced (San Francisco, Jun 1-5 2027); dates from official CFP."
+    },
+    {
+      "id": 43,
+      "ts": "2026-12-02T10:36:40Z",
+      "actor": "hermes",
+      "action": "create",
+      "target": "eacl/2028",
+      "lines": [
+        "created"
+      ],
+      "source": "https://2027.eacl.org/calls/papers/",
+      "reason": "2028 not announced; estimate from the 2027 cycle."
     },
     {
       "id": 42,
-      "ts": "2026-12-01T22:28:02Z",
+      "ts": "2026-12-02T10:36:39Z",
       "actor": "hermes",
       "action": "create",
       "target": "coling/2027",
       "lines": [
         "created"
       ],
-      "source": "https://2027.coling-iccl.org/calls/main_conference_papers",
-      "reason": "COLING 2027 officially announced with full ARR timeline; adds the next edition that was missing."
+      "source": "https://2027.coling-iccl.org/",
+      "reason": "COLING 2027 announced (Macau, May 9-14 2027); dates from official site."
     },
     {
       "id": 41,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "sdm/2027",
@@ -5151,7 +5352,7 @@
     },
     {
       "id": 40,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "neurips-ed/2027",
@@ -5165,7 +5366,7 @@
     },
     {
       "id": 39,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "neurips/2027",
@@ -5179,7 +5380,7 @@
     },
     {
       "id": 38,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "kdd/2027",
@@ -5195,7 +5396,7 @@
     },
     {
       "id": 37,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "ijcai/2027",
@@ -5209,7 +5410,7 @@
     },
     {
       "id": 36,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "icml/2027",
@@ -5223,7 +5424,7 @@
     },
     {
       "id": 35,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "iclr/2028",
@@ -5237,7 +5438,7 @@
     },
     {
       "id": 34,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "icdm/2027",
@@ -5250,7 +5451,7 @@
     },
     {
       "id": 33,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "icde/2028",
@@ -5264,7 +5465,7 @@
     },
     {
       "id": 32,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "emnlp-demo/2027",
@@ -5277,7 +5478,7 @@
     },
     {
       "id": 31,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "emnlp/2027",
@@ -5291,7 +5492,7 @@
     },
     {
       "id": 30,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "ecmlpkdd/2027",
@@ -5305,7 +5506,7 @@
     },
     {
       "id": 29,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "colt/2027",
@@ -5318,7 +5519,7 @@
     },
     {
       "id": 28,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "aistats/2028",
@@ -5332,7 +5533,7 @@
     },
     {
       "id": 27,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "acl-demo/2027",
@@ -5345,7 +5546,7 @@
     },
     {
       "id": 26,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "acl/2027",
@@ -5359,7 +5560,7 @@
     },
     {
       "id": 25,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "auto",
       "action": "projected",
       "target": "aaai/2028",
@@ -5373,7 +5574,7 @@
     },
     {
       "id": 24,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "sigir/2027",
@@ -5385,7 +5586,7 @@
     },
     {
       "id": 23,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "sdm/2027",
@@ -5397,7 +5598,7 @@
     },
     {
       "id": 22,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "neurips-ed/2027",
@@ -5409,7 +5610,7 @@
     },
     {
       "id": 21,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "neurips/2027",
@@ -5421,7 +5622,7 @@
     },
     {
       "id": 20,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "naacl/2028",
@@ -5433,7 +5634,7 @@
     },
     {
       "id": 19,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "naacl/2027",
@@ -5445,7 +5646,7 @@
     },
     {
       "id": 18,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "kdd/2027",
@@ -5457,7 +5658,7 @@
     },
     {
       "id": 17,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "ijcai/2027",
@@ -5469,7 +5670,7 @@
     },
     {
       "id": 16,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "icml/2027",
@@ -5481,7 +5682,7 @@
     },
     {
       "id": 15,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "iclr/2028",
@@ -5493,7 +5694,7 @@
     },
     {
       "id": 14,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "icdm/2027",
@@ -5505,7 +5706,7 @@
     },
     {
       "id": 13,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "icde/2028",
@@ -5517,7 +5718,7 @@
     },
     {
       "id": 12,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "emnlp-demo/2027",
@@ -5529,7 +5730,7 @@
     },
     {
       "id": 11,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "emnlp/2027",
@@ -5541,7 +5742,7 @@
     },
     {
       "id": 10,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "ecmlpkdd/2027",
@@ -5553,7 +5754,7 @@
     },
     {
       "id": 9,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "eacl/2028",
@@ -5565,7 +5766,7 @@
     },
     {
       "id": 8,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "colt/2027",
@@ -5577,7 +5778,7 @@
     },
     {
       "id": 7,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "coling/2028",
@@ -5589,7 +5790,7 @@
     },
     {
       "id": 6,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "coling/2027",
@@ -5601,7 +5802,7 @@
     },
     {
       "id": 5,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "aistats/2028",
@@ -5613,7 +5814,7 @@
     },
     {
       "id": 4,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "acl-demo/2027",
@@ -5625,7 +5826,7 @@
     },
     {
       "id": 3,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "acl/2027",
@@ -5637,7 +5838,7 @@
     },
     {
       "id": 2,
-      "ts": "2026-12-01T22:24:21Z",
+      "ts": "2026-12-02T10:29:10Z",
       "actor": "eval",
       "action": "delete",
       "target": "aaai/2028",
@@ -5649,7 +5850,7 @@
     },
     {
       "id": 1,
-      "ts": "2026-12-01T22:24:19Z",
+      "ts": "2026-12-02T10:29:09Z",
       "actor": "seed",
       "action": "seed",
       "target": "*",
@@ -5661,133 +5862,6 @@
     }
   ],
   "queue": [
-    {
-      "venue": "neurips-ed",
-      "year": 2026,
-      "soonest": "2026-12-06",
-      "checked_at": null,
-      "issues": [
-        "all confirmed; periodic re-check for extensions/changes"
-      ],
-      "url": "https://neurips.cc/Conferences/2026",
-      "source": "https://neurips.cc/Conferences/2026/Dates"
-    },
-    {
-      "venue": "aaai",
-      "year": 2027,
-      "soonest": "2026-12-14",
-      "checked_at": null,
-      "issues": [
-        "all confirmed; periodic re-check for extensions/changes"
-      ],
-      "url": "https://aaai.org/conference/aaai/aaai-27/",
-      "source": "https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/"
-    },
-    {
-      "venue": "iclr",
-      "year": 2027,
-      "soonest": "2026-12-16",
-      "checked_at": null,
-      "issues": [
-        "all confirmed; periodic re-check for extensions/changes"
-      ],
-      "url": "https://iclr.cc/Conferences/2027",
-      "source": "https://iclr.cc/Conferences/2027"
-    },
-    {
-      "venue": "acl",
-      "year": 2027,
-      "soonest": "2027-01-04",
-      "checked_at": null,
-      "issues": [
-        "event dates/location estimated",
-        "ARR submission 2027-01-04 estimated",
-        "ARR commitment 2027-03-13 estimated",
-        "Notification 2027-04-03 estimated",
-        "Camera-ready 2027-04-18 estimated"
-      ],
-      "url": null,
-      "source": null
-    },
-    {
-      "venue": "ijcai",
-      "year": 2027,
-      "soonest": "2027-01-11",
-      "checked_at": null,
-      "issues": [
-        "event dates/location estimated",
-        "Abstract 2027-01-11 estimated",
-        "Full paper 2027-01-18 estimated",
-        "Author response period starts 2027-04-06 estimated",
-        "Notification 2027-04-28 estimated"
-      ],
-      "url": null,
-      "source": null
-    },
-    {
-      "venue": "aistats",
-      "year": 2027,
-      "soonest": "2027-01-21",
-      "checked_at": null,
-      "issues": [
-        "Notification 2027-01-21 estimated"
-      ],
-      "url": "https://virtual.aistats.org/Conferences/2027",
-      "source": "https://virtual.aistats.org/Conferences/2027/SubmissionFAQ"
-    },
-    {
-      "venue": "icml",
-      "year": 2027,
-      "soonest": "2027-01-22",
-      "checked_at": null,
-      "issues": [
-        "event dates/location estimated",
-        "Abstract 2027-01-22 estimated",
-        "Full paper 2027-01-27 estimated",
-        "Notification 2027-04-29 estimated"
-      ],
-      "url": null,
-      "source": null
-    },
-    {
-      "venue": "kdd",
-      "year": 2027,
-      "soonest": "2027-01-31",
-      "checked_at": null,
-      "issues": [
-        "event dates/location estimated",
-        "Abstract \u00b7 Cycle 2 2027-01-31 estimated",
-        "Full paper \u00b7 Cycle 2 2027-02-07 estimated",
-        "Notification \u00b7 Cycle 2 2027-05-15 estimated"
-      ],
-      "url": null,
-      "source": null
-    },
-    {
-      "venue": "colt",
-      "year": 2027,
-      "soonest": "2027-02-03",
-      "checked_at": null,
-      "issues": [
-        "event dates/location estimated",
-        "Full paper 2027-02-03 estimated",
-        "Initial author response due 2027-04-09 estimated",
-        "Notification 2027-05-03 estimated"
-      ],
-      "url": null,
-      "source": null
-    },
-    {
-      "venue": "icde",
-      "year": 2027,
-      "soonest": "2027-02-10",
-      "checked_at": null,
-      "issues": [
-        "all confirmed; periodic re-check for extensions/changes"
-      ],
-      "url": "https://icde2027.github.io/",
-      "source": "https://icde2027.github.io/cf-research-papers.html"
-    },
     {
       "venue": "acl-demo",
       "year": 2027,

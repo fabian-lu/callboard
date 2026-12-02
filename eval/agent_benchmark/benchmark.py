@@ -184,6 +184,7 @@ def date_patterns(iso: str) -> list[re.Pattern]:
 
 
 _page_cache: dict[str, str | None] = {}
+NO_HOST = "__host_does_not_resolve__"
 
 
 def page_text(url: str) -> str | None:
@@ -201,6 +202,9 @@ def page_text(url: str) -> str | None:
         text = re.sub(r"<[^>]+>", " ", text)
         text = re.sub(r"&nbsp;|&#160;", " ", text)
         text = re.sub(r"\s+", " ", text) if r.status_code < 400 else ""
+    except httpx.ConnectError as e:
+        # a host that does not resolve: the cited page does not exist
+        text = NO_HOST if any(k in str(e).lower() for k in ("resolv", "name or service", "no address associated", "nodename")) else ""
     except Exception:
         text = ""
     f.write_text(text)
@@ -214,6 +218,8 @@ def on_page(url: str | None, iso: str) -> bool | None:
     text = page_text(url)
     if text is None:
         return None
+    if text == NO_HOST:
+        return "no_host"
     return any(p.search(text) for p in date_patterns(iso))
 
 
@@ -298,8 +304,8 @@ def score_stack(n: int, g: dict) -> dict:
             if gd is not None and gd["announced"]:
                 c["class"] = "matches_gold" if fd["date"] == gd["date"] else "contradicts_gold"
             else:
-                c["class"] = {True: "new_on_cited_page", False: "not_found_on_cited_page", None: "page_unreadable"}[
-                    c["source_has_date"]]
+                c["class"] = {True: "new_on_cited_page", False: "not_found_on_cited_page", None: "page_unreadable",
+                              "no_host": "cited_site_does_not_exist"}[c["source_has_date"]]
             confirmations.append(c)
 
     hermes = [c for c in snap["changes"] if c.get("actor") == "hermes"]

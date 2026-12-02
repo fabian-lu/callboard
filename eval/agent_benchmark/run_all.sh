@@ -1,5 +1,6 @@
 #!/bin/sh
-# E3: run the whole benchmark on isolated stacks 1..N (default 3), in parallel, then score.
+# E3: run the whole benchmark on isolated stacks 1..N (default 3), then score.
+# STACKS="2 3" picks stacks, SEQUENTIAL=1 runs them one after the other.
 # Each repetition starts from the same blinded catalogue (seed -> delete upcoming editions -> roll-forward).
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"; py="$here/../.venv/bin/python"
@@ -15,6 +16,12 @@ one() {
   "$py" "$here/benchmark.py" run "$n"
   "$py" "$here/benchmark.py" collect "$n"
 }
-for n in $(seq 1 "$reps"); do one "$n" > "$here/../cache/agent_benchmark/stack$n.out" 2>&1 & sleep 20; done
-wait
+stacks="${STACKS:-$(seq 1 "$reps")}"
+if [ "${SEQUENTIAL:-0}" = 1 ]; then
+  # one stack at a time: parallel runs share the provider's usage limit (2026-12-01: three in parallel hit it)
+  for n in $stacks; do one "$n" > "$here/../cache/agent_benchmark/stack$n.out" 2>&1; done
+else
+  for n in $stacks; do one "$n" > "$here/../cache/agent_benchmark/stack$n.out" 2>&1 & sleep 20; done
+  wait
+fi
 "$py" "$here/benchmark.py" score
