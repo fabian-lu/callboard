@@ -105,3 +105,8 @@ assistant benchmark (E5) and the freshness snapshot (E7) of the evaluation plan 
   off on 2026-12-01 are kept in `results/e3_runs/partial_2026-12-01/` and are not scored. Run repetitions one at a
   time: three in parallel reached the limit within minutes.
 - E2: harness ready and tested with mocked responses. It needs an OpenAlex API key.
+
+E3 measured Hermes as it was at commit 23e40a5: a weekly job (`callboard-weekly`) that worked the whole review queue.
+Since commit 24e7a7b, Hermes checks only venues that users follow (daily job `callboard-tasks`, per-user interval),
+and the weekly job no longer exists. A re-run needs two changes here: trigger `callboard-tasks`, and let a test user
+follow the blinded venues before the run.
