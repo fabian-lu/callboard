@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import date, timedelta
 
 from conftest import HERMES, JSON, SEED_VENUES, signup
 from fastapi.testclient import TestClient
@@ -43,6 +44,91 @@ def test_review_queue_and_calendar(client):
     r = client.get("/calendar.ics?venues=acl,emnlp")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/calendar")
     assert "BEGIN:VCALENDAR" in r.text and "ACL 20" in r.text
+
+
+def _conference(c: TestClient, vid: str, status: str) -> int:
+    """A test conference with one upcoming edition whose dates are all `status`; returns the edition's year."""
+    soon = date.today() + timedelta(days=60)
+    body = {"id": vid, "short": vid.upper(), "name": f"Conference {vid}", "kind": "conference", "areas": ["ml"],
+            "tier": "B", "summary": "s", "scope": "s", "submission": "s", "url": "https://example.org"}
+    assert c.post("/api/venues", json=body, headers=HERMES).status_code == 201
+    ed = {"start": (soon + timedelta(days=90)).isoformat(), "location": "Bielefeld, Germany", "status": status,
+          "dates": [{"kind": "paper", "date": soon.isoformat(), "status": status}]}
+    assert c.put(f"/api/venues/{vid}/editions/{soon.year}", json=ed, headers=HERMES).status_code == 200
+    return soon.year
+
+
+def _checked_hours_ago(vid: str, year: int, hours: float) -> None:
+    with db.engine.begin() as conn:
+        conn.execute(db.editions.update().where(db.editions.c.venue_id == vid, db.editions.c.year == year)
+                     .values(checked_at=db.utcnow() - timedelta(hours=hours)))
+
+
+def test_review_queue_followed_only(client):
+    every = {i["venue"] for i in client.get("/api/review-queue").json()}
+    assert {"acl", "emnlp", "icml"} <= every  # conferences are always in the full queue (with or without a year)
+    # which venues people follow is not public
+    assert client.get("/api/review-queue", params={"followed": True}).status_code == 401
+    assert client.get("/api/review-queue", params={"followed": True}, headers=HERMES).json() == []  # nobody follows
+
+    ada = signup(client)
+    client.put("/api/me/board/acl", json={"status": "following"})
+    client.put("/api/me/board/emnlp", json={"status": "hidden"})
+    client.put("/api/me/board/jmlr", json={"status": "following"})  # journals are never in the queue
+    bob = TestClient(app)
+    bob_user = signup(bob, email="bob@hsbi.de", name="Bob")
+    bob.put("/api/me/board/acl", json={"status": "following"})
+    bob.put("/api/me/board/icml", json={"status": "following"})
+    assert client.get("/api/review-queue", params={"followed": True}).status_code == 403  # a plain user
+
+    r = client.get("/api/review-queue", params={"followed": True}, headers=HERMES)
+    assert r.status_code == 200
+    items = r.json()
+    assert {i["venue"] for i in items} == {"acl", "icml"}  # followed; emnlp (hidden) and the rest are not
+    full = [i for i in client.get("/api/review-queue").json() if i["venue"] in ("acl", "icml")]
+    assert items == full  # same entries as in the full queue, once each although two users follow ACL
+    for u in (ada, bob_user):
+        for secret in (u["id"], u["email"], u["name"]):
+            assert secret not in r.text
+    assert all(set(i) <= {"venue", "year", "soonest", "checked_at", "issues", "url", "source"} for i in items)
+
+
+def test_review_queue_followed_due_rule(client):
+    """An edition of a followed venue is due when it wasn't checked within the shortest interval of its followers."""
+    year = _conference(client, "both", "confirmed")
+    _conference(client, "lonely", "estimated")  # followed by nobody
+    ada = signup(client)
+    assert client.patch("/api/me", json={"check_days": 7}).json()["check_days"] == 7
+    client.put("/api/me/board/both", json={"status": "following"})
+    bob = TestClient(app)
+    bob_user = signup(bob, email="bob@hsbi.de", name="Bob")
+    assert bob.patch("/api/me", json={"check_days": 1}).json()["check_days"] == 1
+    bob.put("/api/me/board/both", json={"status": "following"})
+
+    def due() -> set[str]:
+        r = client.get("/api/review-queue", params={"followed": True}, headers=HERMES)
+        assert r.status_code == 200, r.text
+        for u in (ada, bob_user):
+            for secret in (u["id"], u["email"], u["name"]):
+                assert secret not in r.text
+        assert all("check_days" not in i and "interval" not in i for i in r.json())
+        return {i["venue"] for i in r.json() if i["year"] is not None}
+
+    assert due() == set()  # checked just now (the PUT)
+    _checked_hours_ago("both", year, 12)
+    assert due() == set()
+    _checked_hours_ago("both", year, 24)  # one day: due for Bob's interval, although Ada's is 7 days
+    assert due() == {"both"}
+    _checked_hours_ago("both", year, 22)  # a daily run that started a little earlier than yesterday's still sees it
+    assert due() == {"both"}
+    bob.put("/api/me/board/both", json={"status": "hidden"})  # now only Ada (7 days) follows it
+    assert due() == set()
+    _checked_hours_ago("both", year, 8 * 24)
+    assert due() == {"both"}
+    # the venue nobody follows is never in the followed queue, however long ago it was checked
+    _checked_hours_ago("lonely", year, 400 * 24)
+    assert "lonely" not in due()
+    assert "lonely" in {i["venue"] for i in client.get("/api/review-queue").json()}
 
 
 def test_lifespan_seeds_empty_db():

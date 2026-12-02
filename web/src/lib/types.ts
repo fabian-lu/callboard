@@ -84,6 +84,8 @@ export interface Venue {
   my?: MyVenue | null;
 }
 
+export type CheckDays = 1 | 3 | 7;
+
 export interface User {
   id: string;
   email: string;
@@ -91,6 +93,8 @@ export interface User {
   role: "user" | "admin";
   created_at: string;
   calendar_url: string;
+  /** how often the venues this user follows are checked for updates, in days */
+  check_days: CheckDays;
   /** a temporary demo account (showcase mode) */
   demo?: boolean;
 }

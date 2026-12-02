@@ -11,11 +11,16 @@ import { Container, Loading, PageHeader, SectionTitle } from "@/components/page-
 import { useProfile, useSession } from "@/hooks/data";
 import { api } from "@/lib/api";
 import { ago } from "@/lib/dates";
-import type { Profile, User } from "@/lib/types";
+import type { CheckDays, Profile, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ModelPicker } from "@/components/assistant/model-picker";
 
 const inputCls = "h-10 rounded-none border-[var(--input)]";
+const CHECK_OPTIONS: [CheckDays, string][] = [
+  [1, "every day"],
+  [3, "every 3 days"],
+  [7, "every week"],
+];
 
 function Tags({ value, onChange, placeholder }: { value: string[]; onChange: (v: string[]) => void; placeholder: string }) {
   const [draft, setDraft] = useState("");
@@ -335,6 +340,34 @@ function Account({ user }: { user: User }) {
             <RefreshCw /> New link
           </Button>
         </div>
+      </Row>
+      <Row
+        label="Updates"
+        hint="How often the maintainer looks for new dates of the venues you follow. When several people follow a venue, the most frequent choice counts."
+      >
+        <label className="inline-flex items-center gap-2 text-[13.5px]">
+          <span className="text-muted-foreground">Check followed venues for updates</span>
+          <select
+            value={user.check_days}
+            onChange={async (e) => {
+              const check_days = Number(e.target.value) as CheckDays;
+              try {
+                const u = await api<User>("/api/me", { method: "PATCH", json: { check_days } });
+                await mutate(u, { revalidate: false });
+                toast("Saved");
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Could not save");
+              }
+            }}
+            className="h-9 border border-[var(--input)] bg-white px-2 font-medium"
+          >
+            {CHECK_OPTIONS.map(([days, label]) => (
+              <option key={days} value={days}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
       </Row>
       <Row label="Name">
         <div className="flex gap-2">

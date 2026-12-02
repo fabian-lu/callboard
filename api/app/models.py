@@ -206,8 +206,21 @@ class PasswordIn(Strict):
     password: str = Field(max_length=1024)
 
 
+CheckDays = Literal[1, 3, 7]
+DEFAULT_CHECK_DAYS = 3
+
+
+def _no_bool(v: object) -> object:
+    if isinstance(v, bool):  # JSON true would otherwise pass as 1
+        raise ValueError("must be 1, 3 or 7")
+    return v
+
+
 class MePatch(Strict):
-    name: str = Field(min_length=1, max_length=100)
+    name: Optional[str] = Field(None, min_length=1, max_length=100)
+    check_days: Optional[CheckDays] = Field(None, description="How often the venues you follow are checked for updates: every 1, 3 or 7 days")
+
+    _cd = field_validator("check_days", mode="before")(_no_bool)
 
 
 class User(Strict):
@@ -217,6 +230,7 @@ class User(Strict):
     role: Literal["user", "admin"]
     created_at: str
     calendar_url: str
+    check_days: CheckDays = DEFAULT_CHECK_DAYS  # the maintainer re-checks followed venues at least this often
     demo: bool = False  # a temporary demo account (showcase mode)
 
 

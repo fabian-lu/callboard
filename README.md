@@ -31,7 +31,7 @@ browser ──▶ web (Next.js, :3000) ──/api, /cal──▶ api (FastAPI) �
               │                                        ▲
               └─ /api/copilotkit: assistant ─ Ollama   │ maintainer token (catalogue + task queue only)
                                                        │
-                                     hermes (scheduled: tasks twice a day, review queue weekly) ─ Ollama
+                                     hermes (new tasks within a minute; followed venues daily) ─ Ollama
 ```
 
 | Service | What it does |
@@ -39,7 +39,7 @@ browser ──▶ web (Next.js, :3000) ──/api, /cal──▶ api (FastAPI) �
 | `web` | The site, plus the in-app assistant ([CopilotKit](https://github.com/CopilotKit/CopilotKit)). The assistant's tools run in the user's browser and call the API with that user's session, so it can only do what the user can do. |
 | `api` | Accounts, boards, research profiles, calendar feeds, venue recommendations (from [OpenAlex](https://openalex.org)), the shared catalogue and the task queue. Contract: [`docs/api-v2.md`](docs/api-v2.md). |
 | `db` | PostgreSQL. |
-| `hermes` | Official Hermes image, configured on start by `hermes/bootstrap/start.sh`: model, the `callboard-maintainer` skill, two cron jobs. It researches venues users added and confirms estimated dates from official sites. It never sees user chats or profiles. |
+| `hermes` | Official Hermes image, configured on start by `hermes/bootstrap/start.sh`: model, the `callboard-maintainer` skill, one daily cron job, and a small task poller (no LLM) that starts that job within a minute of a new task. It researches venues users added and keeps the venues users follow up to date from official sites. It never sees user chats or profiles. |
 | `mailpit` | Catches outgoing mail locally. In production set `SMTP_*` in `.env`. |
 
 ## How dates stay current
@@ -47,8 +47,11 @@ browser ──▶ web (Next.js, :3000) ──/api, /cal──▶ api (FastAPI) �
 1. The API projects each conference's next cycle as soon as its last known deadline passes (same weekday, one year
    later, marked ≈ estimated).
 2. Users (or their assistant) add missing venues and can request a date check. Both create tasks.
-3. Hermes works the tasks twice a day and the review queue weekly, writes confirmed dates with their source, and
-   everything lands in the public change log (`/changes`).
+3. Hermes starts on a new task within about a minute. Once a day it works the open tasks and then the venues that
+   users follow: each user chooses in their settings how often (every 1, 3 or 7 days, default 3), and a venue is due
+   when it was not checked within the shortest interval among its followers. Venues nobody follows are not checked
+   (their next cycle is still projected).
+4. Hermes writes confirmed dates with their source, and everything lands in the public change log (`/changes`).
 
 ## Development
 

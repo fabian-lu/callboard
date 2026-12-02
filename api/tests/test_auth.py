@@ -47,7 +47,7 @@ def test_login_before_and_after_verify(client):
     r = client.post("/api/auth/verify", json={"token": tok})
     assert r.status_code == 200
     me = r.json()
-    assert set(me) == {"id", "email", "name", "role", "created_at", "calendar_url", "demo"}
+    assert set(me) == {"id", "email", "name", "role", "created_at", "calendar_url", "check_days", "demo"}
     assert me["role"] == "user" and me["calendar_url"].startswith("http://localhost:3000/cal/")
     assert client.cookies.get("cb_session")
     assert client.get("/api/me").json()["email"] == "ada@hsbi.de"
@@ -102,6 +102,39 @@ def test_change_password_and_profile_name(user_client):
     assert c.patch("/api/me", json={"name": "  Ada   Lovelace "}).json()["name"] == "Ada Lovelace"
     c.post("/api/auth/logout", headers=JSON)
     assert c.post("/api/auth/login", json={"email": "ada@hsbi.de", "password": "new password 123"}).status_code == 200
+
+
+def test_check_days_setting(user_client):
+    c = user_client
+    assert c.get("/api/me").json()["check_days"] == 3  # default
+    assert c.get("/api/session").json()["user"]["check_days"] == 3
+    for days in (7, 1, 3):
+        r = c.patch("/api/me", json={"check_days": days})
+        assert r.status_code == 200 and r.json()["check_days"] == days
+        assert c.get("/api/me").json()["check_days"] == days
+    for bad in (0, 2, 5, 14, -1, 3.5, "3", True, "weekly"):
+        assert c.patch("/api/me", json={"check_days": bad}).status_code == 422, bad
+    assert c.get("/api/me").json()["check_days"] == 3
+    # name and interval are independent
+    c.patch("/api/me", json={"check_days": 7})
+    r = c.patch("/api/me", json={"name": "Ada L."}).json()
+    assert r["name"] == "Ada L." and r["check_days"] == 7
+    assert c.patch("/api/me", json={}).json()["check_days"] == 7
+    assert c.patch("/api/me", json={"name": "   "}).status_code == 400
+
+
+def test_check_days_column_added_to_existing_table():
+    """Databases created before the setting existed get the column (default 3) on the next start."""
+    from sqlalchemy import text
+
+    from app import db
+    with db.engine.begin() as conn:
+        conn.execute(text("ALTER TABLE users DROP COLUMN check_days"))
+    db.init_db()
+    with db.engine.connect() as conn:
+        default = conn.execute(text("SELECT column_default FROM information_schema.columns "
+                                    "WHERE table_name = 'users' AND column_name = 'check_days'")).scalar_one()
+    assert default.startswith("3")
 
 
 def test_rotate_calendar(user_client):

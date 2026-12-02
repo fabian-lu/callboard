@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 
 from . import db
 from .config import settings
+from .models import DEFAULT_CHECK_DAYS
 from .security import hash_password, new_token, token_hash
 
 COOKIE = "cb_session"
@@ -57,7 +58,7 @@ def user_out(u) -> dict:
     m = u if isinstance(u, dict) else u._mapping
     return {"id": m["id"], "email": m["email"], "name": m["name"], "role": m["role"],
             "created_at": db.z(m["created_at"]), "calendar_url": f"{settings.public_base}/cal/{m['calendar_token']}.ics",
-            "demo": is_demo(m)}
+            "check_days": m["check_days"], "demo": is_demo(m)}
 
 
 def actor_name(user: dict) -> str:
@@ -92,7 +93,7 @@ def create_user(email: str, name: str, password: str) -> dict | None:
     """None if the email is taken (race-safe)."""
     row = {"id": str(uuid.uuid4()), "email": email, "name": name, "password_hash": hash_password(password),
            "role": "admin" if is_admin_email(email) else "user", "verified_at": None, "created_at": db.utcnow(),
-           "last_login_at": None, "calendar_token": secrets.token_urlsafe(24)}
+           "last_login_at": None, "calendar_token": secrets.token_urlsafe(24), "check_days": DEFAULT_CHECK_DAYS}
     try:
         with db.engine.begin() as c:
             c.execute(insert(db.users).values(**row))

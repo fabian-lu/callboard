@@ -163,12 +163,16 @@ def me(user: dict = Depends(auth.require_user)):
     return auth.user_out(user)
 
 
-@router.patch("/api/me", response_model=User)
+@router.patch("/api/me", response_model=User, summary="Change your name and/or how often your followed venues are checked")
 def patch_me(body: MePatch, user: dict = Depends(auth.require_user)):
-    name = " ".join(body.name.split())
-    if not name:
-        raise HTTPException(400, "Please enter your name.")
-    return auth.user_out(auth.update_user(user["id"], name=name))
+    values = {}
+    if body.name is not None:
+        values["name"] = " ".join(body.name.split())
+        if not values["name"]:
+            raise HTTPException(400, "Please enter your name.")
+    if body.check_days is not None:
+        values["check_days"] = body.check_days
+    return auth.user_out(auth.update_user(user["id"], **values) if values else user)
 
 
 @router.delete("/api/me")

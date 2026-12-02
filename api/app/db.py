@@ -34,6 +34,7 @@ users = Table(
     Column("created_at", TS, nullable=False),
     Column("last_login_at", TS),
     Column("calendar_token", Text, nullable=False, unique=True),
+    Column("check_days", SmallInteger, nullable=False, server_default="3"),  # update interval for followed venues: 1|3|7
 )
 
 sessions = Table(
@@ -153,6 +154,11 @@ def parse_ts(s: str | None) -> datetime | None:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
+ADDED_COLUMNS = [
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS check_days SMALLINT NOT NULL DEFAULT 3",
+]
+
+
 def init_db(retries: int = 30, delay: float = 2.0) -> None:
     """Create tables (no migrations yet). Waits for the database to come up (docker compose start order)."""
     for attempt in range(1, retries + 1):
@@ -160,6 +166,8 @@ def init_db(retries: int = 30, delay: float = 2.0) -> None:
             with engine.begin() as conn:
                 conn.execute(text("SELECT pg_advisory_xact_lock(724001)"))  # several workers starting at once
                 metadata.create_all(conn)
+                for stmt in ADDED_COLUMNS:  # create_all makes missing tables only; columns added later go here
+                    conn.execute(text(stmt))
             return
         except Exception as e:  # OperationalError while Postgres is starting
             if attempt == retries:

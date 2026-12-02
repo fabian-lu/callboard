@@ -35,10 +35,11 @@ Login/registration/forgot are rate-limited (e.g. 10/min per IP+email → 429).
 - `POST /api/auth/reset {token, password}` → `200 User` + cookie (all other sessions of that user revoked).
 - `POST /api/auth/change-password {old_password, new_password}` (user) → `200`.
 - `GET /api/me` → `200 User` or `401`.
-- `PATCH /api/me {name}` → `User`.
+- `PATCH /api/me {name?, check_days?: 1|3|7}` → `User`. Other `check_days` values → 422.
 - `DELETE /api/me {password}` → deletes the account, board, profile, sessions → `200`.
 
-`User = {id, email, name, role: "user"|"admin", created_at, calendar_url}` where
+`User = {id, email, name, role: "user"|"admin", created_at, calendar_url, check_days: 1|3|7, demo}` where
+`check_days` (default 3) is how often the venues the user follows are checked for updates, and
 `calendar_url = "{PUBLIC_URL}/cal/{calendar_token}.ics"`.
 
 When `SMTP_HOST` is unset, mails are not sent but logged (`log.warning`) including the link, so local dev works.
@@ -54,6 +55,10 @@ Unchanged from v1 (see `api/app/main.py` of tag `v1`), plus:
 - Writes (`POST/PATCH/DELETE /api/venues…`, editions, verify, roll-forward) need **admin cookie or maintainer
   token**. Actor in the change log = token name, or the user's email local part.
 - `GET /api/changes`, `GET /api/review-queue`, `GET /calendar.ics` — as v1, public.
+- `GET /api/review-queue?followed=true` (admin cookie or maintainer token): only venues at least one user follows,
+  and only upcoming editions not checked within the shortest `check_days` among the venue's followers (less 3 hours,
+  so a daily run at a fixed time always catches them); replaces `estimated_days`/`confirmed_days`. Same item shape as
+  without the flag: venue ids, no user data.
 
 ### Proposing a venue (any verified user, used by the assistant)
 

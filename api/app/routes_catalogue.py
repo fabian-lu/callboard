@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from . import core, ics
 from .auth import current_user, writer, writer_user_id
-from .catalog import enriched, need_venue, now, roll_forward
+from .catalog import enriched, followed_intervals, need_venue, now, roll_forward
 from .config import settings
 from .db import store
 from .models import Edition, EditionPatch, EditionWrite, Venue, VenueCreate, VenuePatch, Verify
@@ -43,10 +43,19 @@ def list_changes(limit: int = Query(100, ge=1, le=500), before: int | None = Non
 
 
 @router.get("/api/review-queue", tags=["read"], summary="What needs checking now, most urgent first")
-def review_queue(estimated_days: int = Query(7, description="Re-check editions with estimated info after this many days"),
+def review_queue(request: Request,
+                 estimated_days: int = Query(7, description="Re-check editions with estimated info after this many days"),
                  confirmed_days: int = Query(30, description="Re-check fully confirmed editions after this many days"),
-                 horizon_days: int = Query(400, description="Ignore editions whose next date is further away")):
-    return core.review_queue(enriched(), now(), estimated_days, confirmed_days, horizon_days)
+                 horizon_days: int = Query(400, description="Ignore editions whose next date is further away"),
+                 followed: bool = Query(False, description="Only venues at least one user follows, each due after the shortest "
+                                        "update interval among its followers (replaces estimated_days/confirmed_days). "
+                                        "Admin cookie or maintainer token."),
+                 user: dict | None = Depends(current_user)):
+    intervals = None
+    if followed:
+        writer(request, user)  # which venues people follow is not public
+        intervals = followed_intervals()
+    return core.review_queue(enriched(), now(), estimated_days, confirmed_days, horizon_days, intervals)
 
 
 @router.post("/api/roll-forward", tags=["write"], summary="Project next editions now (also runs automatically every 6 h)")

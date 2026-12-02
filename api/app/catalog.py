@@ -6,7 +6,7 @@ import unicodedata
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from . import core, db
 from .db import store
@@ -20,6 +20,16 @@ def board_map(user_id: str) -> dict[str, dict]:
     with db.engine.connect() as c:
         rows = c.execute(select(db.board_items).where(db.board_items.c.user_id == user_id)).all()
     return {r.venue_id: {"status": r.status, "priority": r.priority, "note": r.note} for r in rows}
+
+
+def followed_intervals() -> dict[str, int]:
+    """Venue id -> update interval in days, for the venues at least one user follows: the shortest interval
+    (users.check_days) among its followers. Only venue ids and intervals leave this function, never who follows."""
+    q = (select(db.board_items.c.venue_id, func.min(db.users.c.check_days))
+         .join(db.users, db.users.c.id == db.board_items.c.user_id)
+         .where(db.board_items.c.status == "following").group_by(db.board_items.c.venue_id))
+    with db.engine.connect() as c:
+        return {vid: days for vid, days in c.execute(q)}
 
 
 def enriched(vid: str | None = None, user: dict | None = None) -> list[dict]:

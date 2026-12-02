@@ -214,20 +214,29 @@ def projection_needed(venue: dict, editions: list[dict], now: datetime) -> dict 
 
 # ---------------------------------------------------------------- review queue (for the agent)
 
+# A daily job starts at about the same time every day and takes a while, so an edition it checked yesterday a little
+# after the start would otherwise only be due tomorrow. "Not checked within N days" therefore allows this much.
+DUE_SLACK = timedelta(hours=3)
+
+
 def review_queue(venues: list[dict], now: datetime, estimated_days: int = 7, confirmed_days: int = 30,
-                 horizon_days: int = 400) -> list[dict]:
+                 horizon_days: int = 400, intervals: dict[str, int] | None = None) -> list[dict]:
     """What an agent should check now, most urgent first.
 
     Only upcoming editions are considered. An edition is due when it still has estimated information and
     wasn't checked in `estimated_days`, or is fully confirmed but wasn't checked in `confirmed_days`
     (deadline extensions happen). Editions whose next date is beyond `horizon_days` wait until they get closer.
     Venues without any upcoming deadline (and no automatic projection) are always listed.
+
+    With `intervals` (venue id -> days; the venues users follow, each with the shortest update interval among its
+    followers) only those venues are considered, and an edition is due when it wasn't checked within its venue's
+    interval (less DUE_SLACK), estimated or confirmed alike.
     """
     today, now_z = now.date().isoformat(), iso_z(now)
     horizon = (now.date() + timedelta(days=horizon_days)).isoformat()
     items = []
     for v in venues:
-        if v["kind"] == "journal":
+        if v["kind"] == "journal" or (intervals is not None and v["id"] not in intervals):
             continue
         if not v.get("next_deadline"):
             items.append({"venue": v["id"], "year": None, "soonest": None, "checked_at": None, "issues": [
@@ -244,7 +253,10 @@ def review_queue(venues: list[dict], now: datetime, estimated_days: int = 7, con
                 issues.append("event dates/location estimated" if e.get("start") else "event dates unknown")
             issues += [f"{d['label']} {d['date']} estimated" for d in e["dates"] if d["status"] == "estimated" and d["due_utc"] >= now_z]
             checked = e.get("checked_at")
-            limit = iso_z(now - timedelta(days=estimated_days if issues else confirmed_days))
+            if intervals is not None:
+                limit = iso_z(now - timedelta(days=intervals[v["id"]]) + DUE_SLACK)
+            else:
+                limit = iso_z(now - timedelta(days=estimated_days if issues else confirmed_days))
             if checked and checked >= limit:
                 continue
             if not issues:
