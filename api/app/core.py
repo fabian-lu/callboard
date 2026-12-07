@@ -210,8 +210,24 @@ def _shift(iso_date: str, years: int) -> str:
     return (d + timedelta(weeks=round((target - d).days / 7))).isoformat()
 
 
+_YEARS = {1: "one year", 2: "two years", 3: "three years"}
+
+
 def project_edition(e: dict, years: int = 1) -> dict:
-    """Estimate edition year+years from a stored edition (dates shifted, everything marked estimated)."""
+    """Estimate edition ``year + years`` from a stored edition (dates shifted, everything marked estimated).
+
+    Parameters
+    ----------
+    e : dict
+        The stored edition to project from (``year``, optional ``start``/``end``, ``dates``).
+    years : int, optional
+        How many years ahead to project (default 1).
+
+    Returns
+    -------
+    dict
+        The projected edition. Its ``notes`` name the source edition and the number of years shifted.
+    """
     def clean(label):
         label = re.sub(r"\s*\([^)]*\)", "", label or "").strip()  # drop "(ends Apr 2)", "(Jul 2025)"
         return label or None
@@ -223,20 +239,42 @@ def project_edition(e: dict, years: int = 1) -> dict:
         "status": "estimated",
         "url": None,
         "source": None,
-        "notes": f"Projected automatically from the {e['year']} edition (same weekday, one year later). Replaced once announced.",
+        "notes": f"Projected automatically from the {e['year']} edition (same weekday, "
+                 f"{_YEARS.get(years, f'{years} years')} later). Replaced once announced.",
         "dates": [{"kind": d["kind"], "label": clean(d.get("label")), "date": _shift(d["date"], years),
                    "time": d.get("time"), "tz": d.get("tz") or "AoE", "status": "estimated"} for d in e.get("dates", [])],
     }
 
 
+def projection_source(editions: list[dict]) -> dict | None:
+    """The edition a projection starts from.
+
+    Parameters
+    ----------
+    editions : list of dict
+        The stored editions of one venue.
+
+    Returns
+    -------
+    dict or None
+        The most recent edition that has at least one submission date, or None if there is none.
+    """
+    return max((e for e in editions if any(is_submission(d) for d in e.get("dates", []))),
+               key=lambda e: e["year"], default=None)
+
+
 def projection_needed(venue: dict, editions: list[dict], now: datetime) -> dict | None:
-    """If a dated venue has no upcoming submission deadline, return the projected next edition (else None)."""
+    """If a dated venue has no upcoming submission deadline, return the projected next edition (else None).
+
+    The projection starts from `projection_source` and is usually one year ahead; when the data is stale it
+    goes up to three years ahead, to the first year that is not stored yet and has an upcoming deadline.
+    """
     if venue["kind"] == "journal" or venue.get("auto_roll") is False or not editions:
         return None
     if enrich(venue, editions, now)["next_deadline"]:
         return None
     known = {e["year"] for e in editions}
-    src = max((e for e in editions if any(is_submission(d) for d in e.get("dates", []))), key=lambda e: e["year"], default=None)
+    src = projection_source(editions)
     if not src:
         return None
     for step in range(1, 4):  # usually 1; more only if the data is several years stale
