@@ -572,11 +572,12 @@ function Account({ user }: { user: User }) {
           className="flex flex-wrap gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
-            const f = new FormData(e.currentTarget);
+            const form = e.currentTarget; // React sets currentTarget to null once the handler awaits
+            const f = new FormData(form);
             try {
               await api("/api/auth/change-password", { json: { old_password: f.get("old"), new_password: f.get("new") } });
               toast("Password changed");
-              e.currentTarget.reset();
+              form.reset();
             } catch (err) {
               toast.error(err instanceof Error ? err.message : "Could not change it");
             }
