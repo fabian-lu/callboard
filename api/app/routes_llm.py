@@ -8,6 +8,9 @@ and any custom OpenAI-compatible provider without restarting containers.
 Security invariants:
 - Raw API keys are stored server-side in PostgreSQL only, never returned by GET/PUT endpoints (only `has_key`
   and a 4-character masked suffix), never placed in `Profile` / agent context, and never logged.
+- A saved key is only ever sent to the base URL it was saved with, and the deployment's `OLLAMA_API_KEY` only to
+  the deployment's Hermes upstream (`HERMES_BASE_URL`). Leaving the key empty keeps the saved key only while the
+  base URL stays the same; a new base URL needs its own key (keyless local gateways excepted).
 """
 from __future__ import annotations
 
@@ -96,6 +99,52 @@ def normalise_base_url(raw: str | None) -> str:
     if host in ("169.254.169.254", "metadata.google.internal", "db", "postgres", "mailpit") or parts.port == 5432:
         raise HTTPException(400, "That internal host is not allowed as an LLM endpoint.")
     return s
+
+
+def same_endpoint(a: str | None, b: str | None) -> bool:
+    """Whether two base URLs name the same API endpoint.
+
+    Parameters
+    ----------
+    a, b : str or None
+        Base URLs as entered or stored (``/chat/completions`` or ``/models`` suffixes and trailing slashes are
+        ignored, as in `normalise_base_url`).
+
+    Returns
+    -------
+    bool
+        True if scheme, host, port and path agree (scheme and host case-insensitively); False if either is
+        missing or not a usable base URL.
+    """
+    if not a or not b:
+        return False
+    try:
+        pa, pb = urlsplit(normalise_base_url(a)), urlsplit(normalise_base_url(b))
+    except HTTPException:
+        return False
+    return ((pa.scheme.lower(), (pa.hostname or "").lower(), pa.port, pa.path, pa.query)
+            == (pb.scheme.lower(), (pb.hostname or "").lower(), pb.port, pb.path, pb.query))
+
+
+def saved_key_for(base_url: str | None, *saved: tuple[str | None, str | None]) -> str | None:
+    """The first saved API key that belongs to `base_url`.
+
+    Parameters
+    ----------
+    base_url : str or None
+        The endpoint a request is about to be sent to.
+    *saved : tuple of (str or None, str or None)
+        ``(base_url, api_key)`` pairs, in order of preference (e.g. the stored settings, then the deployment's).
+
+    Returns
+    -------
+    str or None
+        A key saved for this very endpoint, or None. Keys are never handed to a different endpoint.
+    """
+    for saved_url, key in saved:
+        if key and same_endpoint(saved_url, base_url):
+            return key
+    return None
 
 
 def _env_model_list() -> list[str]:
@@ -253,18 +302,21 @@ def get_my_llm(user: dict = Depends(require_user)):
 @router.put("/api/me/llm", summary="Switch between deployment models and a custom OpenAI-compatible API")
 def put_my_llm(body: LlmConfigIn, user: dict = Depends(require_user)):
     prev = get_user_llm_row(user["id"]) or {}
-    key = None if body.clear_key else ((body.api_key or "").strip() or prev.get("api_key"))
     base_url = prev.get("base_url")
     model = (body.model or "").strip() or prev.get("model")
-
     if body.mode == "custom":
         base_url = normalise_base_url(body.base_url or prev.get("base_url"))
+    elif body.base_url:
+        base_url = normalise_base_url(body.base_url)
+    # an empty key field keeps the saved key, but only for the endpoint it was saved for
+    key = None if body.clear_key else ((body.api_key or "").strip()
+                                       or saved_key_for(base_url, (prev.get("base_url"), prev.get("api_key"))))
+
+    if body.mode == "custom":
         if not model:
             raise HTTPException(400, "Please specify a model ID (e.g. gpt-4.1, anthropic/claude-sonnet-4.5, gemini-2.5-pro).")
         if not key and not base_url.startswith("http://localhost") and not base_url.startswith("http://127.0.0.1"):
             raise HTTPException(400, "Please enter an API key for your custom provider.")
-    elif body.base_url:
-        base_url = normalise_base_url(body.base_url)
 
     now = db.utcnow()
     values = {
@@ -291,7 +343,7 @@ async def test_my_llm_models(body: LlmProbeIn, user: dict = Depends(require_user
     rate_limit(f"llmprobe:{user['id']}", 30, 3600, "Too many provider checks; wait a bit.")
     prev = get_user_llm_row(user["id"]) or {}
     base_url = normalise_base_url(body.base_url or prev.get("base_url"))
-    key = (body.api_key or "").strip() or prev.get("api_key")
+    key = (body.api_key or "").strip() or saved_key_for(base_url, (prev.get("base_url"), prev.get("api_key")))
     models = await probe_models(base_url, key)
     return {"ok": True, "models": models}
 
@@ -327,16 +379,18 @@ def get_admin_hermes_llm(admin: dict = Depends(require_admin)):
 @router.put("/api/admin/hermes-llm", summary="Switch Hermes live between .env models and any custom OpenAI-compatible API")
 def put_admin_hermes_llm(body: LlmConfigIn, admin: dict = Depends(require_admin)):
     prev = get_hermes_llm_raw()
-    key = None if body.clear_key else ((body.api_key or "").strip() or prev.get("api_key"))
     model = (body.model or "").strip() or prev.get("model") or settings.hermes_model
     base_url = prev.get("base_url")
-
     if body.mode == "custom":
         base_url = normalise_base_url(body.base_url or prev.get("base_url"))
-        if not key and not base_url.startswith("http://localhost") and not base_url.startswith("http://127.0.0.1"):
-            raise HTTPException(400, "Please enter an API key for Hermes's custom provider.")
     elif body.base_url:
         base_url = normalise_base_url(body.base_url)
+    key = None if body.clear_key else ((body.api_key or "").strip()
+                                       or saved_key_for(base_url, (prev.get("base_url"), prev.get("api_key"))))
+
+    if body.mode == "custom":
+        if not key and not base_url.startswith("http://localhost") and not base_url.startswith("http://127.0.0.1"):
+            raise HTTPException(400, "Please enter an API key for Hermes's custom provider.")
 
     data = {
         "mode": body.mode,
@@ -360,7 +414,8 @@ def put_admin_hermes_llm(body: LlmConfigIn, admin: dict = Depends(require_admin)
 async def test_admin_hermes_models(body: LlmProbeIn, admin: dict = Depends(require_admin)):
     prev = get_hermes_llm_raw()
     base_url = normalise_base_url(body.base_url or prev.get("base_url") or settings.hermes_base_url)
-    key = (body.api_key or "").strip() or prev.get("api_key") or settings.ollama_api_key
+    key = (body.api_key or "").strip() or saved_key_for(base_url, (prev.get("base_url"), prev.get("api_key")),
+                                                         (settings.hermes_base_url, settings.ollama_api_key))
     models = await probe_models(base_url, key)
     return {"ok": True, "models": models}
 

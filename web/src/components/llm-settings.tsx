@@ -45,6 +45,9 @@ function CustomProviderEditor({
   const [discoveredModels, setDiscoveredModels] = useState<string[]>([]);
   const [probing, setProbing] = useState(false);
   const [saving, setSaving] = useState(false);
+  // The server keeps a saved key only for the base URL it was saved with (it never sends it to another host).
+  const trimUrl = (u: string | null) => (u ?? "").trim().replace(/\/+$/, "").toLowerCase();
+  const keepsSavedKey = initial.has_key && trimUrl(baseUrl) === trimUrl(initial.base_url);
 
   function selectPreset(p: LlmPreset) {
     setPresetId(p.id);
@@ -150,9 +153,14 @@ function CustomProviderEditor({
             <div>
               <label className="block text-[13px] font-semibold">
                 API key{" "}
-                {initial.has_key && (
+                {keepsSavedKey && (
                   <span className="font-mono text-[11.5px] font-normal text-[var(--ok)]">
                     (saved {initial.key_hint}; leave blank to keep)
+                  </span>
+                )}
+                {initial.has_key && !keepsSavedKey && (
+                  <span className="text-[11.5px] font-normal text-muted-foreground">
+                    (new base URL: enter its API key; the saved key is only used with {initial.base_url || "its own URL"})
                   </span>
                 )}
               </label>
@@ -161,7 +169,7 @@ function CustomProviderEditor({
                 autoComplete="off"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
-                placeholder={initial.has_key ? "Leave empty to keep stored key" : "Paste your API key…"}
+                placeholder={keepsSavedKey ? "Leave empty to keep stored key" : "Paste your API key…"}
                 className={cn(inputCls, "mt-1 bg-white font-mono text-[13px]")}
               />
             </div>

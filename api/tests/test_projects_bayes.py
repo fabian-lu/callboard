@@ -421,3 +421,54 @@ def test_user_and_hermes_llm_router(user_client, admin_client):
         assert hr.status_code == 200
         hsent = __import__("json").loads(hroute.calls[0].request.content)
         assert hsent["model"] == "gemini-2.5-pro"
+
+
+def test_saved_llm_keys_never_go_to_another_base_url(user_client, admin_client):
+    """A saved key (or the deployment's OLLAMA_API_KEY) is only sent to the URL it belongs to (#7)."""
+    from app.config import settings
+
+    c = user_client
+    r = c.put("/api/me/llm", json={"mode": "custom", "base_url": "https://api.openai.com/v1",
+                                   "api_key": "sk-user-openai-1234", "model": "gpt-4.1"})
+    assert r.status_code == 200 and r.json()["has_key"] is True
+    # same endpoint (spelled differently): the saved key is kept
+    r = c.put("/api/me/llm", json={"mode": "custom", "base_url": "https://API.openai.com/v1/", "model": "gpt-4.1-mini"})
+    assert r.status_code == 200 and r.json()["has_key"] is True
+    with respx.mock:
+        same = respx.get("https://api.openai.com/v1/models").mock(return_value=httpx.Response(200, json={"data": []}))
+        other = respx.get("https://other-gateway.example/v1/models").mock(return_value=httpx.Response(200, json={"data": []}))
+        assert c.post("/api/me/llm/models", json={}).status_code == 200
+        assert same.calls.last.request.headers["authorization"] == "Bearer sk-user-openai-1234"
+        assert c.post("/api/me/llm/models", json={"base_url": "https://other-gateway.example/v1"}).status_code == 200
+        assert "authorization" not in other.calls.last.request.headers
+    # a new endpoint without a key is refused instead of inheriting the old key
+    r = c.put("/api/me/llm", json={"mode": "custom", "base_url": "https://other-gateway.example/v1", "model": "m"})
+    assert r.status_code == 400 and "API key" in r.json()["detail"]
+    assert c.get("/api/me/llm").json()["base_url"].lower() == "https://api.openai.com/v1"  # unchanged
+    # switching to the deployment models keeps the custom settings (and their key) for later
+    assert c.put("/api/me/llm", json={"mode": "default"}).json()["has_key"] is True
+
+    old_env_key = settings.ollama_api_key
+    settings.ollama_api_key = "deployment-ollama-key"
+    try:
+        with respx.mock:
+            own = respx.get(f"{settings.hermes_base_url.rstrip('/')}/models").mock(
+                return_value=httpx.Response(200, json={"data": [{"id": "kimi-k3"}]}))
+            third = respx.get("https://third-party.example/v1/models").mock(
+                return_value=httpx.Response(200, json={"data": []}))
+            assert admin_client.post("/api/admin/hermes-llm/models", json={}).status_code == 200
+            assert own.calls.last.request.headers["authorization"] == "Bearer deployment-ollama-key"
+            r = admin_client.post("/api/admin/hermes-llm/models", json={"base_url": "https://third-party.example/v1"})
+            assert r.status_code == 200 and "authorization" not in third.calls.last.request.headers
+    finally:
+        settings.ollama_api_key = old_env_key
+
+    r = admin_client.put("/api/admin/hermes-llm", json={"mode": "custom", "base_url": "https://openrouter.ai/api/v1",
+                                                        "api_key": "sk-or-hermes-5678", "model": "x/y"})
+    assert r.status_code == 200 and r.json()["has_key"] is True
+    r = admin_client.put("/api/admin/hermes-llm", json={"mode": "custom", "base_url": "https://api.groq.com/openai/v1",
+                                                        "model": "llama"})
+    assert r.status_code == 400
+    r = admin_client.put("/api/admin/hermes-llm", json={"mode": "custom", "base_url": "https://openrouter.ai/api/v1",
+                                                        "model": "x/z"})
+    assert r.status_code == 200 and r.json()["has_key"] is True and r.json()["model"] == "x/z"
