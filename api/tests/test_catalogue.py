@@ -46,6 +46,28 @@ def test_review_queue_and_calendar(client):
     assert "BEGIN:VCALENDAR" in r.text and "ACL 20" in r.text
 
 
+def test_calendar_text_never_contains_raw_line_breaks():
+    """CRLF/CR in stored text become an escaped \\n; a URL cannot break its content line (RFC 5545)."""
+    from app import ics
+
+    url = "https://x.org/cfp\r\nATTENDEE:mailto:eve@example.org"
+    v = {"id": "x", "short": "X", "name": "X\rConf", "kind": "conference", "editions": [{
+        "year": 2027, "start": "2027-05-01", "end": "2027-05-03", "status": "confirmed", "url": url,
+        "notes": "line1\r\nline2\rline3\x00\tend", "dates": [
+            {"kind": "paper", "label": "Full paper\r\nCycle 1", "date": "2027-03-01", "status": "confirmed",
+             "submission": True, "due_utc": "2027-03-02T11:59:00Z"}]}]}
+    out = ics.build([v], {"events", "deadlines"}, True, [7], "My\r\ncalendar", "h")
+    assert out.endswith("\r\n")
+    lines = out[:-2].split("\r\n")
+    assert not [ln for ln in lines if "\r" in ln or "\n" in ln or "\x00" in ln]
+    unfolded = out.replace("\r\n ", "").split("\r\n")
+    assert "X-WR-CALNAME:My\\ncalendar" in unfolded
+    assert "DESCRIPTION:X\\nConf\\nline1\\nline2\\nline3\tend\\nhttps://x.org/cfp\\nATTENDEE:mailto:eve@example.org" in unfolded
+    assert unfolded.count("URL:https://x.org/cfpATTENDEE:mailto:eve@example.org") == 2
+    assert not [ln for ln in unfolded if ln.startswith("ATTENDEE")]
+    assert any(ln.startswith("SUMMARY:Deadline: X 2027 Full paper\\nCycle 1") for ln in unfolded)
+
+
 def _conference(admin_c: TestClient, vid: str, status: str) -> int:
     """A test conference with one upcoming edition whose dates are all `status`; returns the edition's year."""
     soon = date.today() + timedelta(days=60)
