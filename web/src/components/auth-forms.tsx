@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api";
+import { safeNextPath } from "@/lib/navigation";
 import { useMeta, useSession } from "@/hooks/data";
 import type { User } from "@/lib/types";
 
@@ -73,7 +74,7 @@ export function LoginForm() {
     try {
       const user = await api<User>("/api/auth/login", { json: { email: f.get("email"), password: f.get("password") } });
       await mutate(user, { revalidate: false });
-      router.push(params.get("next") || "/board");
+      router.push(safeNextPath(params.get("next")));
     } catch (e) {
       if (e instanceof ApiError && e.status === 403) setUnverified(String(f.get("email")));
       setErr(e instanceof Error ? e.message : "Sign-in failed");
