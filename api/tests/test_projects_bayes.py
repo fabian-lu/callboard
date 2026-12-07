@@ -330,6 +330,40 @@ def test_fetch_paper_arxiv_and_ssrf_guard(user_client):
     assert "decision-theoretic" in body["abstract"]
 
 
+def test_fetch_paper_follows_relative_redirects_and_stops_at_the_limit(user_client, monkeypatch):
+    """Relative Location headers are resolved; endless redirects give 422, never the redirect page (#6)."""
+    import socket
+
+    def fake_dns(host, port, *a, **k):
+        ip = "10.0.0.5" if host == "intranet.example" else "93.184.216.34"
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", fake_dns)
+    page = ("<html><head><meta name='citation_title' content='A Paper Behind a Redirect'></head><body>"
+            + "words of the paper " * 10 + "</body></html>")
+    c = user_client
+    with respx.mock:
+        respx.get("https://papers.example.org/view/42").mock(
+            return_value=httpx.Response(302, headers={"location": "paper.html"}))
+        respx.get("https://papers.example.org/view/paper.html").mock(
+            return_value=httpx.Response(301, headers={"location": "//cdn.example.org/p/42"}))
+        respx.get("https://cdn.example.org/p/42").mock(return_value=httpx.Response(200, html=page))
+        r = c.post("/api/me/fetch-paper", json={"url": "https://papers.example.org/view/42"})
+        assert r.status_code == 200, r.text
+        assert r.json()["title"] == "A Paper Behind a Redirect" and r.json()["url"] == "https://cdn.example.org/p/42"
+
+        respx.get("https://papers.example.org/to-intranet").mock(
+            return_value=httpx.Response(302, headers={"location": "http://intranet.example/secret"}))
+        assert c.post("/api/me/fetch-paper", json={"url": "https://papers.example.org/to-intranet"}).status_code == 400
+
+        loop = respx.get(url__regex=r"https://papers\.example\.org/r\d+").mock(
+            side_effect=lambda req: httpx.Response(302, headers={"location": f"r{int(req.url.path[2:]) + 1}"},
+                                                   text="<html>Moved " + "elsewhere " * 20 + "</html>"))
+        r = c.post("/api/me/fetch-paper", json={"url": "https://papers.example.org/r0"})
+        assert r.status_code == 422 and "redirects" in r.json()["detail"]
+        assert loop.call_count == 4
+
+
 def test_hermes_web_research_delegation(user_client):
     from conftest import HERMES
 

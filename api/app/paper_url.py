@@ -6,7 +6,7 @@ import ipaddress
 import re
 import socket
 import xml.etree.ElementTree as ET
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 from fastapi import HTTPException
@@ -22,6 +22,7 @@ ARXIV_RE = re.compile(
 DOI_RE = re.compile(r"(10\.\d{4,9}/[-._;()/:A-Za-z0-9]+)")
 OPENREVIEW_RE = re.compile(r"openreview\.net/(?:forum|pdf)\?[^#]*\bid=([A-Za-z0-9_-]+)", re.I)
 USER_AGENT = "Callboard/2.0 (+https://github.com/fabian-lu/callboard)"
+MAX_REDIRECTS = 3  # followed by hand, so that every hop passes the SSRF check
 
 
 def _check_public_url(url: str) -> str:
@@ -242,7 +243,26 @@ def _meta_tag(body: str, names: tuple[str, ...]) -> str | None:
 
 
 async def fetch_paper(raw_url_or_id: str) -> dict:
-    """Fetch paper metadata and text from an arXiv link/id, OpenReview URL, DOI, or public PDF/HTML URL."""
+    """Fetch paper metadata and text from an arXiv link/id, OpenReview URL, DOI, or public PDF/HTML URL.
+
+    Parameters
+    ----------
+    raw_url_or_id : str
+        What the user pasted: an arXiv link or id, an OpenReview URL, a DOI (link) or any public URL.
+
+    Returns
+    -------
+    dict
+        ``title``, ``abstract``, ``authors``, ``year``, ``pages``, ``url`` (where the text came from),
+        ``source`` and ``text``.
+
+    Raises
+    ------
+    fastapi.HTTPException
+        400 for an unusable or non-public URL, 404 for an unknown arXiv/OpenReview id, 422 when the page
+        cannot be fetched or read. Redirects of a generic URL are followed by hand (relative ``Location``
+        headers included), at most `MAX_REDIRECTS`, and every hop must resolve to a public address.
+    """
     s = raw_url_or_id.strip()
     if not s:
         raise HTTPException(400, "Give a paper URL, arXiv link or DOI.")
@@ -268,17 +288,16 @@ async def fetch_paper(raw_url_or_id: str) -> dict:
         cur = url
         r = None
         try:
-            for _ in range(4):
+            for _ in range(MAX_REDIRECTS + 1):
                 await run_in_threadpool(_check_public_url, cur)
                 r = await client.get(cur)
                 if r.status_code in (301, 302, 303, 307, 308) and r.headers.get("location"):
-                    nxt = r.headers["location"]
-                    if nxt.startswith("/"):
-                        p = urlsplit(cur)
-                        nxt = f"{p.scheme}://{p.netloc}{nxt}"
-                    cur = nxt
+                    cur = urljoin(cur, r.headers["location"])  # relative, root-relative or absolute
                     continue
                 break
+            else:  # still redirecting: `cur` was never fetched (nor checked), so there is nothing to read
+                raise HTTPException(
+                    422, "That link redirects too many times. Upload the PDF or paste the abstract instead.")
         except httpx.HTTPError as exc:
             raise HTTPException(
                 422,
