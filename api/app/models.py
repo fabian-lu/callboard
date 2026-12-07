@@ -27,6 +27,8 @@ def short_openalex_id(v: object) -> object:
 
 
 OPENALEX_SOURCE = r"^S\d+$"
+# A clock time 00:00-23:59. "24:00" (end of day) is not a valid time of day: write 23:59 or omit the time.
+HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
 
 
 # ---------------------------------------------------------------- editions
@@ -36,7 +38,7 @@ class KeyDate(Strict):
     kind: DateKind = Field(description="abstract | paper | arr (ARR cycle deadline) | commitment (ARR) | rebuttal | notification | camera | other")
     label: Optional[str] = Field(None, description="Human label. Required for kind=other, and to tell apart two dates of the same kind (e.g. 'Cycle 2 paper').")
     date: Date
-    time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$", description="HH:MM in `tz`; omitted means 23:59")
+    time: Optional[str] = Field(None, pattern=HHMM, description="HH:MM in `tz`, 00:00-23:59; omitted means 23:59")
     tz: str = Field("AoE", description="AoE, UTC, UTC-12, PT, ET, CET, or an IANA zone name")
     status: Status = "estimated"
 
@@ -61,7 +63,7 @@ class KeyDatePatch(Strict):
     kind: DateKind
     label: Optional[str] = None
     date: Optional[Date] = None
-    time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
+    time: Optional[str] = Field(None, pattern=HHMM, description="HH:MM in `tz`, 00:00-23:59")
     tz: Optional[str] = None
     status: Optional[Status] = None
     remove: bool = Field(False, description="Delete the date with this (kind, label).")

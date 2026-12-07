@@ -180,6 +180,28 @@ def test_maintainer_venue_patch_validation(client):
     assert r.status_code == 200 and r.json()["issn"] == ["1234-5678"]
 
 
+def test_date_time_must_be_a_clock_time(client):
+    """Out-of-range times are rejected before anything is stored, so the catalogue stays readable (#1)."""
+    def put(time):
+        return client.put("/api/venues/acl/editions/2033", headers=HERMES,
+                          json={"dates": [{"kind": "paper", "date": "2033-03-01", "time": time}]})
+
+    for bad in ("24:00", "25:00", "12:60", "99:99"):
+        assert put(bad).status_code == 422, bad
+    assert db.store.edition("acl", 2033) is None
+    assert client.get("/api/venues").status_code == 200
+    assert client.get("/calendar.ics").status_code == 200
+
+    for ok in ("00:00", "09:30", "23:59"):
+        r = put(ok)
+        assert r.status_code == 200 and r.json()["dates"][0]["time"] == ok, ok
+    r = client.patch("/api/venues/acl/editions/2033", headers=HERMES,
+                     json={"dates": [{"kind": "paper", "time": "24:00"}]})
+    assert r.status_code == 422
+    assert db.store.edition("acl", 2033)["dates"][0]["time"] == "23:59"
+    assert client.get("/api/venues").status_code == 200
+
+
 def test_roll_forward_endpoint(client):
     r = client.post("/api/roll-forward", headers=HERMES)
     assert r.status_code == 200 and isinstance(r.json()["projected"], list)
