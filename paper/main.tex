@@ -1,0 +1,363 @@
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+% URLs in blue roman font, following Springer's eBook style.
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\hypersetup{pdfborder={0 0 0}}
+
+% Preprint only: a link button (GitHub icon + label) in the colour of the mascot.
+\ifdefined\PREPRINT
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\definecolor{cbblack}{RGB}{30,30,29}
+\newcommand{\linkbutton}[3]{\href{#1}{\tikz[baseline=(b.base)]\node[fill=cbblack, text=white, rounded corners=4pt,
+  inner xsep=8pt, inner ysep=4.5pt, font=\small\sffamily\bfseries](b){#2\hspace{0.45em}#3};}}
+\fi
+
+% Run-in paragraph heading: bold label with a colon.
+\newcommand{\runin}[1]{\par\smallskip\noindent\textbf{#1:}\ }
+
+% Lets TeX stretch a line slightly more when no other line break fits. It only
+% affects paragraphs that would otherwise have an overfull line.
+\emergencystretch=1.5em
+
+\raggedbottom
+\begin{document}
+
+% Two builds from this file (see Makefile): the submission (main.pdf, plain LNCS) and the arXiv preprint
+% (main_preprint.pdf, built with \def\PREPRINT{}), which adds the mascot to the title and a line of links.
+\ifdefined\PREPRINT
+% preprint: the mascot sits next to "Callboard:" on its own line; \smash keeps it from widening the line spacing
+\newsavebox{\cbmascotbox}
+\sbox{\cbmascotbox}{\raisebox{-0.22\height}{\includegraphics[height=2.5em]{figures/callboard_mascot.pdf}}}
+\title{Callboard:\texorpdfstring{\hspace{0.4em}\protect\smash{\protect\usebox{\cbmascotbox}}\\}{ }Agent-Assisted Venue Recommendation, Publication Planning and Deadline Tracking}
+\else
+\title{Callboard: Agent-Assisted Venue Recommendation, Publication Planning and Deadline Tracking}
+\fi
+\titlerunning{Callboard: Venue Recommendation, Planning and Deadlines}
+\author{Fabian~Lukassen\inst{1,2}\orcidID{0009-0003-5073-5574}\\
+Christoph~Weisser\inst{2}\orcidID{0000-0003-0616-1027}}
+\authorrunning{F. Lukassen and C. Weisser}
+\institute{Georg-August-Universit\"at G\"ottingen, G\"ottingen, Germany\\
+\email{fabian.lukassen@uni-goettingen.de}
+\and
+Hochschule Bielefeld (HSBI), Bielefeld, Germany\\
+\email{christoph.weisser@hsbi.de}}
+
+\maketitle
+\ifdefined\PREPRINT
+\vspace{-1.5em}
+\begin{center}\small
+\linkbutton{https://github.com/fabian-lu/callboard}{\faGithub}{Code}
+\end{center}
+\fi
+
+\begin{abstract}
+Researchers choose publication venues, plan fallback options and track submission deadlines by hand, often before the dates of the next edition are announced.
+Callboard is an open-source web application that supports all three steps.
+Researchers describe their work, upload a draft or paste a paper link, and see the journals and conferences where similar recent papers appeared.
+For a specific manuscript, a project workspace estimates the probability of acceptance at each candidate outlet with a Bayesian credible interval.
+The workspace compares venue reputation, deadlines and review duration, and builds sequential submission plans with an in-app agent that uses a large language model (LLM).
+Researchers follow chosen venues on a personal board and receive upcoming conference deadlines in an iCalendar feed.
+A shared catalogue stores each key date as confirmed or estimated.
+A deterministic rule projects the next cycle of a conference, and an LLM agent in the background checks official pages and logs every change publicly.
+The code is available under the MIT licence at \url{https://github.com/fabian-lu/callboard}.
+\keywords{Venue recommendation \and Scholarly metadata \and Publication planning \and Metadata curation \and LLM agents}
+\end{abstract}
+
+\section{Introduction}
+
+Choosing where to submit a paper is difficult, especially for early-career researchers who do not yet know the venues of their field.
+Surveys of authors~\cite{Rowley2020FactorsInfluencing,Tenopir2016WhatMotivates,Nicholas2022ChoosingRight,Solomon2011PublicationFees} show that they balance scope and reputation against acceptance rates and review speed.
+In computer science, authors also consider conferences, which serve as main outlets alongside journals~\cite{Freyne2010RelativeStatus,Franceschet2010RoleConference,Vrettas2015ConferencesVersus}.
+Experienced researchers face a related planning problem.
+A manuscript often fits several venues, and authors plan fallback options in case their first choice rejects the paper.
+Conference deadlines are scattered across separate websites.
+Moreover, the dates of the next edition are often still unannounced when authors plan a submission.
+
+Existing tools address single parts of this workflow (Sect.~\ref{sec:related}).
+Journal finders rank journals for an abstract, and community lists collect announced conference deadlines.
+The OpenAlex database~\cite{Priem2022OpenalexFullyopen} indexes recent papers and their venues, yet it stores no upcoming submission dates.
+None of these tools represents uncertainty about acceptance for a draft or connects venue choice with sequential fallback timelines.
+Callboard combines venue discovery, publication planning for a draft and deadline tracking in one web application.
+Our contributions are:
+\begin{enumerate}
+\item A web application, released as open source, with an in-app assistant driven by a large language model (LLM). Acting within the user's session, it recommends venues from open scholarly metadata and cites similar recent papers. Followed venues feed a personal deadline board and an iCalendar subscription.
+\item A workspace for individual manuscripts that estimates the probability of acceptance at each candidate venue with a Bayesian credible interval. It compares acceptance against reputation and review duration, and builds sequential submission plans with fallback outlets.
+\item A curation design for a shared catalogue of venue dates that projects unannounced cycles as marked estimates and delegates web checks to Hermes\footnote{\url{https://github.com/NousResearch/hermes-agent}}, an open-source agent. A custom skill restricts Hermes to official pages and records every update in a public change log.
+\end{enumerate}
+
+The remainder of this paper is organised as follows.
+Section~\ref{sec:related} reviews related systems, and Sect.~\ref{sec:demo} gives an overview of Callboard's functionality from a user's perspective.
+Interface screenshots for Sect.~\ref{sec:demo} are collected in Appendix~\ref{sec:appendix}.
+Section~\ref{sec:system} then details the technical implementation, and Sect.~\ref{sec:conclusion} concludes with current limitations.
+
+\section{Related Work}
+\label{sec:related}
+
+Journal finders suggest journals for a title or an abstract.
+JANE~\cite{Schuemie2008Jane} covers biomedical journals, Elsevier Journal Finder~\cite{Kang2015ElsevierJournalFinder} the journals of its publisher, and B!SON~\cite{Entrup2023ComparingSearch} open-access journals.
+Dehdarirad et al.~\cite{Dehdarirad2020ScholarlyPublication} review venue recommenders more broadly.
+Deadline lists such as WikiCFP, AI Conference Deadlines and ccf-deadlines\footnote{\url{http://www.wikicfp.com}, \url{https://aideadlin.es}, \url{https://github.com/ccfddl/ccf-deadlines}} show the dates of conferences.
+Users post these dates or add them through pull requests, and the lists show only dates that are already announced.
+Event metadata is also curated in the OpenResearch wiki~\cite{Vahdati2016OpenresearchCollaborative,Fathalla2019ScientificEvents,Lackner2021AnalysingEvolution}, the EVENTSKG dataset~\cite{Fathalla2019Eventskg5star} and the ConfIDent platform~\cite{Hagemannwilholt2020ConfidentOpen}.
+None of these tools suggests venues and also tracks their dates, and existing venue finders return point rankings without uncertainty intervals or fallback timelines.
+Callboard covers journals and conferences, estimates dates that are not yet announced, estimates the chance of acceptance for a manuscript with explicit uncertainty, and keeps its catalogue current with an agent.
+
+\section{Callboard in Use}
+\label{sec:demo}
+
+Callboard organises a researcher's workflow around three connected views: a personal deadline board for tracked outlets, a venue explorer backed by a shared catalogue, and dedicated workspaces for individual manuscripts.
+An in-app assistant is available as a side drawer on every page.
+Researchers can therefore carry out tasks either through direct controls or in natural language.
+Appendix~\ref{sec:appendix} (Figs.~\ref{fig:welcome} to~\ref{fig:changes}) shows the main screens of the web interface.
+
+\runin{Onboarding and research profile}
+Researchers can sign in with an institutional account or start a temporary demonstration session that opens with a guided tour.
+New users begin with a short conversational interview led by the assistant (Fig.~\ref{fig:welcome}).
+The assistant asks about academic role, department, research topics, methods and upcoming manuscripts.
+It also asks about publishing constraints, such as open-access mandates or preferences between fast review and venue prestige.
+As the researcher answers, a live panel beside the chat records each item and proposes an initial set of journals and conferences to follow.
+
+Everything that the assistant learns is saved in the editable research profile (Fig.~\ref{fig:profile}).
+The profile stores a short summary, research fields, keywords, methods and career stage.
+It also holds publishing preferences and durable personal notes, for example when open-access fees are unfunded in a project.
+Researchers can link an ORCID iD~\cite{Laurel2012OrcidSystem}, Google Scholar, Semantic Scholar~\cite{Kinney2023SemanticScholar}, OpenAlex or a personal homepage, or search for their publication record by name.
+When several scholars share a name, the assistant displays matching records with affiliations and sample papers for confirmation.
+Once confirmed, it imports past publications to derive recurring topics and prior outlets.
+The profile page also lets users choose among the language models offered by the deployment or connect a personal model endpoint and key.
+Because the assistant reads this profile at the start of every conversation, later sessions begin with context without repeating basic questions.
+
+\runin{Finding venues and the shared backlog}
+After onboarding, a researcher can search for suitable outlets for new work at any time.
+They can describe a topic in chat, upload a draft (PDF, Word, Markdown or LaTeX) or paste a link to a preprint or DOI.
+For each candidate journal or conference, Callboard displays recent papers on similar topics that appeared there, with titles, years, citation counts and direct links as evidence of scope fit.
+Each suggestion also lists citation indicators, open-access status and an initial estimate of acceptance chance, and indicates whether the venue is already curated.
+Researchers can filter suggestions by outlet type (journal or conference) and open-access policy.
+
+To keep daily views focused, the venue explorer defaults to showing only the outlets that the signed-in researcher follows.
+Separate tabs expose the curated catalogue and a shared backlog of journals and conferences that surfaced across user searches and imported profiles.
+Outlets in the backlog remain passive until someone chooses to follow one.
+Following a backlog venue promotes it into active curation, and a background agent gathers missing descriptions, submission rules and upcoming dates.
+
+\runin{Board, calendar feed and venue pages}
+Followed outlets populate the personal board (Fig.~\ref{fig:board}).
+The board orders upcoming milestones across followed conferences by the time left, covering abstract registration, full papers, rolling review and commitment deadlines.
+Every deadline appears in its official conference zone, such as Anywhere on Earth (AoE), alongside the researcher's local time.
+Each date also carries an explicit badge showing whether it is confirmed or estimated.
+Researchers can assign priority levels and private notes to followed venues or hide outlets that they have ruled out.
+The same schedule is available at a private calendar URL that adds automatic reminders in standard calendar clients.
+Journals that accept submissions all year have no fixed annual deadline, so they stay on the board and in project workspaces without cluttering the calendar.
+
+Clicking any outlet opens its dedicated venue page (Fig.~\ref{fig:venue}), which gathers the facts needed to judge suitability in one place.
+The header summarises the venue's tier, broad area and next upcoming milestone with a live countdown.
+Below, structured sections describe the venue's scope, explain how submission and peer review operate, and list representative recent papers.
+A facts panel reports the typical acceptance rate, the expected duration of review and citation indices.
+Beside it, a chronological list records past and upcoming editions with every milestone date and official link.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig_project_posterior.pdf}
+\caption{Project workspace comparing estimated chance of acceptance and venue reputation for a manuscript.}
+\label{fig:project}
+\end{figure}
+
+\runin{Paper workspaces}
+General venue recommendations do not settle where a concrete draft should go, because manuscripts by the same author vary in maturity, empirical depth and fit to specific calls.
+For an individual paper, the researcher opens a dedicated project workspace from an uploaded file, a pasted abstract or a preprint link (full screen in Fig.~\ref{fig:workspace}).
+The workspace keeps a shortlist of candidate journals and conferences discovered from similar literature or added by hand.
+At the top, a trade-off map plots the estimated probability of acceptance on the horizontal axis against venue reputation on the vertical axis (Fig.~\ref{fig:project}a).
+Horizontal bars around each marker show the uncertainty range of the estimate.
+Outlets without published acceptance statistics carry wider uncertainty bars than well-documented conferences.
+Filled markers highlight the candidates that offer the strongest combinations of reputation and acceptance chance.
+
+Selecting any candidate opens a side card and a table row that compare the paper-specific probability curve against the venue's typical acceptance rate (Fig.~\ref{fig:project}b).
+Alongside the curve, the table lists matched similar papers, the next submission deadline and the expected duration of review.
+Researchers mark the stage of their manuscript (early idea, working draft or submission-ready) and rate four aspects of the work: rigour, novelty, empirical depth and clarity.
+Adjusting the stage or any rating updates the acceptance curves and uncertainty bars immediately, showing how stronger experiments or clearer presentation shift realistic target outlets.
+
+\runin{Interactive publication advising}
+Within a project workspace, researchers set personal priority weights across three competing goals: venue reputation, chance of acceptance and speed to decision.
+Opening the assistant inside the workspace gives it full access to the manuscript text, candidate shortlist, deadlines and review durations.
+On request, the assistant critiques the draft across the four readiness ratings, scores topical fit for individual venues and labels outlets as ambitious, target or fallback options (Fig.~\ref{fig:workspace}).
+Because selective conferences reject most submissions, the workspace also builds two-step submission plans.
+Each plan pairs an initial dated conference submission with a fallback after the expected notification date.
+The fallback is either a journal with continuous submissions or a later conference that leaves enough time to revise the manuscript.
+For every plan, the workspace reports the combined chance of acceptance across both attempts and the total expected time to a decision.
+
+\runin{Keeping dates current}
+When a conference's last known deadline passes before the next call for papers appears, Callboard places marked estimated dates on the board and calendar.
+Authors can therefore plan months ahead while seeing which dates are still provisional.
+In the background, an agent checks followed venues for updates every three days by default, and researchers can adjust this interval in their settings.
+As soon as an official website announces new dates, the agent replaces the estimates with confirmed dates.
+Researchers can also trigger an immediate check from any venue page when they suspect a deadline extension.
+During a chat, researchers can ask about page limits, special tracks or review rules that are not covered by bibliographic metadata.
+The assistant then delegates the question to the background agent, which reads the official web pages and returns a cited summary to the conversation.
+Every automated edit appears in a public change log with its timestamp, field diff, explanation and verified official link (Fig.~\ref{fig:changes}).
+Once a date is confirmed, its calendar event drops the estimate label.
+
+\section{How Callboard Works}
+\label{sec:system}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\linewidth]{figures/fig_architecture.pdf}
+\caption{Architecture of Callboard. Dashed arrows: tool calls of the assistant run in the browser with the user's session cookie. Thick solid arrows: Hermes writes with a bearer token that is limited to the catalogue and the task queue. Every catalogue write is recorded in the change log.}
+\label{fig:architecture}
+\end{figure}
+
+\runin{Architecture}
+Callboard runs as a single stack in Docker Compose (Fig.~\ref{fig:architecture}) with a web interface, an API on PostgreSQL and the open-source agent Hermes.
+Both the assistant and Hermes call large language models (LLMs) through any OpenAI-compatible API.
+Users can choose from models provided by the deployment or configure a personal endpoint and API key, which the server stores in masked form.
+Administrators can switch the model and provider of Hermes live through an authenticated proxy on the API.
+Anyone can read the catalogue and its change log, whereas writes require an administrator session or the maintainer token of Hermes.
+Signed-in users can propose a venue, request a date check or submit a structured research question for Hermes.
+
+\runin{Catalogue}
+An edition of a venue holds key dates of eight kinds, such as abstract, paper and notification.
+Two kinds serve ACL Rolling Review (ARR), a review process with several cycles per year: the submission to ARR and the later commitment of the reviewed paper to a conference.
+Each key date has a time zone and a status, which is confirmed or estimated.
+For conferences, the API derives the duration of review from the span between the submission date and the notification date of the edition.
+For journals, a cited duration to first decision can be stored on the venue record.
+The seed catalogue has 32 venues (18 conferences, 3 tracks and 11 journals) with 144 confirmed and 61 estimated dates.
+
+\runin{Projection and curation}
+Every 6 hours, the API projects the next edition of each annual conference or track that has no upcoming submission deadline.
+Automatic projection can be disabled per venue for conferences that do not run every year.
+It shifts every date of the latest edition by a whole number of weeks, so that the date keeps its weekday and lies as close as possible to the same calendar date one year later.
+Projected dates are estimated and carry no source.
+
+A review queue lists the upcoming editions of followed venues that are due for a check, which is the case when an edition was not checked within the shortest interval that its followers have set.
+Hermes polls for user tasks every 15 seconds and works the 15 most urgent entries of this queue once a day.
+It follows a skill, which is a procedure in natural language.
+The skill instructs Hermes to confirm a date only from an official page that it has read, to state a source and a reason, and to delete nothing.
+Every catalogue write appends its actor, diff, source and reason to the public change log.
+The API limits the maintainer token to catalogue and task routes.
+When Hermes marks a date as confirmed, the server fetches the cited URL, rejects known deadline aggregators, and checks that the submitted date appears in the page text.
+
+\runin{Venue recommendation}
+The recommender uses no embeddings and no LLM.
+For each of 1 to 6 queries, the API retrieves the top 100 OpenAlex results for articles, conference papers and preprints from the past six years.
+It groups these works by primary source.
+A work at 0-based rank $r$, age $a$ in years and citation count $c$ adds the weight
+\begin{equation}
+w = \frac{1}{1 + r/15}\cdot\frac{1}{1 + 0.15\,a}\cdot\left(1 + \frac{\ln(1+c)}{3}\right).
+\label{eq:weight}
+\end{equation}
+The raw score $S_v$ of a source $v$ is the sum of these weights.
+Repositories such as arXiv are dropped unless no other source matches.
+The 60 sources with the highest raw scores are linked to the catalogue by OpenAlex identifier, normalised name or acronym.
+Sources outside the catalogue are excluded if their OpenAlex $h$-index is below 15.
+The raw score is multiplied by a uniform quality prior $q = 0.25 + 0.75\,\min(1, \ln(1+h)/\ln 251)$, with no bonus for venues that are already in the catalogue.
+Sources that do not yet match the catalogue are stored in a shared backlog without triggering the maintenance agent.
+Once any user follows a backlog venue, the API promotes it and creates a research task for Hermes.
+Profile preferences such as open access are not inputs of the score, but the assistant can filter by venue type and open access.
+
+\runin{Bayesian acceptance model and sequential pathways}
+For a manuscript $m$ and a venue $v$, Callboard models the probability of acceptance $\theta_{m,v}\in(0,1)$ with a prior $\mathrm{Beta}(\mu_0\kappa_0,(1-\mu_0)\kappa_0)$ of mean $\mu_0$ and concentration $\kappa_0$.
+When the catalogue holds a published acceptance rate for $v$, $\mu_0$ equals that rate and $\kappa_0=20$.
+Otherwise, $\mu_0$ uses a base rate for the tier ($\kappa_0=10$) or a monotone function of the OpenAlex $h$-index ($\kappa_0=7$).
+Missing acceptance statistics therefore yield wider prior intervals.
+Evidence for the manuscript updates the mean on the logit scale, which preserves $\mu_0$ when evidence is neutral:
+\begin{equation}
+\mathrm{logit}(\mu) = \mathrm{logit}(\mu_0) + \gamma_{\mathrm{fit}}\,z_{\mathrm{fit}} + \gamma_{\mathrm{qual}}\,m_{\mathrm{stage}}\,z_{\mathrm{qual}},
+\label{eq:bayes}
+\end{equation}
+with $\gamma_{\mathrm{fit}}=0.65$ and $\gamma_{\mathrm{qual}}=0.85$.
+The term $z_{\mathrm{fit}}\in[-1,1]$ combines the normalised OpenAlex weight $1-\exp(-S_v/2.5)$ with an optional rating of scope fit from the assistant.
+The quality term $z_{\mathrm{qual}}\in[-1,1]$ averages four rubric scores on $[1,5]$ for rigour, novelty, empirical depth and clarity, centred at $3.0$.
+The factor $m_{\mathrm{stage}}\in\{0.5,0.8,1.0\}$ scales $z_{\mathrm{qual}}$ for an early idea, a draft or a finished manuscript.
+The posterior concentration $\kappa = \kappa_0 + \Delta\kappa_{\mathrm{oa}} + \Delta\kappa_{\mathrm{scope}} + \Delta\kappa_{\mathrm{rubric}}$ increases with similar papers and completeness, and decreases when the rubric scores disagree.
+Exact 80\% and 95\% credible intervals follow from $\mathrm{Beta}(\mu\kappa,(1-\mu)\kappa)$ through the regularised incomplete beta function.
+The workspace also marks the Pareto frontier over reputation and mean acceptance probability.
+For sequential plans $(v_1,v_2)$ in which $v_1$ notifies at least 14 days before $v_2$ closes, or in which $v_2$ is a rolling journal, the workspace reports the cumulative probability $1-(1-\mu_1)(1-\mu_2)$.
+
+\runin{Assistant, profile import and calendar feed}
+The assistant exposes 21 tools, including \texttt{find\_venues}, \texttt{read\_paper\_link}, \texttt{delegate\_to\_hermes} and \texttt{save\_paper\_project}.
+These tools run in the browser and call the REST API with the user's session cookie, so the assistant has no privileges beyond the user's own account.
+Profile import resolves author records across the ORCID registry, OpenAlex and Semantic Scholar.
+Paper links fetch metadata or full text from arXiv, OpenReview and Crossref DOIs.
+The prompt instructs the assistant to call \texttt{find\_venues} before it recommends venues, to report acceptance estimates with their 80\% credible intervals and to call estimated dates estimates.
+The calendar feed is an iCalendar document served at a secret URL.
+It exports conference dates as all-day events and submission deadlines as timed events with reminders 7 days and 1 day ahead.
+Journals accept submissions all year, so they appear on the board and in project workspaces without calendar deadlines.
+The assistant sends the profile, the chat messages and the text of an uploaded paper to the configured LLM provider.
+
+\section{Conclusion and Limitations}
+\label{sec:conclusion}
+
+Callboard joins venue recommendation from open scholarly metadata with publication planning for individual drafts, a curated catalogue of dates and a personal calendar feed.
+Researchers can compare candidate outlets by estimated probability of acceptance, uncertainty, reputation, deadlines and review duration.
+They can also build sequential fallback plans with an in-app LLM assistant.
+In the background, an open-source agent verifies upcoming conference dates on official websites and logs every catalogue change publicly.
+
+Several limitations remain in the current system.
+First, projected conference dates are rough calendar estimates until an official call for papers appears.
+A researcher could still miss a deadline if an edition moves earlier than projected before the next background check runs.
+Although the server verifies that each confirmed date appears on a live web page outside known aggregators, it cannot guarantee that a matched date refers to the intended track.
+Second, rejected manuscripts are rarely public outside open-review platforms~\cite{Dycke2022YesyesyesProactive,Kuznetsov2024WhatCan}.
+Consequently, the weights and concentrations of the Bayesian model are transparent heuristics for decision support, and do not represent calibrated probabilities of peer review.
+Finally, venue discovery depends on OpenAlex, which contains occasional errors in source names and document types~\cite{Ngel2025OpenalexFeatures,Doan2026OpenalexFocus}.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section{Application Interface}
+\label{sec:appendix}
+\renewcommand{\thefigure}{A\arabic{figure}}
+\setcounter{figure}{0}
+
+Figures~\ref{fig:welcome} to~\ref{fig:changes} show the main views of the Callboard web interface discussed in Sect.~\ref{sec:demo}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.35\textheight,keepaspectratio]{figures/shot_welcome.png}
+\caption{Conversational welcome interview with live profile summary.}
+\label{fig:welcome}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\linewidth,height=0.35\textheight,keepaspectratio]{figures/shot_profile.png}
+\caption{Editable research profile storing topics, methods and publishing preferences.}
+\label{fig:profile}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{figures/shot_board.png}
+\caption{Personal deadline board ordering upcoming milestones of followed venues.}
+\label{fig:board}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\linewidth,height=0.43\textheight,keepaspectratio]{figures/shot_venue.png}
+\caption{Venue dossier page for ACL showing scope, review process, metrics and editions.}
+\label{fig:venue}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.45\textheight,keepaspectratio]{figures/shot_project.png}
+\caption{Project workspace showing the trade-off map, candidate table, deadlines, review durations and role tags.}
+\label{fig:workspace}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth,height=0.36\textheight,keepaspectratio]{figures/shot_changes.png}
+\caption{Public change log recording catalogue checks and official source links.}
+\label{fig:changes}
+\end{figure}
+
+\end{document}
