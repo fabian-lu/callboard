@@ -153,7 +153,10 @@ function Tools() {
     description: "Add a catalogue venue to the user's board (and calendar feed). Only when the user asked or agreed.",
     parameters: z.object({ venue_id: z.string(), note: z.string().max(300).optional() }),
     handler: async ({ venue_id, note }) => {
-      await actions.follow(venue_id, { note: note ?? null, added_by: "assistant" });
+      // Omitted fields keep their value on the board (null would clear): a venue the user already follows
+      // keeps their note unless the user dictated a new one, and stays "added by" whoever added it.
+      const following = byId[venue_id]?.my?.status === "following";
+      await actions.follow(venue_id, { ...(note ? { note } : {}), ...(following ? {} : { added_by: "assistant" as const }) });
       return { ok: true, followed: byId[venue_id]?.short ?? venue_id };
     },
     render: ({ status, args: parameters }) =>
