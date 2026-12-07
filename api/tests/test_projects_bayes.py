@@ -303,6 +303,31 @@ def test_scholar_and_cross_platform_author_resolver(user_client):
     assert len(prof["publications"]) == 1
 
 
+def test_author_resolver_unknown_ids_are_no_match(user_client):
+    """An ORCID or Semantic Scholar id the service does not know (HTTP 404) gives no candidates, not a 500 (#5)."""
+    c = user_client
+    oa_author = {"id": "https://openalex.org/A1", "display_name": "Ada Lovelace", "works_count": 3,
+                 "last_known_institutions": []}
+    with respx.mock:
+        respx.get(host=OA, path__startswith="/authors/https://orcid.org/").mock(return_value=httpx.Response(404, json={}))
+        respx.get(host=OA, path="/authors").mock(return_value=httpx.Response(200, json={"results": [oa_author]}))
+        respx.get(host=OA, path="/works").mock(return_value=httpx.Response(200, json={"results": []}))
+        respx.get(host="api.semanticscholar.org", path="/graph/v1/author/123456").mock(
+            return_value=httpx.Response(404, json={"error": "not found"}))
+        respx.get(host="api.semanticscholar.org", path="/graph/v1/author/search").mock(
+            return_value=httpx.Response(200, json={"data": []}))
+        respx.get(host="pub.orcid.org").mock(return_value=httpx.Response(200, json={"expanded-result": []}))
+
+        r = c.post("/api/me/profile/resolve-author", json={"orcid": "0000-0002-1825-0097"})
+        assert r.status_code == 200, r.text
+        assert r.json()["candidates"][0]["links"]["openalex"] == "A1"  # the name search still found someone
+
+        r = c.post("/api/me/profile/resolve-author",
+                   json={"semantic_scholar_url": "https://www.semanticscholar.org/author/x/123456"})
+        assert r.status_code == 200, r.text
+        assert all(x["links"]["semantic_scholar"] != "123456" for x in r.json()["candidates"])
+
+
 def test_fetch_paper_arxiv_and_ssrf_guard(user_client):
     c = user_client
     # SSRF guard blocks localhost/internal hosts
