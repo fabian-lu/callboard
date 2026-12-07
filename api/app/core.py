@@ -31,6 +31,20 @@ _OFFSET = re.compile(r"^(?:UTC|GMT)\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?$")
 
 
 def resolve_tz(name: str | None):
+    """Turn the free-text `tz` of a key date into a time zone. Never raises.
+
+    Parameters
+    ----------
+    name : str or None
+        An alias (``AoE``, ``UTC``, ``PT``, ``CET``, ...), a fixed offset (``UTC+5:30``, ``GMT-3``) or an IANA
+        zone name (``Europe/Berlin``). ``None`` or an empty string means AoE.
+
+    Returns
+    -------
+    datetime.tzinfo
+        The zone. Anything that is not a valid zone falls back to AoE (UTC-12): unknown names, zone
+        directories such as ``Europe``, and offsets of 24 hours or more or with 60 minutes or more.
+    """
     key = (name or "AoE").strip()
     hit = _ALIASES.get(key.upper())
     if isinstance(hit, str):
@@ -39,11 +53,14 @@ def resolve_tz(name: str | None):
         return hit
     m = _OFFSET.match(key.upper())
     if m:
+        hours, minutes = int(m[2]), int(m[3] or 0)
+        if hours >= 24 or minutes >= 60:  # datetime.timezone only takes offsets strictly within +-24 h
+            return AOE
         sign = -1 if m[1] == "-" else 1
-        return timezone(sign * timedelta(hours=int(m[2]), minutes=int(m[3] or 0)))
+        return timezone(sign * timedelta(hours=hours, minutes=minutes))
     try:
         return ZoneInfo(key)
-    except (ZoneInfoNotFoundError, ValueError):
+    except (ZoneInfoNotFoundError, ValueError, OSError):  # OSError: a zone directory such as "Europe"
         return AOE
 
 

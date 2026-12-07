@@ -180,6 +180,32 @@ def test_maintainer_venue_patch_validation(client):
     assert r.status_code == 200 and r.json()["issn"] == ["1234-5678"]
 
 
+def test_resolve_tz_never_raises():
+    """Unusable tz texts fall back to AoE instead of raising (#2)."""
+    from datetime import timedelta, timezone
+
+    from app import core
+    for bad in ("UTC+24", "UTC-25", "GMT+99", "UTC+5:60", "Europe", "America", "Etc", "no/such/zone", ""):
+        assert core.resolve_tz(bad) is core.AOE, bad
+    assert core.resolve_tz(None) is core.AOE
+    assert core.resolve_tz("UTC+5:30").utcoffset(None) == timedelta(hours=5, minutes=30)
+    assert core.resolve_tz("GMT-3").utcoffset(None) == timedelta(hours=-3)
+    assert core.resolve_tz("UTC+14").utcoffset(None) == timedelta(hours=14)
+    assert core.resolve_tz("utc") is timezone.utc
+    assert str(core.resolve_tz("Europe/Berlin")) == "Europe/Berlin"
+
+
+def test_unusable_tz_does_not_break_the_catalogue(client):
+    """One date with an unusable tz must not take GET /api/venues and the calendar down (#2)."""
+    for tz in ("UTC+24", "Europe"):
+        r = client.put("/api/venues/acl/editions/2033", headers=HERMES,
+                       json={"dates": [{"kind": "paper", "date": "2033-03-01", "tz": tz}]})
+        assert r.status_code == 200, (tz, r.text)
+        assert r.json()["dates"][0]["due_utc"] == "2033-03-02T11:59:00Z"  # read as AoE
+        assert client.get("/api/venues").status_code == 200
+        assert client.get("/calendar.ics").status_code == 200
+
+
 def test_roll_forward_endpoint(client):
     r = client.post("/api/roll-forward", headers=HERMES)
     assert r.status_code == 200 and isinstance(r.json()["projected"], list)
