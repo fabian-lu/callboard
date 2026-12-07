@@ -66,6 +66,8 @@ Unchanged from v1 (see `api/app/main.py` of tag `v1`), plus:
 
 `POST /api/venues/propose {name, url?, openalex_id?, kind?: "conference"|"journal", note?}` →
 - If a venue with the same `openalex_id`, or a case-insensitive equal `short`/`name`, exists → `200 {"venue": <enriched venue>, "created": false}`.
+  The id and name OpenAlex answers with count too (OpenAlex merges sources). An existing `backlog` venue is promoted to
+  `proposed` and gets a `research_venue` task, as when it is followed.
 - Else creates it with `review_status: "proposed"`, `tier: "unranked"`, `areas` guessed (default `["ml"]`),
   `summary/scope/submission` = short placeholders, metadata from OpenAlex when `openalex_id` is given
   (display name, homepage, ISSN, h-index → `h5` stays null; put h-index in `notes`), id = slug of the short name
