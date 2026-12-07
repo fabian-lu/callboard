@@ -129,7 +129,34 @@ openalex_cache = Table(
     Column("fetched_at", TS, nullable=False),
 )
 
-ALL_TABLES = [openalex_cache, tasks, profiles, board_items, changes, editions, venues, email_tokens, sessions, users]
+projects = Table(
+    "projects", metadata,
+    Column("id", Text, primary_key=True),
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column("data", JSONB, nullable=False),
+    Column("created_at", TS, nullable=False),
+    Column("updated_at", TS, nullable=False),
+)
+
+user_llm_settings = Table(
+    "user_llm_settings", metadata,
+    Column("user_id", Text, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("mode", Text, nullable=False, server_default="default"),  # default | custom
+    Column("provider_label", Text),
+    Column("base_url", Text),
+    Column("api_key", Text),
+    Column("model", Text),
+    Column("updated_at", TS, nullable=False),
+)
+
+system_settings = Table(
+    "system_settings", metadata,
+    Column("key", Text, primary_key=True),
+    Column("data", JSONB, nullable=False),
+    Column("updated_at", TS, nullable=False),
+)
+
+ALL_TABLES = [system_settings, user_llm_settings, projects, openalex_cache, tasks, profiles, board_items, changes, editions, venues, email_tokens, sessions, users]
 
 # ---------------------------------------------------------------- engine & helpers
 

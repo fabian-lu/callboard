@@ -4,6 +4,7 @@ import useSWR from "swr";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { LlmSettingsSection } from "@/components/llm-settings";
 import { Container, Loading, PageHeader, SectionTitle } from "@/components/page-header";
 import { useSession } from "@/hooks/data";
 import { fetcher } from "@/lib/api";
@@ -45,7 +46,14 @@ export default function AdminPage() {
             <ul className="divide-y divide-border">
               {tasks.map((t) => (
                 <li key={t.id} className="py-3 text-[14px]">
-                  <b>{t.kind === "research_venue" ? "Research" : "Check dates"}</b> · <Link href={`/venues/${t.venue_id}`} className="link-u">{t.payload.name ?? t.venue_id}</Link>
+                  <b>{t.kind === "research_venue" ? "Research" : t.kind === "web_research" ? "Web research" : "Check dates"}</b> ·{" "}
+                  {t.venue_id ? (
+                    <Link href={`/venues/${t.venue_id}`} className="link-u">
+                      {t.payload.name ?? t.venue_id}
+                    </Link>
+                  ) : (
+                    <span>{t.payload.name ?? t.payload.note ?? "Open query"}</span>
+                  )}
                   <span className="text-muted-foreground"> · {ago(t.created_at)}</span>
                 </li>
               ))}
@@ -82,6 +90,7 @@ export default function AdminPage() {
           </table>
         </div>
       </section>
+      <LlmSettingsSection />
     </Container>
   );
 }

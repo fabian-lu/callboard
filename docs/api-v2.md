@@ -49,7 +49,9 @@ When `SMTP_HOST` is unset, mails are not sent but logged (`log.warning`) includi
 Unchanged from v1 (see `api/app/main.py` of tag `v1`), plus:
 
 - Venue gets optional fields: `openalex_id` (e.g. `S4306420609`), `issn` (list of strings),
-  `review_status: "curated"|"proposed"` (default `curated`), `added_by` (string, user id or `seed`).
+  `review_status: "curated"|"proposed"` (default `curated`), `added_by` (string, user id or `seed`),
+  `turnaround: {days: int, source?: str, note?: str}` (journal time to first decision; enriched venues also carry
+  `turnaround_resolved`, derived automatically from `paper`/`arr` → `notification` dates for conferences).
 - `GET /api/venues` and `GET /api/venues/{id}`: when called with a user cookie, each venue also has
   `"my": {"status": "following"|"hidden", "priority": 1|2|3|null, "note": str|null} | null`.
 - Writes (`POST/PATCH/DELETE /api/venues…`, editions, verify, roll-forward) need **admin cookie or maintainer
@@ -151,3 +153,14 @@ Rate limit 30 recommend calls/hour/user. Requires a logged-in user.
 
 - `GET /healthz` → `{"ok": true}`
 - OpenAPI docs at `/api/docs`.
+
+## Paper projects & Bayesian acceptance estimates (per user)
+
+- `GET /api/me/projects` → `[ProjectSummary]`
+- `POST /api/me/projects {title, abstract?, stage?: "idea"|"draft"|"submission_ready", queries?, rubric?, weights?, open_access_only?, kinds?, venue_ids?}` → `201 Project`
+- `GET /api/me/projects/{id}` → `Project` (with enriched `candidates`, Beta `posterior` mean + 80%/95% credible intervals, Pareto flags, review turnaround, and two-step sequential `pathways`)
+- `PATCH /api/me/projects/{id}` → `Project`
+- `DELETE /api/me/projects/{id}` → `{"ok": true}`
+- `POST /api/me/projects/{id}/discover {queries?, kinds?, open_access_only?, limit?}` → `Project` (merges OpenAlex pool while preserving per-venue `scope_fit`, `strategy_role` and notes)
+- `PUT /api/me/projects/{id}/candidates/{key_or_venue_id} {venue_id?, scope_fit?, strategy_role?, pinned?, note?}` → `Project`
+- `DELETE /api/me/projects/{id}/candidates/{key_or_venue_id}` → `Project`

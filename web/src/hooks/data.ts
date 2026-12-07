@@ -2,7 +2,7 @@
 
 import useSWR, { useSWRConfig } from "swr";
 import { api, fetcher } from "@/lib/api";
-import type { BoardItem, Profile, User, Venue } from "@/lib/types";
+import type { BoardItem, Profile, Project, ProjectSummary, User, UserLlmConfig, Venue } from "@/lib/types";
 import type { AssistantModel } from "@/lib/assistant-models";
 
 // /api/session answers 200 with {user: null} when nobody is signed in, so a site behind
@@ -52,6 +52,16 @@ export function useProfile(enabled = true) {
   return { profile: data, isLoading, mutate };
 }
 
+export function useProjects(enabled = true) {
+  const { data, isLoading, mutate } = useSWR<ProjectSummary[]>(enabled ? "/api/me/projects" : null, fetcher);
+  return { projects: data ?? [], isLoading, mutate };
+}
+
+export function useProject(id: string | null, enabled = true) {
+  const { data, error, isLoading, mutate } = useSWR<Project>(enabled && id ? `/api/me/projects/${id}` : null, fetcher);
+  return { project: data ?? null, error, isLoading, mutate };
+}
+
 /** Follow / hide / remove a venue and refresh everything that shows it. */
 export function useBoardActions() {
   const { mutate } = useSWRConfig();
@@ -82,19 +92,39 @@ export function useBoardActions() {
   };
 }
 
-/** Models the user may pick for the assistant, and the one in use (their choice, else the default). */
+/** Models the user may pick for the assistant, and the one in use (custom API if enabled, else their choice or default). */
 export function useAssistantModel(enabled = true) {
   const { data } = useSWR<{ default: string; models: AssistantModel[] }>(enabled ? "/api/assistant/models" : null, fetcher, {
     revalidateOnFocus: false,
   });
+  const { data: llm, mutate: mutateLlm } = useSWR<UserLlmConfig>(enabled ? "/api/me/llm" : null, fetcher, {
+    revalidateOnFocus: false,
+  });
   const { profile, mutate } = useProfile(enabled);
   const models = data?.models ?? [];
-  const current = models.find((m) => m.id === profile?.assistant_model) ?? models.find((m) => m.id === data?.default) ?? models[0] ?? null;
+  const isCustom = llm?.mode === "custom" && !!llm?.model;
+  const customCurrent: AssistantModel | null = isCustom
+    ? {
+        id: `custom:${llm!.model}`,
+        agent_id: "custom",
+        label: `${llm!.model} (${llm!.provider_label || "custom API"})`,
+        note: llm!.base_url || "Custom OpenAI-compatible API",
+      }
+    : null;
+  const envCurrent =
+    models.find((m) => m.id === profile?.assistant_model) ?? models.find((m) => m.id === data?.default) ?? models[0] ?? null;
+  const current = customCurrent ?? envCurrent;
   return {
     models,
     defaultId: data?.default ?? null,
     current,
+    llm: llm ?? null,
+    mutateLlm,
     async choose(id: string) {
+      if (llm?.mode === "custom") {
+        await api("/api/me/llm", { method: "PUT", json: { mode: "default" } });
+        await mutateLlm();
+      }
       await api("/api/me/profile", { method: "PATCH", json: { assistant_model: id } });
       await mutate();
     },

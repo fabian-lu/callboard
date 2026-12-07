@@ -29,7 +29,7 @@ def load(store, actor: str = "seed") -> None:
     ids = set()
     for v in venues:
         m = metrics.get(v["id"]) or {}
-        for key in ("acceptance", "h5", "h5_source", "openalex_id", "issn"):
+        for key in ("acceptance", "turnaround", "h5", "h5_source", "openalex_id", "issn"):
             if m.get(key) is not None and v.get(key) is None:
                 v[key] = m[key]
         if not v.get("examples") and m.get("examples"):

@@ -70,13 +70,23 @@ export interface Venue {
   url: string;
   open_access?: boolean | null;
   acceptance?: { rate: number; year: number; source?: string | null; note?: string | null } | null;
+  turnaround?: { days: number; source?: string | null; note?: string | null } | null;
+  turnaround_resolved?: {
+    days: number;
+    status: Status;
+    source: "edition" | "venue";
+    year?: number | null;
+    submission_date?: string | null;
+    notification_date?: string | null;
+    note?: string | null;
+  } | null;
   h5?: number | null;
   h5_source?: string | null;
   examples: Paper[];
   links: { label: string; url: string }[];
   notes?: string | null;
   openalex_id?: string | null;
-  review_status?: "curated" | "proposed";
+  review_status?: "curated" | "proposed" | "backlog";
   editions: Edition[];
   last_event: EditionBrief | null;
   next_event: EditionBrief | null;
@@ -150,6 +160,22 @@ export interface Profile {
   updated_at: string | null;
 }
 
+export interface AcceptancePosterior {
+  mean: number;
+  median: number;
+  ci80: [number, number];
+  ci95: [number, number];
+  alpha: number;
+  beta: number;
+  concentration: number;
+  prior_mean: number;
+  prior_ci80: [number, number];
+  prior_source: "historical" | "tier_fallback" | "openalex_h_index";
+  prior_label: string;
+  fit_signal: number;
+  quality_signal: number;
+}
+
 export interface Candidate {
   key: string;
   openalex_id: string | null;
@@ -157,6 +183,7 @@ export interface Candidate {
   type: "journal" | "conference" | "repository" | "other";
   venue_id: string | null;
   venue: Venue | null;
+  raw_score?: number;
   score: number;
   hits: number;
   evidence: { title: string; year: number | null; cited_by: number | null; url: string | null }[];
@@ -168,6 +195,123 @@ export interface Candidate {
     apc_usd?: number | null;
   };
   homepage: string | null;
+  acceptance_estimate?: AcceptancePosterior;
+}
+
+export type ProjectStage = "idea" | "draft" | "submission_ready";
+export type StrategyRole = "ambitious" | "target" | "fallback";
+
+export interface Rubric {
+  rigour: number;
+  novelty: number;
+  empirical: number;
+  clarity: number;
+  note?: string | null;
+  assessed_by: "user" | "assistant";
+  updated_at?: string | null;
+}
+
+export interface StrategyWeights {
+  prestige: number;
+  acceptance: number;
+  speed: number;
+}
+
+export interface ProjectCandidate {
+  key: string;
+  venue_id: string | null;
+  openalex_id: string | null;
+  name: string;
+  short: string;
+  type: "journal" | "conference" | "repository" | "other";
+  venue: Venue | null;
+  raw_score: number | null;
+  hits: number;
+  evidence: { title: string; year: number | null; cited_by: number | null; url: string | null }[];
+  metrics: {
+    h_index?: number | null;
+    works_count?: number | null;
+    two_yr_mean_citedness?: number | null;
+    is_oa?: boolean | null;
+    apc_usd?: number | null;
+  };
+  homepage: string | null;
+  scope_fit: number | null;
+  strategy_role: StrategyRole | null;
+  pinned: boolean;
+  note: string | null;
+  posterior: AcceptancePosterior;
+  reputation: number;
+  turnaround_days: number | null;
+  speed: number;
+  utility: number;
+  pareto: boolean;
+}
+
+export interface StrategyPathway {
+  step1_key: string;
+  step1_name: string;
+  step1_submit: string;
+  step1_decision: string;
+  step1_prob: number;
+  step1_ci80: [number, number];
+  step2_key: string;
+  step2_name: string;
+  step2_is_journal: boolean;
+  step2_submit: string;
+  step2_decision: string;
+  step2_prob: number;
+  step2_ci80: [number, number];
+  revision_days: number;
+  cumulative_prob: number;
+  cumulative_ci80: [number, number];
+  score: number;
+  summary: string;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  abstract: string | null;
+  stage: ProjectStage;
+  queries: string[];
+  rubric: Rubric | null;
+  weights: StrategyWeights;
+  open_access_only: boolean;
+  kinds: ("journal" | "conference")[] | null;
+  strategy_notes: string | null;
+  total_papers: number;
+  candidates: ProjectCandidate[];
+  pathways: StrategyPathway[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectSummary {
+  id: string;
+  title: string;
+  stage: ProjectStage;
+  has_rubric: boolean;
+  candidate_count: number;
+  top_venues: { short: string; mean: number; ci80: [number, number]; role: StrategyRole | null }[];
+  next_deadline: (KeyDate & { year: number }) | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuthorCandidate {
+  name: string;
+  affiliations: string[];
+  works_count: number;
+  cited_by_count: number | null;
+  sample_papers: string[];
+  links: {
+    orcid: string | null;
+    openalex: string | null;
+    semantic_scholar: string | null;
+    google_scholar: string | null;
+  };
+  confidence: "high" | "medium" | "low";
 }
 
 export interface Change {
@@ -183,11 +327,33 @@ export interface Change {
 
 export interface Task {
   id: string | number;
-  kind: "research_venue" | "check_dates";
-  venue_id: string;
+  kind: "research_venue" | "check_dates" | "web_research";
+  venue_id: string | null;
   payload: Record<string, string | null>;
   status: "open" | "done" | "failed";
   result: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface LlmPreset {
+  id: string;
+  label: string;
+  base_url: string;
+  example_model: string;
+}
+
+export interface UserLlmConfig {
+  mode: "default" | "custom";
+  provider_label: string | null;
+  base_url: string | null;
+  model: string | null;
+  has_key: boolean;
+  key_hint: string | null;
+  presets: LlmPreset[];
+}
+
+export interface HermesLlmConfig extends UserLlmConfig {
+  env_default_model: string;
+  env_models: string[];
 }

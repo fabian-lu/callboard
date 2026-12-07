@@ -39,6 +39,12 @@ services:
       OPENALEX_MAILTO: ${OPENALEX_MAILTO:-}
       OPENALEX_API_KEY: ${OPENALEX_API_KEY:-}
       S2_API_KEY: ${S2_API_KEY:-}
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-https://ollama.com/v1}
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-kimi-k3}
+      ASSISTANT_MODELS: ${ASSISTANT_MODELS:-}
+      HERMES_MODEL: ${HERMES_MODEL:-kimi-k3}
+      HERMES_BASE_URL: ${HERMES_UPSTREAM_URL:-${OLLAMA_BASE_URL:-https://ollama.com/v1}}
       IMPORT_V1_SQLITE: ${IMPORT_V1_SQLITE:-}
     volumes:
       - ./import:/import:ro          # optional: put a v1 venues.db here and set IMPORT_V1_SQLITE=/import/venues.db
@@ -66,6 +72,7 @@ services:
     environment:
       OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
       HERMES_MODEL: ${HERMES_MODEL:-kimi-k3}
+      HERMES_BASE_URL: ${HERMES_BASE_URL:-http://api:8000/api/maint/llm-proxy/v1}
       CALLBOARD_API_URL: http://api:8000
       CALLBOARD_API_TOKEN: ${HERMES_API_TOKEN:-}
       HERMES_DASHBOARD: ${HERMES_DASHBOARD:-0}

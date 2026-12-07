@@ -13,11 +13,17 @@ PAYLOAD_KEYS = ("name", "url", "openalex_id", "note")
 _CTRL = re.compile(r"[\x00-\x1f\x7f]")
 
 
-def clean(v: object, limit: int = 300) -> str | None:
+def clean(v: object, limit: int = 500) -> str | None:
     if v is None:
         return None
     s = " ".join(_CTRL.sub(" ", str(v)).split())
     return s[:limit] or None
+
+
+def get_for_user(task_id: int, user_id: str) -> dict | None:
+    with db.engine.connect() as c:
+        r = c.execute(select(db.tasks).where(db.tasks.c.id == task_id, db.tasks.c.created_by == user_id)).first()
+    return out(r) if r else None
 
 
 def out(r) -> dict:

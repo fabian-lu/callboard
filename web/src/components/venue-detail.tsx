@@ -115,7 +115,8 @@ export function VenueDetail({ id }: { id: string }) {
                 <FieldBadge key={a} field={a} />
               ))}
               {v.kind !== "conference" && <span className="border border-black px-2 text-[11px] font-semibold uppercase">{v.kind}</span>}
-              {v.review_status === "proposed" && <span className="border border-dashed border-[var(--bronze)] px-2 text-[11px] text-[var(--bronze)]">recently added</span>}
+              {v.review_status === "proposed" && <span className="border border-dashed border-[var(--bronze)] px-2 text-[11px] text-[var(--bronze)]">researching in background</span>}
+              {v.review_status === "backlog" && <span className="border border-dashed border-[var(--input)] px-2 text-[11px] text-muted-foreground">shared backlog · follow to trigger curation</span>}
             </div>
             <h1 className="mt-3 text-[48px] leading-none font-extrabold tracking-[-0.03em] sm:text-[64px]">{v.short}</h1>
             <p className="mt-2 text-[18px] text-black/70">{v.name}</p>
@@ -230,6 +231,21 @@ export function VenueDetail({ id }: { id: string }) {
                     <>
                       {" "}
                       <a href={v.acceptance.source} target="_blank" rel="noreferrer" className="link-u text-muted-foreground">
+                        source
+                      </a>
+                    </>
+                  )}
+                </Fact>
+              )}
+              {v.turnaround_resolved && (
+                <Fact k="Review time">
+                  <Approx status={v.turnaround_resolved.status} />
+                  {Math.round(v.turnaround_resolved.days / 7)} weeks ({v.turnaround_resolved.days} days
+                  {v.turnaround_resolved.year ? `, ${v.turnaround_resolved.year} cycle` : ""})
+                  {v.turnaround?.source && (
+                    <>
+                      {" "}
+                      <a href={v.turnaround.source} target="_blank" rel="noreferrer" className="link-u text-muted-foreground">
                         source
                       </a>
                     </>

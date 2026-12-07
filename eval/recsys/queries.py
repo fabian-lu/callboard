@@ -118,15 +118,36 @@ async def llm_queries(works: list[dict], catalogue: list[dict]) -> dict:
     return {"queries": cache, "stats": stats}
 
 
+def project_queries(works: list[dict], catalogue: list[dict]) -> dict[str, list[str]]:
+    from app.projects import derive_queries
+
+    terms = forbidden_terms(catalogue)
+    out: dict[str, list[str]] = {}
+    for w in works:
+        raw = derive_queries(w["title"], w.get("abstract"))
+        qs = [q for q in raw if not leaks(q, terms, w.get("source_name"))]
+        out[w["id"]] = qs or [w["title"][:200]]
+    return out
+
+
 def main() -> None:
+    no_llm = "--no-llm" in sys.argv
     sets = json.loads((RESULTS / "e2_testsets.json").read_text())
     works = sets["set_a"]["works"] + sets["set_b"]["works"]
     catalogue = yaml.safe_load((SEED / "venues.yaml").read_text())
-    res = asyncio.run(llm_queries(works, catalogue))
     title = {w["id"]: [w["title"][:200]] for w in works}
+    project = project_queries(works, catalogue)
+    if no_llm:
+        existing_llm = json.loads(CACHE_F.read_text()) if CACHE_F.exists() else {}
+        save("e2_queries.json", {**stamp(), "model": None, "temperature": 0, "stats": {"mode": "no-llm"},
+                                 "mean_llm_queries": 0.0, "title": title, "project": project, "llm": existing_llm})
+        print(f"{len(works)} works; saved deterministic title and project queries (--no-llm).")
+        return
+    res = asyncio.run(llm_queries(works, catalogue))
     n = [len(q) for q in res["queries"].values()]
     save("e2_queries.json", {**stamp(), "model": MODEL, "temperature": 0, "stats": res["stats"],
-                             "mean_llm_queries": sum(n) / max(1, len(n)), "title": title, "llm": res["queries"]})
+                             "mean_llm_queries": sum(n) / max(1, len(n)), "title": title, "project": project,
+                             "llm": res["queries"]})
     print(f"{len(works)} works; LLM queries: {res['stats']}, mean {sum(n) / max(1, len(n)):.2f} per work")
 
 

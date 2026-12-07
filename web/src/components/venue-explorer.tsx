@@ -109,7 +109,8 @@ function Row({ v }: { v: Venue }) {
             {v.short}
           </Link>
           {v.kind !== "conference" && <span className="border border-border px-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">{v.kind}</span>}
-          {v.review_status === "proposed" && <span className="border border-dashed border-[var(--bronze)] px-1.5 text-[10.5px] text-[var(--bronze)]">new</span>}
+          {v.review_status === "proposed" && <span className="border border-dashed border-[var(--bronze)] px-1.5 text-[10.5px] text-[var(--bronze)]">researching</span>}
+          {v.review_status === "backlog" && <span className="border border-dashed border-input px-1.5 text-[10.5px] text-muted-foreground">backlog</span>}
         </span>
         <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{v.name}</span>
       </span>
@@ -132,6 +133,8 @@ function Row({ v }: { v: Venue }) {
   );
 }
 
+type VenueScope = "mine" | "catalogue" | "backlog" | "all";
+
 export function VenueExplorer() {
   const { venues, isLoading } = useVenues();
   const { user } = useSession();
@@ -140,25 +143,46 @@ export function VenueExplorer() {
   const [type, setType] = useState<"all" | "conference" | "journal" | "track">("all");
   const [fields, setFields] = useState<Set<Field>>(() => new Set(params.get("field") ? [params.get("field") as Field] : []));
   const [tiers, setTiers] = useState<Set<string>>(new Set());
-  const [mine, setMine] = useState(false);
+  const [scopeChoice, setScopeChoice] = useState<VenueScope | null>(() => {
+    const s = params.get("scope");
+    return s === "catalogue" || s === "backlog" || s === "all" || s === "mine" ? s : null;
+  });
   const [sort, setSort] = useState<SortKey>("tier");
   const [group, setGroup] = useState(true);
+
+  // Signed-in users default to "Only venues I follow" unless a field link or explicit scope was clicked
+  const scope: VenueScope = scopeChoice ?? (params.get("field") ? "all" : user ? "mine" : "catalogue");
+
+  const counts = useMemo(() => {
+    const visible = venues.filter((v) => v.my?.status !== "hidden");
+    return {
+      mine: venues.filter((v) => v.my?.status === "following").length,
+      catalogue: visible.filter((v) => !v.review_status || v.review_status === "curated").length,
+      backlog: visible.filter((v) => v.review_status === "backlog" || v.review_status === "proposed").length,
+      all: visible.length,
+    };
+  }, [venues]);
 
   const list = useMemo(() => {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     return venues
+      .filter((v) => {
+        if (scope === "mine") return v.my?.status === "following";
+        if (v.my?.status === "hidden") return false;
+        if (scope === "catalogue") return !v.review_status || v.review_status === "curated";
+        if (scope === "backlog") return v.review_status === "backlog" || v.review_status === "proposed";
+        return true;
+      })
       .filter((v) => type === "all" || v.kind === type)
       .filter((v) => !fields.size || v.areas.some((a) => fields.has(a)))
       .filter((v) => !tiers.size || tiers.has(v.tier))
-      .filter((v) => !mine || v.my?.status === "following")
-      .filter((v) => v.my?.status !== "hidden" || mine)
       .filter((v) => {
         if (!terms.length) return true;
         const hay = `${v.short} ${v.name} ${v.summary} ${v.scope} ${v.examples.map((p) => p.title).join(" ")}`.toLowerCase();
         return terms.every((t) => hay.includes(t));
       })
       .sort(SORTS[sort].cmp);
-  }, [venues, q, type, fields, tiers, mine, sort]);
+  }, [venues, q, type, fields, tiers, scope, sort]);
 
   const toggle = <T,>(set: Set<T>, val: T, setter: (s: Set<T>) => void) => {
     const n = new Set(set);
@@ -171,14 +195,42 @@ export function VenueExplorer() {
     <div>
       <div className="sticky top-0 z-10 -mx-5 space-y-3 border-b border-border bg-white/95 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative min-w-[240px] flex-1 md:max-w-md" data-tour="venues-search">
+          <div className="flex flex-wrap border border-black" data-tour="venues-scope">
+            {user && (
+              <button
+                onClick={() => setScopeChoice("mine")}
+                className={cn("h-9 px-3 text-[13.5px] font-semibold", scope === "mine" ? "bg-black text-white" : "hover:bg-[var(--sand-light)]")}
+              >
+                Venues I follow <span className="ml-1 font-mono text-[11.5px] opacity-75">{counts.mine}</span>
+              </button>
+            )}
+            <button
+              onClick={() => setScopeChoice("catalogue")}
+              className={cn("h-9 px-3 text-[13.5px] font-semibold", scope === "catalogue" ? "bg-black text-white" : "hover:bg-[var(--sand-light)]")}
+            >
+              Curated <span className="ml-1 font-mono text-[11.5px] opacity-75">{counts.catalogue}</span>
+            </button>
+            <button
+              onClick={() => setScopeChoice("backlog")}
+              className={cn("h-9 px-3 text-[13.5px] font-semibold", scope === "backlog" ? "bg-black text-white" : "hover:bg-[var(--sand-light)]")}
+            >
+              Shared backlog <span className="ml-1 font-mono text-[11.5px] opacity-75">{counts.backlog}</span>
+            </button>
+            <button
+              onClick={() => setScopeChoice("all")}
+              className={cn("h-9 px-3 text-[13.5px] font-semibold", scope === "all" ? "bg-black text-white" : "hover:bg-[var(--sand-light)]")}
+            >
+              All <span className="ml-1 font-mono text-[11.5px] opacity-75">{counts.all}</span>
+            </button>
+          </div>
+          <div className="relative min-w-[220px] flex-1 md:max-w-sm" data-tour="venues-search">
             <Search className="absolute top-3 left-3 size-4 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search venues, topics, papers…" className="h-10 rounded-none border-[var(--input)] pl-9" />
           </div>
           <div className="flex border border-black" data-tour="venues-type">
             {(["all", "conference", "journal", "track"] as const).map((t) => (
               <button key={t} onClick={() => setType(t)} className={cn("h-9 px-3 text-[13.5px] font-semibold capitalize", type === t ? "bg-black text-white" : "hover:bg-[var(--sand-light)]")}>
-                {t === "all" ? "All" : t + "s"}
+                {t === "all" ? "All types" : t + "s"}
               </button>
             ))}
           </div>
@@ -205,20 +257,18 @@ export function VenueExplorer() {
               {t}
             </Chip>
           ))}
-          {user && (
-            <>
-              <span className="mx-1 w-px shrink-0 bg-border" />
-              <Chip on={mine} onClick={() => setMine(!mine)}>
-                Only venues I follow
-              </Chip>
-            </>
-          )}
           <span className="mx-1 w-px shrink-0 bg-border" />
           <Chip on={group} onClick={() => setGroup(!group)}>
             Group by field
           </Chip>
         </div>
       </div>
+
+      {scope === "backlog" && (
+        <div className="mt-4 border-l-4 border-[var(--bronze)] bg-[var(--sand-light)] px-4 py-3 text-[13.5px] text-black/80">
+          <strong>Shared venue backlog:</strong> venues discovered automatically across user searches and imported publication histories. Follow any backlog venue and Hermes will research its official website, tier, scope and upcoming deadlines in the background.
+        </div>
+      )}
 
       <div data-tour="venues-columns" className="mt-2 hidden grid-cols-[48px_minmax(0,2.2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.5fr)_56px_120px] gap-x-4 border-b-2 border-black px-3 py-2 text-[11px] font-semibold tracking-[0.1em] text-muted-foreground uppercase md:grid">
         <span>Tier</span>
@@ -232,9 +282,23 @@ export function VenueExplorer() {
       {isLoading ? (
         <div className="py-16 text-center text-muted-foreground">Loading venues…</div>
       ) : list.length === 0 ? (
-        <EmptyState pose="thinking" title="Nothing matches.">
-          Try removing a filter, or ask the assistant to look for venues outside the catalogue.
-        </EmptyState>
+        scope === "mine" && counts.mine === 0 ? (
+          <EmptyState pose="thinking" title="You are not following any venues yet.">
+            Ask the assistant to find venues for your research, or explore the{" "}
+            <button type="button" onClick={() => setScopeChoice("catalogue")} className="link-u font-semibold">
+              curated catalogue ({counts.catalogue})
+            </button>{" "}
+            and{" "}
+            <button type="button" onClick={() => setScopeChoice("backlog")} className="link-u font-semibold">
+              shared backlog ({counts.backlog})
+            </button>
+            .
+          </EmptyState>
+        ) : (
+          <EmptyState pose="thinking" title="Nothing matches.">
+            Try removing a filter, switching between Followed / Curated / Backlog above, or asking the assistant to search OpenAlex.
+          </EmptyState>
+        )
       ) : group ? (
         FIELD_ORDER.map((f) => {
           const rows = list.filter((v) => v.areas[0] === f);

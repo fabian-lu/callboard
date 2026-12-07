@@ -7,6 +7,10 @@ const API_URL = process.env.API_URL || "http://127.0.0.1:8100";
 const nextConfig: NextConfig = {
   output: "standalone",
   devIndicators: false, // no Next.js badge in the corner during development
+  experimental: {
+    proxyClientMaxBodySize: "40mb",
+    proxyTimeout: 60_000,
+  },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

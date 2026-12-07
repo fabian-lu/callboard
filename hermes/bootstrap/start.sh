@@ -10,7 +10,7 @@ set -eu
 : "${HERMES_BASE_URL:=https://ollama.com/v1}"
 : "${CALLBOARD_TASKS_SCHEDULE:=0 7 * * *}"
 : "${CALLBOARD_DELIVER:=local}"
-: "${CALLBOARD_TASK_POLL_SECONDS:=60}"   # how often the task poller looks for new user requests; 0 turns it off
+: "${CALLBOARD_TASK_POLL_SECONDS:=15}"   # how often the task poller looks for new user requests; 0 turns it off
 export HERMES_MODEL HERMES_PROVIDER HERMES_BASE_URL
 
 TASKS_PROMPT="Work the open Callboard tasks, then the due entries of the review queue of followed venues (sections A, B and C of the callboard-maintainer skill). If there was nothing to do, answer only [SILENT]."
@@ -150,10 +150,18 @@ with p.open("w") as f:
 PY
 
 # 2. secrets: provider key into Hermes' .env, API access into a file the skill sources
+#    When HERMES_BASE_URL points at Callboard's live LLM router (/api/maint/llm-proxy/v1), Hermes authenticates
+#    with CALLBOARD_API_TOKEN so admins can switch Hermes' model and provider live from the Callboard UI.
 umask 077
 touch "$HERMES_HOME/.env"
-if [ -n "${OLLAMA_API_KEY:-}" ] && ! grep -q '^OLLAMA_API_KEY=' "$HERMES_HOME/.env"; then
-  echo "OLLAMA_API_KEY=$OLLAMA_API_KEY" >> "$HERMES_HOME/.env"
+case "$HERMES_BASE_URL" in
+  */api/maint/llm-proxy/*) _llm_key="${CALLBOARD_API_TOKEN:-${OLLAMA_API_KEY:-}}" ;;
+  *) _llm_key="${OLLAMA_API_KEY:-}" ;;
+esac
+if [ -n "$_llm_key" ]; then
+  grep -v '^OLLAMA_API_KEY=' "$HERMES_HOME/.env" > "$HERMES_HOME/.env.tmp" 2>/dev/null || true
+  mv "$HERMES_HOME/.env.tmp" "$HERMES_HOME/.env"
+  printf 'OLLAMA_API_KEY=%s\n' "$_llm_key" >> "$HERMES_HOME/.env"
 fi
 printf 'CALLBOARD_API_URL=%s\nCALLBOARD_API_TOKEN=%s\nexport CALLBOARD_API_URL CALLBOARD_API_TOKEN\n' \
   "$CALLBOARD_API_URL" "${CALLBOARD_API_TOKEN:-}" > "$HERMES_HOME/callboard.env"

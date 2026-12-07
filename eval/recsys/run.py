@@ -52,11 +52,9 @@ class _Frozen(datetime):
 
 def quality(c: dict) -> float:
     """The production prior (recommend.py), recomputed from a candidate."""
-    h = (c.get("metrics") or {}).get("h_index") or 0
+    h = (c.get("metrics") or {}).get("h_index") or ((c.get("venue") or {}).get("h5") or 0)
     q = 0.25 + 0.75 * min(1.0, math.log1p(h) / math.log1p(250))
-    if c.get("venue"):
-        q = max(0.9, q) * rec.TIER_BOOST.get(c["venue"].get("tier"), 1.0)
-    elif c["type"] == "other":
+    if c["type"] == "other":
         q *= 0.6
     return q
 

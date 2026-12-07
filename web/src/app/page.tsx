@@ -63,12 +63,21 @@ export default function Home() {
                   </Button>
                 )}
               </>
+            ) : demo ? (
+              <>
+                <ButtonLink size="lg" href="/start">
+                  Start the demo <ArrowRight />
+                </ButtonLink>
+                <ButtonLink size="lg" variant="outline" href="/venues">
+                  Browse venues
+                </ButtonLink>
+              </>
             ) : (
               <>
                 <IfRegistrationOpen
                   otherwise={
                     <ButtonLink size="lg" href={signInHref}>
-                      {demo ? "Start the demo" : "Sign in"} <ArrowRight />
+                      Sign in <ArrowRight />
                     </ButtonLink>
                   }
                 >

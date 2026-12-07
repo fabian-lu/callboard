@@ -17,13 +17,15 @@ export default function StartPage() {
   const [busy, setBusy] = useState<"owner" | "demo" | null>(null);
 
   useEffect(() => {
-    if (user) router.replace("/board");
-    else if (!isLoading && !demo) router.replace("/login");
+    if (!isLoading && !demo) router.replace(user ? "/board" : "/login");
   }, [user, demo, isLoading, router]);
 
   async function go(kind: "owner" | "demo") {
     setBusy(kind);
     try {
+      if (user) {
+        await api(user.demo ? "/api/demo/end" : "/api/auth/logout", { method: "POST" }).catch(() => {});
+      }
       await api(kind === "owner" ? "/api/demo/owner" : "/api/demo/start", { method: "POST" });
       await mutate();
       router.push(kind === "owner" ? "/board" : "/welcome?demo=1");

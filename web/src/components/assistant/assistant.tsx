@@ -3,6 +3,7 @@
 import "@copilotkit/react-core/v2/styles.css";
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useSWRConfig } from "swr";
 import { z } from "zod";
 import {
   CopilotKitProvider,
@@ -16,10 +17,10 @@ import {
 import { AnimatedAvatar } from "@/components/animated-avatar";
 import { AssistantContext } from "./assistant-context";
 import { attachmentsConfig } from "./attachments";
-import { CandidateCards, Done, parseResult, Working } from "./result-cards";
+import { AuthorMatchCards, CandidateCards, Done, HermesTaskCard, parseResult, ProjectStrategyCard, Working } from "./result-cards";
 import { api } from "@/lib/api";
-import { useAssistantModel, useBoard, useBoardActions, useProfile, useSession, useVenues } from "@/hooks/data";
-import type { Candidate, Profile, Venue } from "@/lib/types";
+import { useAssistantModel, useBoard, useBoardActions, useProfile, useProject, useProjects, useSession, useVenues } from "@/hooks/data";
+import type { AuthorCandidate, Candidate, Profile, Project, Task, Venue } from "@/lib/types";
 
 /** Compact venue description for the model (keeps prompts small). */
 function brief(v: Venue) {
@@ -34,6 +35,7 @@ function brief(v: Venue) {
     tier: v.tier,
     h5: v.h5 ?? null,
     acceptance: v.acceptance ? `${Math.round(v.acceptance.rate * 100)}% (${v.acceptance.year})` : null,
+    review_days: v.turnaround_resolved?.days ?? null,
     next_deadline: d ? `${d.label} ${d.date} ${d.time || "23:59"} ${d.tz || "AoE"}${d.status === "estimated" ? " (estimated)" : ""}` : null,
     next_conference: e?.start ? `${e.start}–${e.end ?? e.start}, ${e.location ?? "location tba"}${e.status === "estimated" ? " (estimated)" : ""}` : null,
     following: v.my?.status === "following",
@@ -44,6 +46,7 @@ function Tools() {
   const { venues } = useVenues();
   const actions = useBoardActions();
   const { mutate: mutateProfile } = useProfile();
+  const { mutate: swrMutate } = useSWRConfig();
   const byId = useMemo(() => Object.fromEntries(venues.map((v) => [v.id, v])), [venues]);
 
   useFrontendTool({
@@ -59,12 +62,15 @@ function Tools() {
       const r = await api<{ candidates: Candidate[]; total_papers: number }>("/api/recommend", {
         json: { queries, kinds, open_access_only, limit: 10 },
       });
+      // Refresh /api/venues so newly discovered OpenAlex venues appear in the shared backlog
+      void swrMutate("/api/venues");
       return {
         total_papers: r.total_papers,
         candidates: r.candidates.map((c) => ({
           name: c.name,
           type: c.type,
           catalogue_id: c.venue_id,
+          review_status: c.venue?.review_status ?? null,
           in_catalogue: !!c.venue,
           similar_papers: c.hits,
           score: Math.round(c.score * 100) / 100,
@@ -72,6 +78,16 @@ function Tools() {
           h_index: c.metrics?.h_index ?? null,
           open_access: c.metrics?.is_oa ?? null,
           apc_usd: c.metrics?.apc_usd ?? null,
+          acceptance_posterior: c.acceptance_estimate
+            ? {
+                mean_pct: Math.round(c.acceptance_estimate.mean * 1000) / 10,
+                ci80_pct: [
+                  Math.round(c.acceptance_estimate.ci80[0] * 1000) / 10,
+                  Math.round(c.acceptance_estimate.ci80[1] * 1000) / 10,
+                ],
+                prior: c.acceptance_estimate.prior_label,
+              }
+            : null,
           ...(c.venue ? { catalogue: brief(c.venue) } : {}),
         })),
         _cards: r.candidates,
@@ -178,6 +194,65 @@ function Tools() {
   });
 
   useFrontendTool({
+    name: "read_paper_link",
+    description:
+      "Read a scholarly paper directly from an arXiv link (https://arxiv.org/pdf/... or /abs/...), OpenReview URL, DOI, or public PDF/HTML paper URL. Returns title, authors, abstract and extracted text.",
+    parameters: z.object({
+      url: z.string().min(4).max(600).describe("The arXiv link, OpenReview URL, DOI, or public PDF URL"),
+    }),
+    handler: async ({ url }) => {
+      try {
+        const res = await api<{ title: string; abstract: string | null; authors: string[]; year: number | null; url: string; text: string }>(
+          "/api/me/fetch-paper",
+          { json: { url } },
+        );
+        return { ok: true, ...res };
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : "Could not read that paper link." };
+      }
+    },
+    render: ({ status, result }) => {
+      if (status !== "complete") return <Working text="Reading paper from link…" />;
+      const r = parseResult<{ ok?: boolean; title?: string; error?: string }>(result);
+      if (r?.ok === false) return <Done text={r.error ?? "Could not open that link"} />;
+      return <Done text={`Read paper: ${r?.title ?? "loaded"}`} />;
+    },
+  });
+
+  useFrontendTool({
+    name: "delegate_to_hermes",
+    description:
+      "Hand off an open web-browsing or venue-verification task to Hermes (the background agent with full web/browser access) whenever OpenAlex or the local database does not have the answer — e.g. checking an official CFP, workshop/special issue, submission rules, journal review turnaround, or acceptance rate.",
+    parameters: z.object({
+      question: z.string().min(4).max(500).describe("Concrete question for Hermes to verify on official web sources"),
+      venue_id: z.string().max(80).optional().describe("Catalogue/backlog venue_id if applicable"),
+      name: z.string().max(200).optional().describe("Venue or event name"),
+      url: z.string().max(400).optional().describe("Official homepage or CFP URL if known"),
+    }),
+    handler: async (body) => {
+      const t = await api<Task>("/api/hermes/delegate", { json: body });
+      return {
+        task_id: t.id,
+        status: t.status,
+        note: "Hermes has taken over this web-research task in the background (starts within ~15s); the live card in chat will display its answer as soon as it finishes.",
+        _task: t,
+      };
+    },
+    render: ({ status, result }) => {
+      if (status !== "complete") return <Working text="Handing off to Hermes agent…" />;
+      const r = parseResult<{ _task: Task }>(result);
+      return <HermesTaskCard initialTask={r?._task ?? null} />;
+    },
+  });
+
+  useFrontendTool({
+    name: "check_hermes_tasks",
+    description: "Check the status and findings (`result`) of tasks the user or assistant delegated to Hermes.",
+    parameters: z.object({}),
+    handler: async () => api<Task[]>("/api/me/tasks"),
+  });
+
+  useFrontendTool({
     name: "request_date_check",
     description: "Ask the maintenance agent to re-check a venue's dates on its official website (e.g. when the user suspects an extension).",
     parameters: z.object({ venue_id: z.string() }),
@@ -249,25 +324,257 @@ function Tools() {
   });
 
   useFrontendTool({
+    name: "resolve_researcher_profile",
+    description:
+      "Given a Google Scholar profile link, Semantic Scholar link, ORCID iD, or researcher name + affiliation, search OpenAlex and Semantic Scholar to cross-discover their ORCID, OpenAlex author ID, Semantic Scholar ID and sample papers. Always show the match and ask the user 'Is that you?' before calling import_publications (unless they gave their exact ORCID directly).",
+    parameters: z.object({
+      query: z.string().max(200).optional().describe("Researcher name or pasted link/ID"),
+      google_scholar_url: z.string().max(400).optional(),
+      orcid: z.string().max(200).optional(),
+      semantic_scholar_url: z.string().max(300).optional(),
+      affiliation: z.string().max(200).optional(),
+    }),
+    handler: async (body) => {
+      const r = await api<{
+        query_name: string | null;
+        scholar_url: string | null;
+        scholar_parsed: boolean;
+        candidates: AuthorCandidate[];
+      }>("/api/me/profile/resolve-author", { json: body });
+      return { ...r, _candidates: r.candidates };
+    },
+    render: ({ status, result }) => {
+      if (status !== "complete") return <Working text="Looking up OpenAlex, Semantic Scholar & ORCID profiles…" />;
+      const r = parseResult<{ _candidates: AuthorCandidate[] }>(result);
+      return <AuthorMatchCards candidates={r?._candidates ?? []} />;
+    },
+  });
+
+  useFrontendTool({
     name: "find_semantic_scholar_author",
-    description: "Look up Semantic Scholar author profiles by name, so the user can pick theirs for importing publications.",
+    description: "Look up Semantic Scholar author profiles by name (prefer resolve_researcher_profile to find OpenAlex + ORCID + Semantic Scholar together).",
     parameters: z.object({ name: z.string() }),
     handler: async ({ name }) => api(`/api/me/profile/s2-search?name=${encodeURIComponent(name)}`),
   });
 
   useFrontendTool({
     name: "import_publications",
-    description: "Import the user's publications from ORCID (via OpenAlex) and/or a Semantic Scholar author id, then summarise topics and venues they publish in.",
-    parameters: z.object({ orcid: z.string().optional(), semantic_scholar_id: z.string().optional() }),
+    description:
+      "Save all confirmed researcher profile links (ORCID, OpenAlex author ID, Semantic Scholar ID, Google Scholar URL, homepage) and import publications from OpenAlex and Semantic Scholar, deriving top topics and venues.",
+    parameters: z.object({
+      orcid: z.string().optional(),
+      openalex_id: z.string().optional().describe("OpenAlex author id, e.g. A5023888391"),
+      semantic_scholar_id: z.string().optional().describe("Numeric Semantic Scholar author id or profile URL"),
+      google_scholar_url: z.string().optional(),
+      homepage: z.string().optional(),
+    }),
     handler: async (body) => {
       const p = await api<Profile>("/api/me/profile/import", { json: body });
-      await mutateProfile();
-      return { publications: p.publications.length, top_topics: p.derived.topics.slice(0, 8), top_venues: p.derived.venues.slice(0, 8) };
+      await Promise.all([mutateProfile(), swrMutate("/api/venues")]);
+      return {
+        publications: p.publications.length,
+        linked: p.links,
+        top_topics: p.derived.topics.slice(0, 8),
+        top_venues: p.derived.venues.slice(0, 8),
+      };
     },
     render: ({ status, result }) => {
-      if (status !== "complete") return <Working text="Importing your publications…" />;
+      if (status !== "complete") return <Working text="Linking accounts & importing publications…" />;
       const r = parseResult<{ publications: number }>(result);
       return <Done text={`Imported ${r?.publications ?? 0} publications`} />;
+    },
+  });
+
+  useFrontendTool({
+    name: "list_my_projects",
+    description: "List the user's paper project workspaces with their ids, stages, top candidate venues and acceptance intervals.",
+    parameters: z.object({}),
+    handler: async () => api("/api/me/projects"),
+  });
+
+  useFrontendTool({
+    name: "get_project",
+    description:
+      "Read a paper project workspace: title, abstract, manuscript stage, Bayesian rubric, candidate venues with acceptance posteriors (mean and 80% credible interval), review durations, deadlines and sequential submission pathways.",
+    parameters: z.object({ project_id: z.string() }),
+    handler: async ({ project_id }) => {
+      const p = await api<Project>(`/api/me/projects/${encodeURIComponent(project_id)}`);
+      return {
+        id: p.id,
+        title: p.title,
+        stage: p.stage,
+        abstract: p.abstract ? p.abstract.slice(0, 4000) : null,
+        queries: p.queries,
+        rubric: p.rubric,
+        weights: p.weights,
+        strategy_notes: p.strategy_notes,
+        candidates: p.candidates.map((c) => ({
+          key: c.key,
+          venue_id: c.venue_id,
+          short: c.short,
+          name: c.name,
+          type: c.type,
+          tier: c.venue?.tier ?? null,
+          similar_papers: c.hits,
+          scope_fit: c.scope_fit,
+          strategy_role: c.strategy_role,
+          posterior_mean_pct: Math.round(c.posterior.mean * 1000) / 10,
+          ci80_pct: [Math.round(c.posterior.ci80[0] * 1000) / 10, Math.round(c.posterior.ci80[1] * 1000) / 10],
+          prior: c.posterior.prior_label,
+          pareto: c.pareto,
+          review_days: c.turnaround_days,
+          next_deadline: c.venue?.next_deadline
+            ? `${c.venue.next_deadline.label} ${c.venue.next_deadline.date}${c.venue.next_deadline.status === "estimated" ? " (estimated)" : ""}`
+            : null,
+        })),
+        pathways: p.pathways,
+      };
+    },
+  });
+
+  useFrontendTool({
+    name: "save_paper_project",
+    description:
+      "Create a new paper project workspace or update an existing one (`project_id`), optionally scoring the manuscript's 4 rubric dimensions (1..5, where 3.0 is an average valid submission) and discovering candidate venues on OpenAlex to compute Bayesian acceptance posteriors.",
+    parameters: z.object({
+      project_id: z.string().optional().describe("Omit to create a new project; pass an existing id to update it."),
+      title: z.string().min(2).max(300).optional(),
+      abstract: z.string().max(15000).optional(),
+      stage: z.enum(["idea", "draft", "submission_ready"]).optional(),
+      queries: z.array(z.string()).min(1).max(6).optional().describe("2-5 short OpenAlex topic/method search queries"),
+      rubric: z
+        .object({
+          rigour: z.number().min(1).max(5).describe("Methodological/theoretical soundness (3.0 = typical valid submission)"),
+          novelty: z.number().min(1).max(5).describe("Originality of contribution (1..5)"),
+          empirical: z.number().min(1).max(5).describe("Depth of evaluation/evidence (1..5)"),
+          clarity: z.number().min(1).max(5).describe("Presentation clarity and completeness (1..5)"),
+          note: z.string().max(1200).optional().describe("1-2 sentences explaining strengths and gaps driving the score"),
+        })
+        .optional(),
+      weights: z
+        .object({
+          prestige: z.number().min(0).max(1),
+          acceptance: z.number().min(0).max(1),
+          speed: z.number().min(0).max(1),
+        })
+        .optional(),
+      open_access_only: z.boolean().optional(),
+      discover: z.boolean().optional().describe("Run OpenAlex venue search to populate/refresh candidates"),
+    }),
+    handler: async ({ project_id, title, abstract, stage, queries, rubric, weights, open_access_only, discover }) => {
+      const rubricBody = rubric ? { ...rubric, assessed_by: "assistant" as const } : undefined;
+      let proj: Project;
+      if (project_id) {
+        const patch: Record<string, unknown> = {};
+        if (title !== undefined) patch.title = title;
+        if (abstract !== undefined) patch.abstract = abstract;
+        if (stage !== undefined) patch.stage = stage;
+        if (queries !== undefined) patch.queries = queries;
+        if (rubricBody !== undefined) patch.rubric = rubricBody;
+        if (weights !== undefined) patch.weights = weights;
+        if (open_access_only !== undefined) patch.open_access_only = open_access_only;
+        proj = await api<Project>(`/api/me/projects/${encodeURIComponent(project_id)}`, { method: "PATCH", json: patch });
+      } else {
+        proj = await api<Project>("/api/me/projects", {
+          json: {
+            title: title || "Untitled manuscript",
+            abstract: abstract ?? null,
+            stage: stage ?? "draft",
+            queries,
+            rubric: rubricBody,
+            weights,
+            open_access_only: open_access_only ?? false,
+          },
+        });
+      }
+      if (discover ?? !project_id) {
+        proj = await api<Project>(`/api/me/projects/${encodeURIComponent(proj.id)}/discover`, {
+          json: queries ? { queries } : {},
+        });
+      }
+      await Promise.all([swrMutate("/api/me/projects"), swrMutate(`/api/me/projects/${proj.id}`, proj, { revalidate: false })]);
+      return {
+        project_id: proj.id,
+        url: `/projects/${proj.id}`,
+        candidates: proj.candidates.slice(0, 8).map((c) => ({
+          key: c.key,
+          venue_id: c.venue_id,
+          short: c.short,
+          posterior_mean_pct: Math.round(c.posterior.mean * 1000) / 10,
+          ci80_pct: [Math.round(c.posterior.ci80[0] * 1000) / 10, Math.round(c.posterior.ci80[1] * 1000) / 10],
+          prior: c.posterior.prior_label,
+          review_days: c.turnaround_days,
+          next_deadline: c.venue?.next_deadline?.date ?? null,
+        })),
+        pathways: proj.pathways,
+        _project: proj,
+      };
+    },
+    render: ({ status, result }) => {
+      if (status !== "complete") return <Working text="Updating project & computing Bayesian posteriors…" />;
+      const r = parseResult<{ _project: Project }>(result);
+      return <ProjectStrategyCard project={r?._project ?? null} />;
+    },
+  });
+
+  useFrontendTool({
+    name: "plan_project_strategy",
+    description:
+      "Record per-venue scope-fit scores (1..5), strategy roles ('ambitious' | 'target' | 'fallback'), short notes, and an overall sequential publication strategy summary on a paper project.",
+    parameters: z.object({
+      project_id: z.string(),
+      venues: z
+        .array(
+          z.object({
+            key_or_venue_id: z.string().describe("Catalogue venue_id (e.g. 'acl') or candidate key (e.g. 'openalex:S123')"),
+            scope_fit: z.number().min(1).max(5).optional().describe("Thematic & methodological fit to this specific venue (1..5)"),
+            strategy_role: z.enum(["ambitious", "target", "fallback"]).optional(),
+            note: z.string().max(400).optional(),
+          }),
+        )
+        .max(12)
+        .optional(),
+      strategy_notes: z.string().max(4000).optional().describe("Concise multi-step publication strategy summary saved to the project"),
+    }),
+    handler: async ({ project_id, venues: items, strategy_notes }) => {
+      let proj: Project | null = null;
+      for (const item of items ?? []) {
+        proj = await api<Project>(
+          `/api/me/projects/${encodeURIComponent(project_id)}/candidates/${encodeURIComponent(item.key_or_venue_id)}`,
+          {
+            method: "PUT",
+            json: {
+              ...(item.scope_fit !== undefined ? { scope_fit: item.scope_fit } : {}),
+              ...(item.strategy_role !== undefined ? { strategy_role: item.strategy_role } : {}),
+              ...(item.note !== undefined ? { note: item.note } : {}),
+            },
+          },
+        );
+      }
+      if (strategy_notes !== undefined) {
+        proj = await api<Project>(`/api/me/projects/${encodeURIComponent(project_id)}`, {
+          method: "PATCH",
+          json: { strategy_notes },
+        });
+      }
+      if (!proj) proj = await api<Project>(`/api/me/projects/${encodeURIComponent(project_id)}`);
+      await Promise.all([swrMutate("/api/me/projects"), swrMutate(`/api/me/projects/${proj.id}`, proj, { revalidate: false })]);
+      return {
+        project_id: proj.id,
+        top_candidates: proj.candidates.slice(0, 6).map((c) => ({
+          short: c.short,
+          role: c.strategy_role,
+          posterior_mean_pct: Math.round(c.posterior.mean * 1000) / 10,
+          ci80_pct: [Math.round(c.posterior.ci80[0] * 1000) / 10, Math.round(c.posterior.ci80[1] * 1000) / 10],
+        })),
+        pathways: proj.pathways,
+        _project: proj,
+      };
+    },
+    render: ({ status, result }) => {
+      if (status !== "complete") return <Working text="Saving venue fit & strategy plan…" />;
+      const r = parseResult<{ _project: Project }>(result);
+      return <ProjectStrategyCard project={r?._project ?? null} />;
     },
   });
 
@@ -279,7 +586,10 @@ function Context() {
   const { profile } = useProfile();
   const { venues } = useVenues();
   const { board } = useBoard();
+  const { projects } = useProjects(!!user);
   const pathname = usePathname();
+  const activeProjectId = pathname.startsWith("/projects/") ? pathname.split("/")[2] || null : null;
+  const { project: activeProject } = useProject(activeProjectId, !!user && !!activeProjectId);
   const following = venues.filter((v) => v.my?.status === "following").map((v) => v.short);
   useAgentContext({
     description: "The signed-in researcher",
@@ -299,16 +609,59 @@ function Context() {
       notes: (profile?.assistant_notes ?? []).map((n) => n.text),
       following,
       hidden: board.filter((b) => b.status === "hidden").map((b) => b.venue_id),
+      paper_projects: projects.map((p) => ({ id: p.id, title: p.title, stage: p.stage, candidates: p.candidate_count })),
     },
+  });
+  useAgentContext({
+    description: "Active paper project workspace (when viewing /projects/<id>)",
+    value: activeProject
+      ? {
+          project_id: activeProject.id,
+          title: activeProject.title,
+          stage: activeProject.stage,
+          has_abstract: !!activeProject.abstract,
+          rubric: activeProject.rubric
+            ? {
+                rigour: activeProject.rubric.rigour,
+                novelty: activeProject.rubric.novelty,
+                empirical: activeProject.rubric.empirical,
+                clarity: activeProject.rubric.clarity,
+                assessed_by: activeProject.rubric.assessed_by,
+              }
+            : null,
+          weights: {
+            prestige: activeProject.weights.prestige,
+            acceptance: activeProject.weights.acceptance,
+            speed: activeProject.weights.speed,
+          },
+          candidate_count: activeProject.candidates.length,
+          top_pathways: activeProject.pathways.slice(0, 2).map((p) => p.summary),
+        }
+      : null,
   });
   useAgentContext({ description: "Page the user is looking at", value: pathname });
   useAgentContext({ description: "Today's date", value: new Date().toISOString().slice(0, 10) });
   useConfigureSuggestions({
-    suggestions: [
-      { title: "Where should I submit my paper?", message: "I have a paper I want to submit. Can you help me find good venues for it?" },
-      { title: "What's due soon on my board?", message: "Which deadlines on my board are coming up in the next three months?" },
-      { title: "Set up my profile", message: "Help me set up my research profile. You can import my publications." },
-    ],
+    suggestions: activeProjectId
+      ? [
+          {
+            title: "Assess paper & acceptance intervals",
+            message: `Read my active project (${activeProjectId}), score its rubric honestly, assess scope fit for the top venues, and explain the Bayesian acceptance intervals.`,
+          },
+          {
+            title: "Plan an ambitious → fallback strategy",
+            message: `For project ${activeProjectId}, recommend a concrete sequential submission strategy (ambitious target, notification timeline, and realistic fallback) given my preferences.`,
+          },
+          {
+            title: "Fastest path to publication",
+            message: `For project ${activeProjectId}, compare fast-turnaround journals and upcoming conferences if speed to decision is my main priority.`,
+          },
+        ]
+      : [
+          { title: "Where should I submit my paper?", message: "I have a paper I want to submit. Can you set up a project workspace, estimate acceptance probabilities and suggest a strategy?" },
+          { title: "What's due soon on my board?", message: "Which deadlines on my board are coming up in the next three months?" },
+          { title: "Set up my profile", message: "Help me set up my research profile. You can import my publications." },
+        ],
   });
   return null;
 }

@@ -257,6 +257,15 @@ aoas:
 jmlr:
   h5: 130
   h5_source: Google Scholar Metrics 2025
+tmlr:
+  turnaround:
+    days: 60
+    source: https://jmlr.org/tmlr/
+    note: Target of roughly two months to decision
 tacl:
   h5: 96
   h5_source: Google Scholar Metrics 2025
+  turnaround:
+    days: 60
+    source: https://transacl.org/
+    note: Target of roughly two months per review round

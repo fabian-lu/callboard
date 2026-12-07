@@ -83,6 +83,41 @@ def _edition_brief(e: dict | None) -> dict | None:
     return {k: e.get(k) for k in ("year", "start", "end", "location", "status", "url")}
 
 
+def derive_turnaround(venue: dict, editions: list[dict], next_deadline: dict | None) -> dict | None:
+    """Estimate review duration (submission -> notification) from edition dates or explicit venue metadata."""
+    # 1. Prefer the upcoming edition that carries next_deadline, else latest edition with both dates
+    ordered = sorted(editions, key=lambda x: x["year"], reverse=True)
+    if next_deadline:
+        ordered.sort(key=lambda x: 0 if x["year"] == next_deadline.get("year") else 1)
+    for e in ordered:
+        dates = e.get("dates") or []
+        subs = [d for d in dates if d["kind"] in ("paper", "arr")]
+        notifs = [d for d in dates if d["kind"] == "notification"]
+        if not subs or not notifs:
+            continue
+        # Match earliest main submission with earliest notification at least 10 days after it
+        best = None
+        for s in subs:
+            sd = date.fromisoformat(s["date"])
+            for n in notifs:
+                nd = date.fromisoformat(n["date"])
+                span = (nd - sd).days
+                if 10 <= span <= 400 and (best is None or span < best[0]):
+                    st = "confirmed" if s.get("status") == "confirmed" and n.get("status") == "confirmed" else "estimated"
+                    best = (span, sd.isoformat(), nd.isoformat(), st, e["year"])
+        if best:
+            span, sd_iso, nd_iso, st, yr = best
+            return {"days": span, "status": st, "source": "edition", "year": yr,
+                    "submission_date": sd_iso, "notification_date": nd_iso, "note": None}
+
+    t = venue.get("turnaround")
+    if isinstance(t, dict) and isinstance(t.get("days"), int) and t["days"] > 0:
+        return {"days": t["days"], "status": "confirmed" if t.get("source") else "estimated",
+                "source": "venue", "year": None, "submission_date": None, "notification_date": None,
+                "note": t.get("note")}
+    return None
+
+
 def enrich(venue: dict, editions: list[dict], now: datetime) -> dict:
     """Venue + its editions, with derived fields the UI, the calendar and agents all use."""
     today = now.date().isoformat()
@@ -108,6 +143,7 @@ def enrich(venue: dict, editions: list[dict], now: datetime) -> dict:
         "last_event": _edition_brief(last_event),
         "next_event": _edition_brief(next_event),
         "next_deadline": next_deadline,
+        "turnaround_resolved": derive_turnaround(venue, out, next_deadline),
     }
 
 

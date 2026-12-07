@@ -28,7 +28,7 @@ function textToBase64(text: string): string {
 export const attachmentsConfig = {
   enabled: true,
   accept: UPLOAD_ACCEPT,
-  maxSize: 15 * 1024 * 1024,
+  maxSize: 25 * 1024 * 1024,
   onUpload: async (file: File) => {
     const r = await api<{ text: string; pages: number | null; truncated: boolean }>("/api/me/extract-text", {
       json: { filename: file.name, data_base64: await fileToBase64(file) },

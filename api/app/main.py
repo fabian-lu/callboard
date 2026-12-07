@@ -18,6 +18,8 @@ from .routes_admin import router as admin_router
 from .routes_demo import router as demo_router
 from .routes_assist import router as assist_router
 from .routes_catalogue import router as catalogue_router
+from .routes_llm import router as llm_router
+from .routes_projects import router as projects_router
 from .routes_user import router as user_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -88,6 +90,8 @@ app.include_router(catalogue_router)
 app.include_router(assist_router)
 app.include_router(account_router)
 app.include_router(user_router)
+app.include_router(projects_router)
+app.include_router(llm_router)
 app.include_router(admin_router)
 app.include_router(demo_router)
 

@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_USER = [
   { href: "/board", label: "My board" },
+  { href: "/projects", label: "Projects" },
   { href: "/venues", label: "Venues" },
   { href: "/dates", label: "Dates" },
   { href: "/profile", label: "Research profile" },
@@ -110,12 +111,23 @@ export function SiteHeader() {
             </DropdownMenu>
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
-              <Button variant="ghost" onClick={() => router.push(signInHref)}>
-                {demo ? "Start" : "Sign in"}
-              </Button>
-              <IfRegistrationOpen>
-                <Button onClick={() => router.push("/register")}>Create account</Button>
-              </IfRegistrationOpen>
+              {demo ? (
+                <>
+                  <Button variant="ghost" onClick={() => router.push("/login")}>
+                    Sign in
+                  </Button>
+                  <Button onClick={() => router.push("/start")}>Start demo</Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="ghost" onClick={() => router.push(signInHref)}>
+                    Sign in
+                  </Button>
+                  <IfRegistrationOpen>
+                    <Button onClick={() => router.push("/register")}>Create account</Button>
+                  </IfRegistrationOpen>
+                </>
+              )}
             </div>
           )}
           <Sheet open={open} onOpenChange={setOpen}>

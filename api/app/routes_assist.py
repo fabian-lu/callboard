@@ -9,13 +9,13 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
-from . import recommend as rec
+from . import backlog, recommend as rec
 from . import tasks
 from .auth import require_user
 from .catalog import Matcher, enriched, need_venue
 from .db import store
 from .external import SHAPE_ERRORS, UpstreamError, UpstreamNotFound, malformed, openalex, short_id
-from .models import ProposeIn, RecommendIn, Venue
+from .models import HermesDelegateIn, ProposeIn, RecommendIn, Venue
 from .security import rate_limit
 
 router = APIRouter(tags=["assistant"])
@@ -39,7 +39,8 @@ async def recommend(body: RecommendIn, user: dict = Depends(require_user)):
     rate_limit(f"recommend:{user['id']}", 30, 3600, "You asked for many recommendations; please try again in an hour.")
     catalogue = await run_in_threadpool(enriched, None, user)
     try:
-        return await rec.recommend(body.queries, body.kinds, body.since_year, body.open_access_only, body.limit, catalogue)
+        return await rec.recommend(body.queries, body.kinds, body.since_year, body.open_access_only, body.limit,
+                                   catalogue, persist_backlog=True, user=user)
     except SHAPE_ERRORS as e:
         raise malformed("OpenAlex", e)
 
@@ -77,6 +78,7 @@ async def propose(body: ProposeIn, response: Response, user: dict = Depends(requ
     catalogue = await run_in_threadpool(store.venues)
     found = _existing(catalogue, body.openalex_id, [body.name])
     if found:
+        await run_in_threadpool(backlog.promote_on_follow, found, user["id"])
         return {"venue": (await run_in_threadpool(enriched, found, user))[0], "created": False}
     if await run_in_threadpool(tasks.count_recent, user["id"], "research_venue") >= PROPOSALS_PER_DAY:
         raise HTTPException(429, f"You can propose at most {PROPOSALS_PER_DAY} venues per day.")
@@ -148,3 +150,22 @@ def request_check(vid: str, user: dict = Depends(require_user)):
     t = tasks.create("check_dates", vid, {"name": v["name"], "url": v.get("url"), "openalex_id": v.get("openalex_id"),
                                           "note": None}, user["id"])
     return {"task_id": t["id"]}
+
+
+@router.post("/api/hermes/delegate", summary="Hand off an open scholarly web-research question to the Hermes agent")
+def delegate_to_hermes(body: HermesDelegateIn, user: dict = Depends(require_user)):
+    rate_limit(f"hermes:{user['id']}", 25, 3600, "Too many background research tasks; please wait a little.")
+    vid = body.venue_id.strip() if body.venue_id else None
+    v = store.venue(vid) if vid else None
+    if vid and not v:
+        vid = None
+    name = (body.name or (v or {}).get("name") or None)
+    url = (body.url or (v or {}).get("url") or None)
+    oa_id = (v or {}).get("openalex_id")
+    t = tasks.create("web_research", vid, {
+        "name": name,
+        "url": url,
+        "openalex_id": oa_id,
+        "note": body.question,
+    }, user["id"])
+    return t

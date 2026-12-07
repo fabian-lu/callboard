@@ -11,9 +11,10 @@ import { Container, Loading, PageHeader, SectionTitle } from "@/components/page-
 import { useProfile, useSession } from "@/hooks/data";
 import { api } from "@/lib/api";
 import { ago } from "@/lib/dates";
-import type { CheckDays, Profile, User } from "@/lib/types";
+import { useSWRConfig } from "swr";
+import type { AuthorCandidate, CheckDays, Profile, User } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { ModelPicker } from "@/components/assistant/model-picker";
+import { LlmSettingsSection } from "@/components/llm-settings";
 
 const inputCls = "h-10 rounded-none border-[var(--input)]";
 const CHECK_OPTIONS: [CheckDays, string][] = [
@@ -94,7 +95,7 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
     try {
       await api("/api/me/profile", {
         method: "PATCH",
-        json: { summary: p.summary, fields: p.fields, keywords: p.keywords, methods: p.methods, career_stage: p.career_stage, preferences: p.preferences, links: p.links },
+        json: { summary: p.summary, fields: p.fields, keywords: p.keywords, methods: p.methods, career_stage: p.career_stage, preferences: p.preferences },
       });
       toast("Profile saved");
       onSaved();
@@ -160,17 +161,41 @@ function ProfileForm({ profile, onSaved }: { profile: Profile; onSaved: () => vo
 }
 
 function Accounts({ profile, onChanged }: { profile: Profile; onChanged: () => void }) {
+  const { mutate } = useSWRConfig();
   const [orcid, setOrcid] = useState(profile.links.orcid ?? "");
+  const [openalexId, setOpenalexId] = useState(profile.links.openalex ?? "");
+  const [s2Id, setS2Id] = useState(profile.links.semantic_scholar ?? "");
   const [s2Name, setS2Name] = useState("");
   const [s2Hits, setS2Hits] = useState<{ author_id: string; name: string; affiliations: string[]; paper_count: number }[] | null>(null);
   const [scholar, setScholar] = useState(profile.links.google_scholar ?? "");
+  const [homepage, setHomepage] = useState(profile.links.homepage ?? "");
+  const [resolved, setResolved] = useState<AuthorCandidate[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+
+  async function saveLinks(patch: Partial<Profile["links"]>) {
+    setBusy("savelinks");
+    try {
+      await api("/api/me/profile", { method: "PATCH", json: { links: { ...profile.links, ...patch } } });
+      toast("Profile links saved");
+      onChanged();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not save links");
+    } finally {
+      setBusy(null);
+    }
+  }
 
   async function importFrom(body: Record<string, string>, what: string) {
     setBusy(what);
     try {
       const p = await api<Profile>("/api/me/profile/import", { json: body });
-      toast(`Imported publications`, { description: `${p.publications.length} publications in your profile now.` });
+      await mutate("/api/venues");
+      toast(`Linked accounts & imported publications`, { description: `${p.publications.length} publications in your profile now.` });
+      if (p.links.orcid) setOrcid(p.links.orcid);
+      if (p.links.openalex) setOpenalexId(p.links.openalex);
+      if (p.links.semantic_scholar) setS2Id(p.links.semantic_scholar);
+      if (p.links.google_scholar) setScholar(p.links.google_scholar);
+      if (p.links.homepage) setHomepage(p.links.homepage);
       onChanged();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Import failed");
@@ -182,20 +207,161 @@ function Accounts({ profile, onChanged }: { profile: Profile; onChanged: () => v
   return (
     <section className="mt-14" data-tour="profile-accounts">
       <SectionTitle>Linked accounts</SectionTitle>
-      <Row label="ORCID" hint="Your publications are fetched through OpenAlex, using your ORCID iD.">
+      <Row
+        label="Google Scholar & auto-discovery"
+        hint="Paste your Google Scholar URL (or enter your name) to find and link your ORCID, OpenAlex and Semantic Scholar profiles together."
+      >
         <div className="flex flex-wrap gap-2">
-          <Input value={orcid} onChange={(e) => setOrcid(e.target.value)} placeholder="0000-0002-1825-0097" className={cn(inputCls, "max-w-xs font-mono")} />
-          <Button variant="outline" disabled={!orcid || busy === "orcid"} onClick={() => importFrom({ orcid: orcid.trim() }, "orcid")}>
-            {busy === "orcid" ? <Loader2 className="animate-spin" /> : <RefreshCw />} Import
+          <Input
+            value={scholar}
+            onChange={(e) => setScholar(e.target.value)}
+            placeholder="https://scholar.google.com/citations?user=… or your name"
+            className={cn(inputCls, "max-w-md")}
+          />
+          <Button
+            variant="default"
+            disabled={!scholar.trim() || busy === "resolve"}
+            onClick={async () => {
+              setBusy("resolve");
+              try {
+                const isScholar = scholar.includes("scholar.google.");
+                const r = await api<{ candidates: AuthorCandidate[] }>("/api/me/profile/resolve-author", {
+                  json: isScholar ? { google_scholar_url: scholar.trim() } : { query: scholar.trim() },
+                });
+                setResolved(r.candidates);
+              } catch (e) {
+                toast.error(e instanceof Error ? e.message : "Profile lookup failed");
+              } finally {
+                setBusy(null);
+              }
+            }}
+          >
+            {busy === "resolve" ? <Loader2 className="animate-spin" /> : <Search />} Find &amp; link profiles
+          </Button>
+          <Button variant="outline" disabled={busy === "savelinks"} onClick={() => void saveLinks({ google_scholar: scholar.trim() || null })}>
+            Save link
           </Button>
         </div>
+        {profile.links.google_scholar && (
+          <div className="mt-1.5 text-[12.5px]">
+            Saved:{" "}
+            <a href={profile.links.google_scholar} target="_blank" rel="noreferrer" className="link-u font-mono">
+              {profile.links.google_scholar}
+            </a>
+          </div>
+        )}
+        {resolved && (
+          <ul className="mt-3 divide-y divide-border border border-black bg-[var(--sand-light)]">
+            {resolved.length === 0 && (
+              <li className="p-3 text-sm text-muted-foreground">No matching OpenAlex, ORCID or Semantic Scholar profile found.</li>
+            )}
+            {resolved.map((c, idx) => {
+              const badges = [
+                c.links.orcid && `ORCID ${c.links.orcid}`,
+                c.links.openalex && `OpenAlex ${c.links.openalex}`,
+                c.links.semantic_scholar && `Semantic Scholar ${c.links.semantic_scholar}`,
+                c.links.google_scholar && "Google Scholar",
+              ].filter(Boolean);
+              return (
+                <li key={idx} className="flex flex-col gap-2 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="font-bold">{c.name}</div>
+                    <div className="text-[13px] text-muted-foreground">
+                      {c.affiliations.join(" · ") || "Affiliation unlisted"} · {c.works_count} works
+                    </div>
+                    {badges.length > 0 && (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {badges.map((b) => (
+                          <span key={b} className="border border-border bg-white px-2 py-0.5 font-mono text-[11px]">
+                            {b}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {c.sample_papers.length > 0 && (
+                      <div className="mt-1.5 text-[12px] text-muted-foreground">e.g. {c.sample_papers.slice(0, 2).join(" · ")}</div>
+                    )}
+                  </div>
+                  <Button
+                    size="sm"
+                    disabled={busy === `res-${idx}` || (!c.links.orcid && !c.links.openalex && !c.links.semantic_scholar)}
+                    onClick={async () => {
+                      const body: Record<string, string> = {};
+                      if (c.links.orcid) body.orcid = c.links.orcid;
+                      if (c.links.openalex) body.openalex_id = c.links.openalex;
+                      if (c.links.semantic_scholar) body.semantic_scholar_id = c.links.semantic_scholar;
+                      if (c.links.google_scholar) body.google_scholar_url = c.links.google_scholar;
+                      await importFrom(body, `res-${idx}`);
+                      setResolved(null);
+                    }}
+                  >
+                    {busy === `res-${idx}` ? <Loader2 className="animate-spin" /> : <Check />} Yes, link all &amp; import
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </Row>
-      <Row label="Semantic Scholar" hint={profile.links.semantic_scholar ? `Linked: author ${profile.links.semantic_scholar}` : "Find your author profile by name."}>
+
+      <Row label="ORCID iD" hint="Fetches your publications and topics through OpenAlex.">
         <div className="flex flex-wrap gap-2">
-          <Input value={s2Name} onChange={(e) => setS2Name(e.target.value)} placeholder="Your name" className={cn(inputCls, "max-w-xs")} />
+          <Input value={orcid} onChange={(e) => setOrcid(e.target.value)} placeholder="0000-0002-1825-0097" className={cn(inputCls, "max-w-xs font-mono")} />
+          <Button variant="outline" disabled={!orcid.trim() || busy === "orcid"} onClick={() => void importFrom({ orcid: orcid.trim() }, "orcid")}>
+            {busy === "orcid" ? <Loader2 className="animate-spin" /> : <RefreshCw />} Save &amp; import
+          </Button>
+          {orcid !== (profile.links.orcid ?? "") && (
+            <Button variant="ghost" onClick={() => void saveLinks({ orcid: orcid.trim() || null })}>
+              Save ID only
+            </Button>
+          )}
+        </div>
+        {profile.links.orcid && (
+          <div className="mt-1.5 text-[12.5px]">
+            Saved:{" "}
+            <a href={`https://orcid.org/${profile.links.orcid}`} target="_blank" rel="noreferrer" className="link-u font-mono">
+              https://orcid.org/{profile.links.orcid}
+            </a>
+          </div>
+        )}
+      </Row>
+
+      <Row label="OpenAlex Author ID" hint="Your OpenAlex author record (e.g. A5023888391 or full openalex.org URL).">
+        <div className="flex flex-wrap gap-2">
+          <Input value={openalexId} onChange={(e) => setOpenalexId(e.target.value)} placeholder="A5023888391" className={cn(inputCls, "max-w-xs font-mono")} />
           <Button
             variant="outline"
-            disabled={!s2Name || busy === "s2s"}
+            disabled={!openalexId.trim() || busy === "oa"}
+            onClick={() => void importFrom({ openalex_id: openalexId.trim() }, "oa")}
+          >
+            {busy === "oa" ? <Loader2 className="animate-spin" /> : <RefreshCw />} Save &amp; import
+          </Button>
+          {openalexId !== (profile.links.openalex ?? "") && (
+            <Button variant="ghost" onClick={() => void saveLinks({ openalex: openalexId.trim() || null })}>
+              Save ID only
+            </Button>
+          )}
+        </div>
+        {profile.links.openalex && (
+          <div className="mt-1.5 text-[12.5px]">
+            Saved:{" "}
+            <a href={`https://openalex.org/${profile.links.openalex}`} target="_blank" rel="noreferrer" className="link-u font-mono">
+              https://openalex.org/{profile.links.openalex}
+            </a>
+          </div>
+        )}
+      </Row>
+
+      <Row label="Semantic Scholar" hint="Your numeric Semantic Scholar author ID (or profile URL), or search by name.">
+        <div className="flex flex-wrap gap-2">
+          <Input value={s2Id} onChange={(e) => setS2Id(e.target.value)} placeholder="e.g. 2402719885 or profile URL" className={cn(inputCls, "max-w-xs font-mono")} />
+          <Button variant="outline" disabled={!s2Id.trim() || busy === "s2id"} onClick={() => void importFrom({ semantic_scholar_id: s2Id.trim() }, "s2id")}>
+            {busy === "s2id" ? <Loader2 className="animate-spin" /> : <RefreshCw />} Save &amp; import
+          </Button>
+          <Input value={s2Name} onChange={(e) => setS2Name(e.target.value)} placeholder="Or search by name…" className={cn(inputCls, "max-w-[200px]")} />
+          <Button
+            variant="ghost"
+            disabled={!s2Name.trim() || busy === "s2s"}
             onClick={async () => {
               setBusy("s2s");
               try {
@@ -210,6 +376,19 @@ function Accounts({ profile, onChanged }: { profile: Profile; onChanged: () => v
             {busy === "s2s" ? <Loader2 className="animate-spin" /> : <Search />} Search
           </Button>
         </div>
+        {profile.links.semantic_scholar && (
+          <div className="mt-1.5 text-[12.5px]">
+            Saved:{" "}
+            <a
+              href={`https://www.semanticscholar.org/author/${profile.links.semantic_scholar}`}
+              target="_blank"
+              rel="noreferrer"
+              className="link-u font-mono"
+            >
+              https://www.semanticscholar.org/author/{profile.links.semantic_scholar}
+            </a>
+          </div>
+        )}
         {s2Hits && (
           <ul className="mt-3 divide-y divide-border border border-border">
             {s2Hits.length === 0 && <li className="p-3 text-sm text-muted-foreground">No author found under that name.</li>}
@@ -221,7 +400,7 @@ function Accounts({ profile, onChanged }: { profile: Profile; onChanged: () => v
                     {h.affiliations?.join(", ") || "no affiliation listed"} · {h.paper_count} papers
                   </span>
                 </span>
-                <Button size="sm" disabled={busy === h.author_id} onClick={() => importFrom({ semantic_scholar_id: h.author_id }, h.author_id)}>
+                <Button size="sm" disabled={busy === h.author_id} onClick={() => void importFrom({ semantic_scholar_id: h.author_id }, h.author_id)}>
                   {busy === h.author_id ? <Loader2 className="animate-spin" /> : null} This is me
                 </Button>
               </li>
@@ -229,20 +408,22 @@ function Accounts({ profile, onChanged }: { profile: Profile; onChanged: () => v
           </ul>
         )}
       </Row>
-      <Row label="Google Scholar" hint="Google Scholar has no API, so we only keep the link. Publications come from ORCID and Semantic Scholar.">
+
+      <Row label="Personal homepage" hint="Optional academic homepage or lab page.">
         <div className="flex flex-wrap gap-2">
-          <Input value={scholar} onChange={(e) => setScholar(e.target.value)} placeholder="https://scholar.google.com/citations?user=…" className={cn(inputCls, "max-w-md")} />
-          <Button
-            variant="outline"
-            onClick={async () => {
-              await api("/api/me/profile", { method: "PATCH", json: { links: { ...profile.links, google_scholar: scholar || null } } });
-              toast("Saved");
-              onChanged();
-            }}
-          >
+          <Input value={homepage} onChange={(e) => setHomepage(e.target.value)} placeholder="https://…" className={cn(inputCls, "max-w-md")} />
+          <Button variant="outline" disabled={busy === "savelinks"} onClick={() => void saveLinks({ homepage: homepage.trim() || null })}>
             Save
           </Button>
         </div>
+        {profile.links.homepage && (
+          <div className="mt-1.5 text-[12.5px]">
+            Saved:{" "}
+            <a href={profile.links.homepage} target="_blank" rel="noreferrer" className="link-u font-mono">
+              {profile.links.homepage}
+            </a>
+          </div>
+        )}
       </Row>
       {profile.publications.length > 0 && (
         <Row label="Publications" hint={`${profile.publications.length} imported`}>
@@ -450,14 +631,9 @@ export default function ProfilePage() {
         intro="The assistant reads this before it suggests anything. You can fill it in yourself, import your publications, or just talk to the assistant and let it take notes."
       />
       <ProfileForm key={profile.updated_at ?? "new"} profile={profile} onSaved={() => mutate()} />
-      <Accounts profile={profile} onChanged={() => mutate()} />
+      <Accounts key={JSON.stringify(profile.links)} profile={profile} onChanged={() => mutate()} />
       <Memory profile={profile} onChanged={() => mutate()} />
-      <section className="mt-14">
-        <SectionTitle>Assistant model</SectionTitle>
-        <Row label="Model" hint="Which AI model the assistant runs on. Kimi K3 is the default; flash models answer faster.">
-          <ModelPicker />
-        </Row>
-      </section>
+      <LlmSettingsSection />
       <Account user={user} />
     </Container>
   );

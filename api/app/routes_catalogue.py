@@ -7,8 +7,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import Response
 from pydantic import ValidationError
 
-from . import core, ics
-from .auth import current_user, writer, writer_user_id
+from . import core, ics, source_check
+from .auth import bearer_token, current_user, writer, writer_user_id
 from .catalog import enriched, followed_intervals, need_venue, now, roll_forward
 from .config import settings
 from .db import store
@@ -95,7 +95,14 @@ def create_venue(body: VenueCreate, request: Request, who: str = Depends(writer)
 @router.patch("/api/venues/{vid}", tags=["write"], summary="Update venue metadata (description, examples, h5, …)")
 def patch_venue(vid: str, body: VenuePatch, who: str = Depends(writer)):
     old = need_venue(vid)
-    new = _validate(Venue, {**old, **body.model_dump(mode="json", exclude_unset=True, exclude={"reason"})})
+    patch_data = body.model_dump(mode="json", exclude_unset=True, exclude={"reason"})
+    if (
+        "review_status" not in patch_data
+        and old.get("review_status") in ("proposed", "backlog")
+        and (patch_data.get("scope") and patch_data.get("scope") != "Not researched yet.")
+    ):
+        patch_data["review_status"] = "curated"
+    new = _validate(Venue, {**old, **patch_data})
     lines = core.diff_fields(old, new)
     if lines:
         store.save_venue(new, who, "update", lines, body.reason)
@@ -122,14 +129,17 @@ def _save_edition(vid: str, year: int, new: dict, who: str, source, reason):
 
 
 @router.put("/api/venues/{vid}/editions/{year}", tags=["write"], summary="Create or fully replace an edition")
-def put_edition(vid: str, year: int, body: EditionWrite, who: str = Depends(writer)):
+def put_edition(vid: str, year: int, body: EditionWrite, request: Request, who: str = Depends(writer)):
     need_venue(vid)
+    old = store.edition(vid, year)
     new = _validate(Edition, {**body.model_dump(mode="json", exclude={"reason"}), "year": year})
+    if bearer_token(request) is not None:
+        source_check.verify_maintainer_confirmation(old, new, new.get("source"))
     return _save_edition(vid, year, new, who, new.get("source"), body.reason)
 
 
 @router.patch("/api/venues/{vid}/editions/{year}", tags=["write"], summary="Change parts of an edition")
-def patch_edition(vid: str, year: int, body: EditionPatch, who: str = Depends(writer)):
+def patch_edition(vid: str, year: int, body: EditionPatch, request: Request, who: str = Depends(writer)):
     need_venue(vid)
     old = store.edition(vid, year)
     if old is None:
@@ -148,7 +158,10 @@ def patch_edition(vid: str, year: int, body: EditionPatch, who: str = Depends(wr
                 by_key[k] = {**by_key.get(k, {}), **pd}
         merged["dates"] = list(by_key.values())
     new = _validate(Edition, merged)
-    return _save_edition(vid, year, new, who, body.source or old.get("source"), body.reason)
+    effective_source = body.source or new.get("source") or old.get("source")
+    if bearer_token(request) is not None:
+        source_check.verify_maintainer_confirmation(old, new, effective_source)
+    return _save_edition(vid, year, new, who, effective_source, body.reason)
 
 
 @router.post("/api/venues/{vid}/editions/{year}/verify", tags=["write"], summary="Record that you checked an edition and nothing changed")

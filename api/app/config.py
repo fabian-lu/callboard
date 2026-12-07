@@ -52,6 +52,12 @@ class Settings:
     openalex_mailto: str | None = None
     openalex_api_key: str | None = None
     s2_api_key: str | None = None
+    ollama_api_key: str | None = None
+    ollama_base_url: str = "https://ollama.com/v1"
+    assistant_model: str = "kimi-k3"
+    assistant_models: list[str] = field(default_factory=list)
+    hermes_model: str = "kimi-k3"
+    hermes_base_url: str = "https://ollama.com/v1"
     import_v1_sqlite: str | None = None
     roll_forward_hours: float = 6.0
 
@@ -96,6 +102,12 @@ class Settings:
             openalex_mailto=env.get("OPENALEX_MAILTO") or None,
             openalex_api_key=env.get("OPENALEX_API_KEY") or None,
             s2_api_key=env.get("S2_API_KEY") or None,
+            ollama_api_key=(env.get("OLLAMA_API_KEY") or "").strip() or None,
+            ollama_base_url=(env.get("OLLAMA_BASE_URL") or "").strip() or "https://ollama.com/v1",
+            assistant_model=(env.get("ASSISTANT_MODEL") or "").strip() or "kimi-k3",
+            assistant_models=_list(env.get("ASSISTANT_MODELS")),
+            hermes_model=(env.get("HERMES_MODEL") or "").strip() or "kimi-k3",
+            hermes_base_url=(env.get("HERMES_BASE_URL") or env.get("OLLAMA_BASE_URL") or "").strip() or "https://ollama.com/v1",
             import_v1_sqlite=env.get("IMPORT_V1_SQLITE") or None,
             roll_forward_hours=float(env.get("ROLL_FORWARD_HOURS", "6") or 0),
         )

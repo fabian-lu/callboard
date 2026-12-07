@@ -11,7 +11,7 @@ Kind = Literal["conference", "journal", "track"]
 Area = Literal["nlp", "ml", "dm", "stats", "bench"]
 Tier = Literal["A*", "A", "B", "C", "unranked"]
 DateKind = Literal["abstract", "paper", "arr", "commitment", "rebuttal", "notification", "camera", "other"]
-ReviewStatus = Literal["curated", "proposed"]
+ReviewStatus = Literal["curated", "proposed", "backlog"]
 
 
 class Strict(BaseModel):
@@ -106,6 +106,12 @@ class Acceptance(Strict):
     note: Optional[str] = None
 
 
+class Turnaround(Strict):
+    days: int = Field(ge=1, le=1000, description="Typical days from submission to first decision.")
+    source: Optional[str] = None
+    note: Optional[str] = None
+
+
 class Venue(Strict):
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9-]*$")
     short: str
@@ -123,6 +129,7 @@ class Venue(Strict):
     url: str
     open_access: Optional[bool] = None
     acceptance: Optional[Acceptance] = None
+    turnaround: Optional[Turnaround] = None
     h5: Optional[int] = None
     h5_source: Optional[str] = None
     examples: list[Paper] = []
@@ -157,6 +164,7 @@ class VenuePatch(Strict):
     url: Optional[str] = None
     open_access: Optional[bool] = None
     acceptance: Optional[Acceptance] = None
+    turnaround: Optional[Turnaround] = None
     h5: Optional[int] = None
     h5_source: Optional[str] = None
     examples: Optional[list[Paper]] = None
@@ -369,8 +377,36 @@ class NoteIn(Strict):
 
 
 class ProfileImport(Strict):
-    orcid: Optional[str] = Field(None, max_length=100)
-    semantic_scholar_id: Optional[str] = Field(None, max_length=100)
+    orcid: Optional[str] = Field(None, max_length=200)
+    openalex_id: Optional[str] = Field(None, max_length=200)
+    semantic_scholar_id: Optional[str] = Field(None, max_length=200)
+    google_scholar_url: Optional[str] = Field(None, max_length=300)
+    homepage: Optional[str] = Field(None, max_length=300)
+
+
+class AuthorResolveIn(Strict):
+    query: Optional[str] = Field(None, max_length=200)
+    google_scholar_url: Optional[str] = Field(None, max_length=400)
+    orcid: Optional[str] = Field(None, max_length=200)
+    semantic_scholar_url: Optional[str] = Field(None, max_length=300)
+    affiliation: Optional[str] = Field(None, max_length=200)
+
+
+class AuthorCandidateLinks(Strict):
+    orcid: Optional[str] = None
+    openalex: Optional[str] = None
+    semantic_scholar: Optional[str] = None
+    google_scholar: Optional[str] = None
+
+
+class AuthorCandidate(Strict):
+    name: str
+    affiliations: list[str] = []
+    works_count: int = 0
+    cited_by_count: Optional[int] = None
+    sample_papers: list[str] = []
+    links: AuthorCandidateLinks = AuthorCandidateLinks()
+    confidence: Literal["high", "medium", "low"] = "medium"
 
 
 class S2Author(Strict):
@@ -393,8 +429,15 @@ class ProposeIn(Strict):
     _oa = field_validator("openalex_id", mode="before")(short_openalex_id)
 
 
-TaskKind = Literal["research_venue", "check_dates"]
+TaskKind = Literal["research_venue", "check_dates", "web_research"]
 TaskStatus = Literal["open", "done", "failed"]
+
+
+class HermesDelegateIn(Strict):
+    venue_id: Optional[str] = Field(None, max_length=80)
+    name: Optional[str] = Field(None, max_length=200)
+    url: Optional[str] = Field(None, max_length=400)
+    question: str = Field(min_length=4, max_length=500)
 
 
 class TaskPayload(Strict):
@@ -441,3 +484,85 @@ class RecommendIn(Strict):
                 raise ValueError("each query must be at most 200 characters")
             out.append(q)
         return out
+
+
+# ---------------------------------------------------------------- paper projects & Bayesian assessment
+
+ProjectStage = Literal["idea", "draft", "submission_ready"]
+StrategyRole = Literal["ambitious", "target", "fallback"]
+
+
+class RubricIn(Strict):
+    rigour: float = Field(ge=1.0, le=5.0, description="Methodological and theoretical soundness (1..5)")
+    novelty: float = Field(ge=1.0, le=5.0, description="Originality of the contribution (1..5)")
+    empirical: float = Field(ge=1.0, le=5.0, description="Depth of empirical evaluation or evidence (1..5)")
+    clarity: float = Field(ge=1.0, le=5.0, description="Presentation clarity and structure (1..5)")
+    note: Optional[str] = Field(None, max_length=1500)
+    assessed_by: Literal["user", "assistant"] = "user"
+
+
+class StrategyWeights(Strict):
+    prestige: float = Field(0.40, ge=0.0, le=1.0)
+    acceptance: float = Field(0.35, ge=0.0, le=1.0)
+    speed: float = Field(0.25, ge=0.0, le=1.0)
+
+
+def _clean_queries(v: list[str] | None) -> list[str] | None:
+    if v is None:
+        return None
+    out = []
+    for q in v:
+        q = " ".join(str(q).split())
+        if not q:
+            continue
+        if len(q) > 200:
+            raise ValueError("each query must be at most 200 characters")
+        if q not in out:
+            out.append(q)
+    return out[:6]
+
+
+class ProjectCreate(Strict):
+    title: str = Field(min_length=2, max_length=300)
+    abstract: Optional[str] = Field(None, max_length=20000)
+    stage: ProjectStage = "draft"
+    queries: Optional[list[str]] = Field(None, max_length=6)
+    rubric: Optional[RubricIn] = None
+    weights: Optional[StrategyWeights] = None
+    open_access_only: bool = False
+    kinds: Optional[list[Literal["journal", "conference"]]] = None
+    strategy_notes: Optional[str] = Field(None, max_length=6000)
+    venue_ids: list[str] = Field(default_factory=list, max_length=30)
+
+    _q = field_validator("queries")(_clean_queries)
+
+
+class ProjectPatch(Strict):
+    title: Optional[str] = Field(None, min_length=2, max_length=300)
+    abstract: Optional[str] = Field(None, max_length=20000)
+    stage: Optional[ProjectStage] = None
+    queries: Optional[list[str]] = Field(None, max_length=6)
+    rubric: Optional[RubricIn] = None
+    weights: Optional[StrategyWeights] = None
+    open_access_only: Optional[bool] = None
+    kinds: Optional[list[Literal["journal", "conference"]]] = None
+    strategy_notes: Optional[str] = Field(None, max_length=6000)
+
+    _q = field_validator("queries")(_clean_queries)
+
+
+class ProjectDiscoverIn(Strict):
+    queries: Optional[list[str]] = Field(None, max_length=6)
+    kinds: Optional[list[Literal["journal", "conference"]]] = None
+    open_access_only: Optional[bool] = None
+    limit: int = Field(14, ge=1, le=25)
+
+    _q = field_validator("queries")(_clean_queries)
+
+
+class ProjectCandidatePatch(Strict):
+    venue_id: Optional[str] = Field(None, max_length=80)
+    scope_fit: Optional[float] = Field(None, ge=1.0, le=5.0)
+    strategy_role: Optional[StrategyRole] = None
+    pinned: Optional[bool] = None
+    note: Optional[str] = Field(None, max_length=600)

@@ -46,15 +46,15 @@ def test_review_queue_and_calendar(client):
     assert "BEGIN:VCALENDAR" in r.text and "ACL 20" in r.text
 
 
-def _conference(c: TestClient, vid: str, status: str) -> int:
+def _conference(admin_c: TestClient, vid: str, status: str) -> int:
     """A test conference with one upcoming edition whose dates are all `status`; returns the edition's year."""
     soon = date.today() + timedelta(days=60)
     body = {"id": vid, "short": vid.upper(), "name": f"Conference {vid}", "kind": "conference", "areas": ["ml"],
             "tier": "B", "summary": "s", "scope": "s", "submission": "s", "url": "https://example.org"}
-    assert c.post("/api/venues", json=body, headers=HERMES).status_code == 201
+    assert admin_c.post("/api/venues", json=body).status_code == 201
     ed = {"start": (soon + timedelta(days=90)).isoformat(), "location": "Bielefeld, Germany", "status": status,
           "dates": [{"kind": "paper", "date": soon.isoformat(), "status": status}]}
-    assert c.put(f"/api/venues/{vid}/editions/{soon.year}", json=ed, headers=HERMES).status_code == 200
+    assert admin_c.put(f"/api/venues/{vid}/editions/{soon.year}", json=ed).status_code == 200
     return soon.year
 
 
@@ -93,10 +93,10 @@ def test_review_queue_followed_only(client):
     assert all(set(i) <= {"venue", "year", "soonest", "checked_at", "issues", "url", "source"} for i in items)
 
 
-def test_review_queue_followed_due_rule(client):
+def test_review_queue_followed_due_rule(client, admin_client):
     """An edition of a followed venue is due when it wasn't checked within the shortest interval of its followers."""
-    year = _conference(client, "both", "confirmed")
-    _conference(client, "lonely", "estimated")  # followed by nobody
+    year = _conference(admin_client, "both", "confirmed")
+    _conference(admin_client, "lonely", "estimated")  # followed by nobody
     ada = signup(client)
     assert client.patch("/api/me", json={"check_days": 7}).json()["check_days"] == 7
     client.put("/api/me/board/both", json={"status": "following"})
@@ -250,3 +250,47 @@ def test_matcher_real_openalex_names():
     assert m.match(None, ["neural information processing systems"], conference=True) == "neurips"
     db.store.save_venue({**db.store.venue("kdd"), "openalex_id": "S1"}, "t", "update", [], log=False)
     assert Matcher(db.store.venues()).match("S1", ["whatever"]) == "kdd"
+
+
+def test_maintainer_confirmed_dates_require_verified_source(client, monkeypatch):
+    from app import source_check
+
+    # 1. Estimated dates from Hermes do not require source date matching
+    est = {"start": "2032-09-20", "status": "estimated",
+           "dates": [{"kind": "paper", "date": "2032-05-10", "status": "estimated"}],
+           "reason": "projected"}
+    assert client.put("/api/venues/acl/editions/2032", json=est, headers=HERMES).status_code == 200
+
+    # 2. Missing source URL on confirmed date -> 422
+    bad_no_src = {"dates": [{"kind": "paper", "date": "2032-05-10", "status": "confirmed"}]}
+    r = client.patch("/api/venues/acl/editions/2032", json=bad_no_src, headers=HERMES)
+    assert r.status_code == 422 and "source" in r.text.lower()
+
+    # 3. Aggregator URL -> 422
+    bad_agg = {"source": "http://www.wikicfp.com/cfp/servlet/event.showcfp?eventid=1",
+               "dates": [{"kind": "paper", "date": "2032-05-10", "status": "confirmed"}]}
+    r = client.patch("/api/venues/acl/editions/2032", json=bad_agg, headers=HERMES)
+    assert r.status_code == 422 and "aggregator" in r.text.lower()
+
+    # 4. Non-existent domain (like icdm2027.org) -> 422
+    bad_dns = {"source": "https://icdm2032-nonexistent-domain.invalid/cfp",
+               "dates": [{"kind": "paper", "date": "2032-05-10", "status": "confirmed"}]}
+    r = client.patch("/api/venues/acl/editions/2032", json=bad_dns, headers=HERMES)
+    assert r.status_code == 422 and "resolve" in r.text.lower()
+
+    # 5. Live official page that does NOT contain the submitted date -> 422
+    monkeypatch.setattr(source_check, "fetch_source_text",
+                        lambda url: "ACL 2032 Call for Papers. Important dates: Full paper deadline May 18, 2032.")
+    wrong_date = {"source": "https://2032.aclweb.org/calls/main",
+                  "dates": [{"kind": "paper", "date": "2032-05-10", "status": "confirmed"}]}
+    r = client.patch("/api/venues/acl/editions/2032", json=wrong_date, headers=HERMES)
+    assert r.status_code == 422 and "2032-05-10" in r.text
+
+    # 6. Live official page that DOES contain the submitted date (human format) -> 200
+    right_date = {"source": "https://2032.aclweb.org/calls/main",
+                  "dates": [{"kind": "paper", "date": "2032-05-18", "status": "confirmed"}],
+                  "reason": "Official CFP"}
+    r = client.patch("/api/venues/acl/editions/2032", json=right_date, headers=HERMES)
+    assert r.status_code == 200 and r.json()["dates"][0]["status"] == "confirmed"
+    assert source_check.text_mentions_date("Camera-ready due Sept. 9, 2027", "2027-09-09")
+    assert source_check.text_mentions_date("Conference: 17-22 August 2027", "2027-08-17")

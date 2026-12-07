@@ -75,7 +75,7 @@ def test_recommend(user_client):
     assert len(top["evidence"]) == 3 and top["evidence"][0]["title"] == "Paper 1"
     assert set(top["evidence"][0]) == {"title", "year", "cited_by", "url"}
     ipm = next(c for c in cands if c["openalex_id"] == "S200")
-    assert ipm["venue_id"] is None and ipm["venue"] is None and ipm["type"] == "journal" and 0 < ipm["score"] < 1
+    assert ipm["venue_id"] == "ipm" and ipm["venue"]["review_status"] == "backlog" and ipm["type"] == "journal" and 0 < ipm["score"] < 1
     assert next(c for c in cands if c["openalex_id"] == "S400")["venue_id"] == "jmlr"
 
 

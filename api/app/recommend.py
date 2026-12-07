@@ -5,6 +5,9 @@ import asyncio
 import math
 from datetime import datetime, timezone
 
+from starlette.concurrency import run_in_threadpool
+
+from . import backlog, bayes
 from .catalog import Matcher
 from .external import openalex, short_id
 
@@ -13,7 +16,6 @@ WORK_FIELDS = "id,title,publication_year,cited_by_count,primary_location,doi"
 SOURCE_FIELDS = ("id,display_name,abbreviated_title,alternate_titles,issn,type,is_oa,apc_usd,homepage_url,"
                  "works_count,summary_stats,host_organization_name")
 PER_QUERY = 100
-TIER_BOOST = {"A*": 1.6, "A": 1.35, "B": 1.1}
 MIN_H_INDEX = 15  # unknown venues below this are left out (keeps out low-impact and predatory outlets)
 
 
@@ -32,7 +34,8 @@ def _paper_url(w: dict) -> str | None:
 
 
 async def recommend(queries: list[str], kinds: list[str] | None, since_year: int | None, open_access_only: bool,
-                    limit: int, catalogue: list[dict]) -> dict:
+                    limit: int, catalogue: list[dict], *, persist_backlog: bool = False,
+                    user: dict | None = None) -> dict:
     this_year = datetime.now(timezone.utc).year
     since = since_year or this_year - 6
     pages = await asyncio.gather(*[openalex("/works", {
@@ -93,11 +96,10 @@ async def recommend(queries: list[str], kinds: list[str] | None, since_year: int
         h = stats.get("h_index") or 0
         if not venue and h < MIN_H_INDEX:
             continue
-        # quality prior: venue impact, catalogue tier; book series and odd source types count less
-        quality = 0.25 + 0.75 * min(1.0, math.log1p(h) / math.log1p(250))
-        if venue:
-            quality = max(0.9, quality) * TIER_BOOST.get(venue.get("tier"), 1.0)
-        elif typ == "other":
+        # Uniform quality weight across all venues (no catalogue or tier multiplier: best topical fit comes first)
+        h_eff = h or ((venue or {}).get("h5") or 0)
+        quality = 0.25 + 0.75 * min(1.0, math.log1p(h_eff) / math.log1p(250))
+        if typ == "other":
             quality *= 0.6
         evidence = sorted(s["papers"].values(), key=lambda p: -p["w"])[:3]
         candidates.append({
@@ -107,6 +109,7 @@ async def recommend(queries: list[str], kinds: list[str] | None, since_year: int
             "type": typ,
             "venue_id": vid,
             "venue": venue,
+            "raw_score": round(s["score"], 4),
             "score": s["score"] * quality,
             "hits": len(s["papers"]),
             "evidence": [{k: p[k] for k in ("title", "year", "cited_by", "url")} for p in evidence],
@@ -114,10 +117,44 @@ async def recommend(queries: list[str], kinds: list[str] | None, since_year: int
                         "two_yr_mean_citedness": stats.get("2yr_mean_citedness"), "is_oa": is_oa,
                         "apc_usd": d.get("apc_usd")},
             "homepage": d.get("homepage_url") or (venue or {}).get("url") or None,
+            "acceptance_estimate": bayes.posterior_estimate(
+                venue=venue,
+                metrics={"h_index": stats.get("h_index")},
+                typ=typ,
+                raw_oa_score=s["score"],
+                hits=len(s["papers"]),
+            ),
         })
 
     candidates.sort(key=lambda c: (-c["score"], c["name"]))
     candidates = candidates[:limit]
+
+    if persist_backlog:
+        to_ingest = []
+        for c in candidates:
+            if not c["venue_id"] and c["openalex_id"] and c["type"] in ("journal", "conference"):
+                d = details.get(c["openalex_id"], {})
+                to_ingest.append({
+                    "openalex_id": c["openalex_id"],
+                    "venue_id": c["venue_id"],
+                    "name": c["name"],
+                    "alt_names": [d.get("abbreviated_title"), *(d.get("alternate_titles") or [])],
+                    "type": c["type"],
+                    "h_index": c["metrics"].get("h_index"),
+                    "homepage": c["homepage"],
+                    "publisher": d.get("host_organization_name"),
+                    "is_oa": c["metrics"].get("is_oa"),
+                    "issn": d.get("issn") or [],
+                    "queries": queries,
+                })
+        if to_ingest:
+            ingested = await run_in_threadpool(backlog.ingest_discovered, to_ingest, user)
+            for c in candidates:
+                v = ingested.get(c["openalex_id"])
+                if v and not c["venue_id"]:
+                    c["venue_id"] = v["id"]
+                    c["venue"] = v
+
     best = max((c["score"] for c in candidates), default=0) or 1.0
     for c in candidates:
         c["score"] = round(c["score"] / best, 3)

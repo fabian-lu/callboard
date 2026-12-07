@@ -1,8 +1,6 @@
 # Callboard
 
-Where and when to publish. Researchers describe their work, see the conferences and journals where similar papers
-were published, follow the ones they like, and get every deadline in a personal calendar feed. A shared catalogue of
-venues is kept current by [Hermes](https://github.com/NousResearch/hermes-agent), which ships with the stack.
+Where and when to publish. Researchers describe their work (or upload a draft / paste an arXiv, OpenReview or DOI link), see the conferences and journals where similar papers were published, compare candidate venues in a manuscript workspace with Bayesian acceptance intervals and sequential fallback plans, follow the outlets they like, and get every deadline in a personal calendar feed. A shared catalogue of venues and dates is kept current by [Hermes](https://github.com/NousResearch/hermes-agent), which ships with the stack, and every confirmed date is verified against its cited official webpage.
 
 Built for Hochschule Bielefeld (HSBI): only `@hsbi.de` addresses can register (configurable).
 
