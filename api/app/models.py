@@ -522,8 +522,32 @@ def _clean_queries(v: list[str] | None) -> list[str] | None:
     return out[:6]
 
 
+def _project_title(v: object) -> object:
+    """Trim a project title before its length is checked.
+
+    Parameters
+    ----------
+    v : object
+        The raw ``title`` value of the request body.
+
+    Returns
+    -------
+    object
+        `v` without surrounding whitespace when it is a string, so that ``min_length`` counts only
+        what is stored; other types are left to the field's own validation.
+
+    Raises
+    ------
+    ValueError
+        If `v` is an explicit ``null``: a project always has a title.
+    """
+    if v is None:
+        raise ValueError("a project needs a title")
+    return v.strip() if isinstance(v, str) else v
+
+
 class ProjectCreate(Strict):
-    title: str = Field(min_length=2, max_length=300)
+    title: str = Field(min_length=2, max_length=300, description="At least 2 characters besides surrounding spaces, which are trimmed.")
     abstract: Optional[str] = Field(None, max_length=20000)
     stage: ProjectStage = "draft"
     queries: Optional[list[str]] = Field(None, max_length=6)
@@ -534,11 +558,12 @@ class ProjectCreate(Strict):
     strategy_notes: Optional[str] = Field(None, max_length=6000)
     venue_ids: list[str] = Field(default_factory=list, max_length=30)
 
+    _t = field_validator("title", mode="before")(_project_title)
     _q = field_validator("queries")(_clean_queries)
 
 
 class ProjectPatch(Strict):
-    title: Optional[str] = Field(None, min_length=2, max_length=300)
+    title: Optional[str] = Field(None, min_length=2, max_length=300, description="Trimmed like on create; may not be null.")
     abstract: Optional[str] = Field(None, max_length=20000)
     stage: Optional[ProjectStage] = None
     queries: Optional[list[str]] = Field(None, max_length=6)
@@ -548,6 +573,7 @@ class ProjectPatch(Strict):
     kinds: Optional[list[Literal["journal", "conference"]]] = None
     strategy_notes: Optional[str] = Field(None, max_length=6000)
 
+    _t = field_validator("title", mode="before")(_project_title)
     _q = field_validator("queries")(_clean_queries)
 
 

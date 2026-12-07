@@ -157,9 +157,9 @@ Rate limit 30 recommend calls/hour/user. Requires a logged-in user.
 ## Paper projects & Bayesian acceptance estimates (per user)
 
 - `GET /api/me/projects` → `[ProjectSummary]`
-- `POST /api/me/projects {title, abstract?, stage?: "idea"|"draft"|"submission_ready", queries?, rubric?, weights?, open_access_only?, kinds?, venue_ids?}` → `201 Project`
+- `POST /api/me/projects {title, abstract?, stage?: "idea"|"draft"|"submission_ready", queries?, rubric?, weights?, open_access_only?, kinds?, venue_ids?}` → `201 Project` (`title` is trimmed and must keep 2–300 characters, else 422; without `queries` they are derived from title and abstract)
 - `GET /api/me/projects/{id}` → `Project` (with enriched `candidates`, Beta `posterior` mean + 80%/95% credible intervals, Pareto flags, review turnaround, and two-step sequential `pathways`)
-- `PATCH /api/me/projects/{id}` → `Project`
+- `PATCH /api/me/projects/{id}` → `Project` (same `title` rule; `title: null` is a 422)
 - `DELETE /api/me/projects/{id}` → `{"ok": true}`
 - `POST /api/me/projects/{id}/discover {queries?, kinds?, open_access_only?, limit?}` → `Project` (merges OpenAlex pool while preserving per-venue `scope_fit`, `strategy_role` and notes)
 - `PUT /api/me/projects/{id}/candidates/{key_or_venue_id} {venue_id?, scope_fit?, strategy_role?, pinned?, note?}` → `Project`
