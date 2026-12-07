@@ -17,7 +17,21 @@ _STOP = {
 
 
 def derive_queries(title: str, abstract: str | None = None) -> list[str]:
-    """Build 1-3 short OpenAlex search queries when none were explicitly supplied."""
+    """Build 1-3 short OpenAlex search queries when none were explicitly supplied.
+
+    Parameters
+    ----------
+    title : str
+        The project title; its words (punctuation removed) are the first query.
+    abstract : str, optional
+        Up to two more queries are taken from its first sentences' content words.
+
+    Returns
+    -------
+    list of str
+        The queries, none of them blank. Falls back to the whitespace-normalised title when cleaning
+        leaves nothing, and is empty only when the title is blank too.
+    """
     clean_title = " ".join(re.sub(r"[^\w\s-]", " ", title).split())[:180].strip()
     queries = [clean_title] if clean_title else []
     if abstract:
@@ -30,7 +44,8 @@ def derive_queries(title: str, abstract: str | None = None) -> list[str]:
                     queries.append(q)
             if len(queries) >= 3:
                 break
-    return queries or [title[:180]]
+    fallback = " ".join(title.split())[:180]
+    return queries or ([fallback] if fallback else [])
 
 
 def canonical_key(venue_id: str | None, openalex_id: str | None, fallback: str | None = None) -> str:

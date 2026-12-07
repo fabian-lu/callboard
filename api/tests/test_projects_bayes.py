@@ -162,6 +162,29 @@ def test_projects_crud_discovery_and_isolation(user_client):
     assert c.get("/api/me/projects").json() == []
 
 
+def test_project_titles_are_trimmed_before_validation(user_client):
+    """A title of spaces is not a title: it was stored as "" and searched as a blank OpenAlex query."""
+    from app.projects import derive_queries
+
+    c = user_client
+    for blank in ("     ", " x ", "\t\n", None):
+        assert c.post("/api/me/projects", json={"title": blank}).status_code == 422, blank
+    assert c.get("/api/me/projects").json() == []
+
+    r = c.post("/api/me/projects", json={"title": "  Graph RAG  "})
+    assert r.status_code == 201 and r.json()["title"] == "Graph RAG" and r.json()["queries"] == ["Graph RAG"]
+    pid = r.json()["id"]
+    for blank in ("   ", None):
+        assert c.patch(f"/api/me/projects/{pid}", json={"title": blank}).status_code == 422, blank
+    r = c.patch(f"/api/me/projects/{pid}", json={"title": " Graph RAG for QA "})
+    assert r.status_code == 200 and r.json()["title"] == "Graph RAG for QA"
+    assert c.get(f"/api/me/projects/{pid}").json()["title"] == "Graph RAG for QA"
+
+    assert derive_queries("C++ / ??") == ["C"]
+    assert derive_queries("?!  ...") == ["?! ..."]
+    assert derive_queries("   ") == []
+
+
 def test_no_catalogue_multiplier_and_backlog_lifecycle(user_client):
     """Equal topical fit + equal h-index gives identical score inside or outside the catalogue;
     discovered venues enter `backlog` without spending tasks until followed, then promote to `proposed` -> `curated`."""
