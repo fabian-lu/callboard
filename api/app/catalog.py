@@ -127,7 +127,14 @@ class Matcher:
 
 def roll_forward() -> list[str]:
     """Give every dated venue an upcoming cycle: when the last known deadline has passed, project the next
-    edition (same weekday, one year later, all estimated). The agent later replaces it with official dates."""
+    edition (same weekday, one year later, all estimated). The agent later replaces it with official dates.
+
+    Returns
+    -------
+    list of str
+        ``"<venue id>/<year>"`` of every projected edition. Each lands in the change log as
+        ``projected from <source year>``.
+    """
     t, made = now(), []
     for v in store.venues():
         eds = store.editions(v["id"])
@@ -135,7 +142,7 @@ def roll_forward() -> list[str]:
             e.pop("venue", None)
         new = core.projection_needed(v, eds, t)
         if new:
-            src_year = new["year"] - 1
+            src_year = core.projection_source(eds)["year"]  # may be 2-3 years back when the data is stale
             store.save_edition(v["id"], new, "auto", "projected", [f"projected from {src_year}"] +
                                [f"+ {core.label_of(d)}: ≈ {d['date']}" for d in new["dates"] if core.is_submission(d)],
                                reason="no upcoming deadline on record", checked=False)

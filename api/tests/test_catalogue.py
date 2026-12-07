@@ -185,6 +185,38 @@ def test_roll_forward_endpoint(client):
     assert r.status_code == 200 and isinstance(r.json()["projected"], list)
 
 
+def test_projection_notes_name_the_years_shifted():
+    from datetime import datetime, timezone
+
+    from app import core
+    eds = [{"year": 2022, "start": "2022-07-10", "dates": [{"kind": "paper", "date": "2022-01-20", "status": "confirmed"}]}]
+    assert core.projection_source(eds)["year"] == 2022
+    assert core.projection_source([{"year": 2023, "dates": [{"kind": "notification", "date": "2023-05-01"}]}]) is None
+    cand = core.projection_needed({"id": "x", "kind": "conference"}, eds, datetime(2024, 3, 1, tzinfo=timezone.utc))
+    assert cand["year"] == 2025  # 2023 and 2024 would already be past
+    assert "from the 2022 edition (same weekday, three years later)" in cand["notes"]
+    assert "(same weekday, one year later)" in core.project_edition(eds[0])["notes"]
+
+
+def test_roll_forward_logs_the_real_source_edition(client):
+    """Stale data is projected 2 years ahead; the change log must name the edition it came from (#4)."""
+    deadline = date.today() + timedelta(days=10)
+    src_year = deadline.year - 2
+    src_date = date(src_year, deadline.month, min(deadline.day, 28))
+    body = {"id": "stale", "short": "STALE", "name": "Conference stale", "kind": "conference", "areas": ["ml"],
+            "tier": "B", "summary": "s", "scope": "s", "submission": "s", "url": "https://example.org"}
+    assert client.post("/api/venues", json=body, headers=HERMES).status_code == 201
+    ed = {"start": (src_date + timedelta(days=120)).isoformat(), "status": "estimated",
+          "dates": [{"kind": "paper", "date": src_date.isoformat(), "status": "estimated"}]}
+    assert client.put(f"/api/venues/stale/editions/{src_year}", json=ed, headers=HERMES).status_code == 200
+
+    assert f"stale/{src_year + 2}" in client.post("/api/roll-forward", headers=HERMES).json()["projected"]
+    log = next(c for c in client.get("/api/changes").json() if c["target"] == f"stale/{src_year + 2}")
+    assert log["actor"] == "auto" and log["lines"][0] == f"projected from {src_year}"
+    projected = next(e for e in client.get("/api/venues/stale").json()["editions"] if e["year"] == src_year + 2)
+    assert f"from the {src_year} edition (same weekday, two years later)" in projected["notes"]
+
+
 V1_SCHEMA = """
 CREATE TABLE venues (id TEXT PRIMARY KEY, data TEXT NOT NULL, updated_at TEXT NOT NULL, updated_by TEXT NOT NULL);
 CREATE TABLE editions (venue_id TEXT NOT NULL, year INTEGER NOT NULL, data TEXT NOT NULL,
