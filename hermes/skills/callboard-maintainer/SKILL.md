@@ -50,7 +50,8 @@ as they are.
 
 Date kinds: `abstract`, `paper`, `arr`, `commitment`, `rebuttal`, `notification`, `camera`, `other`. A date is identified
 inside its edition by (kind, label). Use labels only to tell two dates of the same kind apart ("Cycle 2", "Round 1").
-`tz` defaults to `AoE`, `time` is `HH:MM` (omit for 23:59). Every write needs `"source"` (the page you read) and a
+`tz` defaults to `AoE`, `time` is `HH:MM` from `00:00` to `23:59` (omit for 23:59; a page saying "24:00" means 23:59,
+`24:00` itself is rejected with 422). Every write needs `"source"` (the page you read) and a
 short `"reason"`.
 
 ## Procedure
