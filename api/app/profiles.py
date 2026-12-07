@@ -26,6 +26,9 @@ MAX_NOTES, MAX_PUBLICATIONS, TOP_N = 100, 500, 15
 ORCID_RE = re.compile(r"(\d{4}-\d{4}-\d{4}-\d{3}[\dX])", re.I)
 OA_AUTHOR_RE = re.compile(r"(A\d{4,20})", re.I)
 S2_URL_ID_RE = re.compile(r"/author/(?:[^/]+/)?(\d{4,20})")
+# A best-effort lookup that fails (unreachable, rate limited, or 404 for an id the service does not know)
+# only means "no candidates from that source".
+LOOKUP_ERRORS = (UpstreamError, UpstreamNotFound)
 
 
 def empty() -> dict:
@@ -200,7 +203,23 @@ async def fetch_scholar_hints(scholar_uid: str) -> dict:
 
 
 async def resolve_author(body: dict, fallback_name: str | None = None) -> dict:
-    """Discover matching researcher profiles across OpenAlex, Semantic Scholar and ORCID."""
+    """Discover matching researcher profiles across OpenAlex, Semantic Scholar and ORCID.
+
+    Parameters
+    ----------
+    body : dict
+        The `AuthorResolveIn` fields that were sent (``query``, ``google_scholar_url``, ``orcid``,
+        ``semantic_scholar_url``, ``affiliation``).
+    fallback_name : str or None, optional
+        Name to search for when the body gives none (the account's name).
+
+    Returns
+    -------
+    dict
+        ``query_name``, ``scholar_url``, ``scholar_parsed`` and up to five ``candidates``. Every lookup is best
+        effort: a source that fails or does not know a given id (HTTP 404) contributes no candidates instead of
+        failing the request.
+    """
     scholar_parsed = parse_scholar_url(body.get("google_scholar_url") or body.get("query"))
     scholar_url = scholar_parsed[0] if scholar_parsed else None
     scholar_hints: dict = {}
@@ -243,7 +262,7 @@ async def resolve_author(body: dict, fallback_name: str | None = None) -> dict:
             if aid:
                 oa_authors[aid] = a
                 exact_oa_from_papers.add(aid)
-        except UpstreamError:
+        except LOOKUP_ERRORS:
             pass
 
     async def _oa_by_papers():
@@ -251,7 +270,7 @@ async def resolve_author(body: dict, fallback_name: str | None = None) -> dict:
             try:
                 res = await openalex("/works", {"search": title[:180], "per_page": 5,
                                                 "select": "id,title,publication_year,authorships"})
-            except UpstreamError:
+            except LOOKUP_ERRORS:
                 continue
             target_norm = norm(title)
             for w in res.get("results") or []:
@@ -287,7 +306,7 @@ async def resolve_author(body: dict, fallback_name: str | None = None) -> dict:
                 if aid:
                     prev = oa_authors.get(aid, {})
                     oa_authors[aid] = {**prev, **a}
-        except UpstreamError:
+        except LOOKUP_ERRORS:
             pass
 
     s2_hits: list[dict] = []
@@ -327,7 +346,7 @@ async def resolve_author(body: dict, fallback_name: str | None = None) -> dict:
                 })
                 if a.get("authorId"):
                     s2_hits.append(a)
-            except UpstreamError:
+            except LOOKUP_ERRORS:
                 pass
         if search_name:
             try:
@@ -340,7 +359,7 @@ async def resolve_author(body: dict, fallback_name: str | None = None) -> dict:
                 for a in res.get("data") or []:
                     if a.get("authorId") and str(a["authorId"]) not in seen_ids:
                         s2_hits.append(a)
-            except UpstreamError:
+            except LOOKUP_ERRORS:
                 pass
 
     await asyncio.gather(_oa_by_orcid(), _oa_by_papers(), _oa_by_name(), _s2_lookup(), _orcid_registry())
@@ -355,7 +374,7 @@ async def resolve_author(body: dict, fallback_name: str | None = None) -> dict:
                 aid = short_id(a.get("id"))
                 if aid:
                     oa_authors[aid] = {**oa_authors.get(aid, {}), **a}
-            except UpstreamError:
+            except LOOKUP_ERRORS:
                 pass
 
     # Hydrate full OpenAlex author details for exact paper-matched ids that came from /works authorships
@@ -371,7 +390,7 @@ async def resolve_author(body: dict, fallback_name: str | None = None) -> dict:
                 aid = short_id(a.get("id"))
                 if aid:
                     oa_authors[aid] = {**oa_authors.get(aid, {}), **a}
-        except UpstreamError:
+        except LOOKUP_ERRORS:
             pass
 
     # Fetch 2-3 sample papers for the top OpenAlex authors so the user can recognize their profile
@@ -396,7 +415,7 @@ async def resolve_author(body: dict, fallback_name: str | None = None) -> dict:
                     aid = short_id((au.get("author") or {}).get("id"))
                     if aid in top_oa_ids and len(oa_papers.setdefault(aid, [])) < 3 and label not in oa_papers[aid]:
                         oa_papers[aid].append(label)
-        except UpstreamError:
+        except LOOKUP_ERRORS:
             pass
 
     # Merge OpenAlex and Semantic Scholar author records into unified person candidates
