@@ -49,8 +49,7 @@ as they are.
 | Checked, nothing new | `POST $API/api/venues/<id>/editions/<year>/verify` with `{"source": "<url>"}` |
 
 Date kinds: `abstract`, `paper`, `arr`, `commitment`, `rebuttal`, `notification`, `camera`, `other`. A date is identified
-inside its edition by (kind, label). Use labels only to tell two dates of the same kind apart ("Cycle 2", "Round 1");
-an edition with two dates of the same kind and label is rejected (422).
+inside its edition by (kind, label). Use labels only to tell two dates of the same kind apart ("Cycle 2", "Round 1").
 `tz` defaults to `AoE`, `time` is `HH:MM` (omit for 23:59). Every write needs `"source"` (the page you read) and a
 short `"reason"`.
 
@@ -116,6 +115,8 @@ If nothing changed, answer only `[SILENT]`.
 ## Rules
 - Never downgrade `confirmed` to `estimated`, never replace an official date with a guess.
 - Deadline extensions: store the new date under the same kind/label and say "extended from …" in `reason`.
+- Two dates of the same kind in one edition need distinct labels ("Cycle 1", "Cycle 2"): an edition that repeats a
+  (kind, label) pair is rejected with 422.
 - `source` must be the exact official page you read where the date appears (the API fetches `source` and rejects `confirmed` dates with HTTP 422 if the host does not resolve, is a deadline aggregator, or does not contain the date text; if a subpage holds the date, pass that exact subpage URL, otherwise keep `status: estimated`).
 - Do not delete venues. Do not touch user data (you can't anyway).
 - Projected editions (author `auto`) are normal: replace their dates and set the real `url` and `location` once announced.
