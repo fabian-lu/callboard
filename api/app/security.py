@@ -51,30 +51,68 @@ def token_hash(tok: str) -> str:
 
 
 class RateLimiter:
-    """Sliding window per key. Process-local: with several workers each enforces its own window."""
+    """Sliding window per key. Process-local: with several workers each enforces its own window.
 
-    def __init__(self):
+    Parameters
+    ----------
+    max_keys : int, optional
+        Memory cap. When more keys are stored, keys whose window has passed are dropped; if that is not
+        enough, the least recently hit keys are dropped until a fifth of the cap is free again.
+    """
+
+    def __init__(self, max_keys: int = 50_000):
+        self.max_keys = max_keys
         self._hits: dict[str, deque] = {}
+        self._windows: dict[str, float] = {}  # key -> window of its last hit, to tell stale keys apart
         self._lock = threading.Lock()
 
     def hit(self, key: str, limit: int, window: float) -> bool:
-        """Record a hit; False if this one is over the limit (the hit is then not recorded)."""
+        """Record a hit for `key`.
+
+        Parameters
+        ----------
+        key : str
+            What is limited, e.g. ``"auth:<ip>:<email>"``.
+        limit : int
+            Hits allowed within `window`.
+        window : float
+            Length of the sliding window in seconds.
+
+        Returns
+        -------
+        bool
+            False if this hit is over the limit (it is then not recorded), True otherwise.
+        """
         now = time.monotonic()
         with self._lock:
             q = self._hits.setdefault(key, deque())
+            self._windows[key] = window
             while q and q[0] <= now - window:
                 q.popleft()
             if len(q) >= limit:
                 return False
             q.append(now)
-            if len(self._hits) > 50_000:  # crude memory cap
-                for k in [k for k, v in self._hits.items() if not v][:10_000]:
-                    self._hits.pop(k, None)
+            if len(self._hits) > self.max_keys:
+                self._evict(now)
             return True
+
+    def _evict(self, now: float) -> None:
+        """Drop keys whose window has passed; then, if still over the cap, the least recently hit keys."""
+        for k in [k for k, q in self._hits.items() if not q or q[-1] <= now - self._windows.get(k, 0.0)]:
+            self._drop(k)
+        if len(self._hits) > self.max_keys:
+            keep = self.max_keys - self.max_keys // 5
+            for k in sorted(self._hits, key=lambda k: self._hits[k][-1])[:len(self._hits) - keep]:
+                self._drop(k)
+
+    def _drop(self, key: str) -> None:
+        self._hits.pop(key, None)
+        self._windows.pop(key, None)
 
     def reset(self) -> None:
         with self._lock:
             self._hits.clear()
+            self._windows.clear()
 
 
 limiter = RateLimiter()

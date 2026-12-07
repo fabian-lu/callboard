@@ -165,6 +165,29 @@ def test_rate_limit_login(client):
     assert codes[:10] == [401] * 10 and codes[10] == 429
 
 
+def test_rate_limiter_memory_cap_evicts_stale_keys(monkeypatch):
+    """The memory cap really frees memory: stale keys first, then the least recently hit ones (#3)."""
+    from app import security
+    clock = [1000.0]
+    monkeypatch.setattr(security.time, "monotonic", lambda: clock[0])
+    rl = security.RateLimiter(max_keys=10)
+    for i in range(9):
+        assert rl.hit(f"old{i}", 5, 60)
+    assert rl.hit("hourly", 5, 3600)  # its window is still running below
+    clock[0] += 61  # the 60 s windows have passed
+    assert rl.hit("new", 5, 60)  # 11 keys > cap
+    assert set(rl._hits) == {"hourly", "new"} and set(rl._windows) == {"hourly", "new"}
+
+    for i in range(9):  # only fresh keys: the least recently hit go until a fifth of the cap is free
+        clock[0] += 1
+        assert rl.hit(f"k{i}", 5, 60)
+    assert set(rl._hits) == {f"k{i}" for i in range(1, 9)}
+
+    for _ in range(5):  # limits still apply to keys that are kept
+        rl.hit("k8", 5, 60)
+    assert rl.hit("k8", 5, 60) is False
+
+
 def test_csrf_guard(user_client):
     c = user_client
     # wrong Origin -> 403
