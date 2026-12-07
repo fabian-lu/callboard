@@ -360,6 +360,25 @@ def test_hermes_web_research_delegation(user_client):
     assert polled["status"] == "done" and "6 pages" in polled["result"]
 
 
+def test_llm_proxy_unreachable_provider_is_502(user_client):
+    """Connect errors and timeouts are a 502 for non-streaming requests too (they were an opaque 500)."""
+    c = user_client
+    assert c.put("/api/me/llm", json={"mode": "custom", "provider_label": "x", "base_url": "https://llm.example.org/v1",
+                                      "api_key": "test-only-key", "model": "m"}).status_code == 200
+    chat = "https://llm.example.org/v1/chat/completions"
+    for err in (httpx.ConnectError("refused"), httpx.ReadTimeout("slow")):
+        for stream in (False, True):
+            with respx.mock:
+                respx.post(chat).mock(side_effect=err)
+                r = c.post("/api/me/llm-proxy/v1/chat/completions", json={"messages": [], "stream": stream})
+            assert r.status_code == 502, (err, stream, r.status_code)
+            assert r.json()["detail"] == f"Could not reach LLM provider ({type(err).__name__})."
+    with respx.mock:  # a provider that answers with an error keeps its own status
+        respx.post(chat).mock(return_value=httpx.Response(429, json={"error": "rate limited"}))
+        r = c.post("/api/me/llm-proxy/v1/chat/completions", json={"messages": []})
+    assert r.status_code == 429 and r.json() == {"error": "rate limited"}
+
+
 def test_user_and_hermes_llm_router(user_client, admin_client):
     from conftest import HERMES
 

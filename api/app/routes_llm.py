@@ -187,6 +187,31 @@ async def probe_models(base_url: str, api_key: str | None) -> list[str]:
 
 
 async def forward_chat_completions(request: Request, base_url: str, api_key: str | None, forced_model: str | None) -> Response:
+    """Forward an OpenAI-style ``/chat/completions`` request to the configured provider.
+
+    Parameters
+    ----------
+    request : Request
+        The incoming request; its JSON body is forwarded, streaming when ``"stream": true``.
+    base_url : str
+        The provider's OpenAI-compatible base URL (``.../v1``).
+    api_key : str or None
+        Sent as ``Authorization: Bearer`` when set.
+    forced_model : str or None
+        Replaces the body's ``model`` when set.
+
+    Returns
+    -------
+    Response
+        The provider's answer with its status code, or a ``StreamingResponse`` that relays the
+        event stream.
+
+    Raises
+    ------
+    HTTPException
+        400 for a body that is not a JSON object; 502 when the provider cannot be reached or does
+        not answer in time, for streaming and non-streaming requests alike.
+    """
     try:
         body = await request.json()
     except Exception:
@@ -204,8 +229,11 @@ async def forward_chat_completions(request: Request, base_url: str, api_key: str
     is_stream = bool(body.get("stream"))
 
     if not is_stream:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(180.0, connect=15.0), follow_redirects=True) as client:
-            r = await client.post(target, content=json.dumps(body).encode("utf-8"), headers=headers)
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(180.0, connect=15.0), follow_redirects=True) as client:
+                r = await client.post(target, content=json.dumps(body).encode("utf-8"), headers=headers)
+        except httpx.HTTPError as e:
+            raise HTTPException(502, f"Could not reach LLM provider ({type(e).__name__}).")
         return Response(
             content=r.content,
             status_code=r.status_code,
