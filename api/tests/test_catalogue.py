@@ -173,6 +173,28 @@ def test_admin_cookie_can_write(admin_client):
     assert admin_client.get("/api/venues/testconf").status_code == 404
 
 
+def test_edition_dates_are_unique_by_kind_and_label(client):
+    """(kind, label) identifies a date: PATCH merges by it, ICS UIDs use it. A repeat would lose a date."""
+    paper = {"kind": "paper", "date": "2031-03-01"}
+    for first, second in ((None, None), (None, "  "), ("Cycle 2", "Cycle 2"), ("cycle 2 ", "CYCLE 2")):
+        dup = {"dates": [{**paper, "label": first}, {**paper, "label": second, "date": "2031-03-08"}], "reason": "test"}
+        r = client.put("/api/venues/acl/editions/2031", json=dup, headers=HERMES)
+        assert r.status_code == 422 and "give each one its own label" in r.text, r.text
+    assert r.json()["detail"][0]["loc"][-1] == "dates" and "'CYCLE 2'" in r.text
+    assert 2031 not in [e["year"] for e in client.get("/api/venues/acl").json()["editions"]]  # nothing stored
+
+    ok = {"dates": [{**paper, "label": "Cycle 1"}, {**paper, "label": "Cycle 2", "date": "2031-03-08"}], "reason": "test"}
+    assert client.put("/api/venues/acl/editions/2031", json=ok, headers=HERMES).status_code == 200
+    r = client.patch("/api/venues/acl/editions/2031", json={"dates": [{"kind": "notification", "date": "2031-05-01"}]},
+                     headers=HERMES)
+    assert r.status_code == 200
+    assert sorted((d["label"], d["date"]) for d in r.json()["dates"]) == [
+        ("Full paper · Cycle 1", "2031-03-01"), ("Full paper · Cycle 2", "2031-03-08"), ("Notification", "2031-05-01")]
+    ics = client.get("/calendar.ics?venues=acl").text
+    uids = [ln for ln in ics.splitlines() if ln.startswith("UID:acl-2031-")]
+    assert len(uids) == 2 == len(set(uids))  # one event per submission deadline
+
+
 def test_maintainer_venue_patch_validation(client):
     r = client.patch("/api/venues/acl", json={"tier": "Z"}, headers=HERMES)
     assert r.status_code == 422

@@ -50,7 +50,41 @@ class Edition(Strict):
     url: Optional[str] = None
     source: Optional[str] = Field(None, description="Where the information comes from (URL).")
     notes: Optional[str] = Field(None, description="Short. Required in spirit when anything is estimated: say what the estimate is based on.")
-    dates: list[KeyDate] = []
+    dates: list[KeyDate] = Field([], description="No two dates may share kind and label (labels compared trimmed, case-insensitively).")
+
+    @field_validator("dates")
+    @classmethod
+    def _unique_dates(cls, v: list[KeyDate]) -> list[KeyDate]:
+        """Reject an edition in which two dates share their (kind, label) identity.
+
+        The pair identifies a date inside its edition: PATCH merges by it, the change log diffs by it
+        and the calendar feed builds event UIDs from it, so a repeated pair would lose a date.
+
+        Parameters
+        ----------
+        v : list of KeyDate
+            The edition's dates.
+
+        Returns
+        -------
+        list of KeyDate
+            `v`, unchanged.
+
+        Raises
+        ------
+        ValueError
+            If two dates have the same kind and the same label, labels compared trimmed and
+            case-insensitively (the rule of ``core.date_key``).
+        """
+        seen: set[tuple[str, str]] = set()
+        for d in v:
+            label = (d.label or "").strip()
+            key = (d.kind, label.lower())
+            if key in seen:
+                which = f"the label {label!r}" if label else "no label"
+                raise ValueError(f"two {d.kind!r} dates with {which}; give each one its own label (e.g. 'Cycle 2')")
+            seen.add(key)
+        return v
 
 
 class EditionWrite(Edition):
