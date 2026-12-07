@@ -49,7 +49,8 @@ as they are.
 | Checked, nothing new | `POST $API/api/venues/<id>/editions/<year>/verify` with `{"source": "<url>"}` |
 
 Date kinds: `abstract`, `paper`, `arr`, `commitment`, `rebuttal`, `notification`, `camera`, `other`. A date is identified
-inside its edition by (kind, label). Use labels only to tell two dates of the same kind apart ("Cycle 2", "Round 1").
+inside its edition by (kind, label). Use labels only to tell two dates of the same kind apart ("Cycle 2", "Round 1");
+an edition with two dates of the same kind and label is rejected (422).
 `tz` defaults to `AoE`, `time` is `HH:MM` (omit for 23:59). Every write needs `"source"` (the page you read) and a
 short `"reason"`.
 
