@@ -73,13 +73,33 @@ def _existing(catalogue: list[dict], openalex_id: str | None, names: list[str | 
     return Matcher(catalogue).match(openalex_id, names)
 
 
+async def _already_listed(vid: str, user: dict) -> dict:
+    """Answer a proposal for a venue that is already in the catalogue.
+
+    Parameters
+    ----------
+    vid : str
+        The id of the existing venue.
+    user : dict
+        The proposing user.
+
+    Returns
+    -------
+    dict
+        ``{"venue": <enriched venue>, "created": False}``. A ``backlog`` venue is first promoted to
+        ``proposed`` with a ``research_venue`` task, as when it is followed: proposing it asks for
+        exactly that research.
+    """
+    await run_in_threadpool(backlog.promote_on_follow, vid, user["id"])
+    return {"venue": (await run_in_threadpool(enriched, vid, user))[0], "created": False}
+
+
 @router.post("/api/venues/propose", summary="Add a venue to the catalogue as 'proposed' (or return the existing one)")
 async def propose(body: ProposeIn, response: Response, user: dict = Depends(require_user)):
     catalogue = await run_in_threadpool(store.venues)
     found = _existing(catalogue, body.openalex_id, [body.name])
     if found:
-        await run_in_threadpool(backlog.promote_on_follow, found, user["id"])
-        return {"venue": (await run_in_threadpool(enriched, found, user))[0], "created": False}
+        return await _already_listed(found, user)
     if await run_in_threadpool(tasks.count_recent, user["id"], "research_venue") >= PROPOSALS_PER_DAY:
         raise HTTPException(429, f"You can propose at most {PROPOSALS_PER_DAY} venues per day.")
 
@@ -95,8 +115,8 @@ async def propose(body: ProposeIn, response: Response, user: dict = Depends(requ
         except UpstreamError as e:  # still accept the proposal; the maintainer fills in the details
             log.warning("proposal without OpenAlex metadata (%s)", e.message)
         found = _existing(catalogue, oa_id, [meta.get("display_name")])
-        if found:
-            return {"venue": (await run_in_threadpool(enriched, found, user))[0], "created": False}
+        if found:  # OpenAlex merged the source into one we list under its canonical id or name
+            return await _already_listed(found, user)
 
     display = meta.get("display_name")
     name = " ".join((display if display and display != display.lower() else body.name).split())

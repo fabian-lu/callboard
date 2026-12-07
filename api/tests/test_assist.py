@@ -171,6 +171,24 @@ def test_propose_with_openalex(user_client):
         assert user_client.post("/api/venues/propose", json={"name": "Ghost", "openalex_id": "S404"}).status_code == 400
 
 
+def test_propose_promotes_backlog_venue_found_by_canonical_openalex_id(user_client):
+    """OpenAlex answers /sources/S999 with the merged source S123: the backlog venue listed under S123 must be
+    promoted and queued for research, exactly as when it is found by the proposed id or name."""
+    from app import backlog
+
+    vid = backlog.ingest_discovered([{"openalex_id": "S123", "type": "journal", "name": "Frontiers of Jazz Linguistics"}])
+    vid = vid["S123"]["id"]
+    assert user_client.get(f"/api/venues/{vid}").json()["review_status"] == "backlog"
+    merged = {"id": "https://openalex.org/S123", "display_name": "Frontiers of Jazz Linguistics", "type": "journal"}
+    with respx.mock:
+        respx.get(host=OA, path="/sources/S999").mock(return_value=httpx.Response(200, json=merged))
+        r = user_client.post("/api/venues/propose", json={"name": "Jazz language studies", "openalex_id": "S999"})
+    assert r.status_code == 200 and r.json()["created"] is False
+    assert r.json()["venue"]["id"] == vid and r.json()["venue"]["review_status"] == "proposed"
+    queued = [t for t in user_client.get("/api/maint/tasks", headers=HERMES).json() if t["venue_id"] == vid]
+    assert [t["kind"] for t in queued] == ["research_venue"]
+
+
 def test_propose_rate_limit(user_client):
     for i in range(20):
         r = user_client.post("/api/venues/propose", json={"name": f"Workshop Number {i} On Things"})
