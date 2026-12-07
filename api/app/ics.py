@@ -7,8 +7,45 @@ from datetime import date, datetime, timedelta, timezone
 PRODID = "-//venues//Venue tracker//EN"
 
 
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
 def _esc(s: str) -> str:
+    """Escape a string for an iCalendar TEXT value (RFC 5545, section 3.3.11).
+
+    Line breaks of any style (``\\r\\n``, ``\\r``, ``\\n``) become the escaped ``\\n``; other control
+    characters except tab are dropped, since TEXT may not contain them and a bare CR would end the
+    content line early in many clients.
+
+    Parameters
+    ----------
+    s : str
+        Free text (a name, notes, a label).
+
+    Returns
+    -------
+    str
+        The escaped value, free of control characters other than tab.
+    """
+    s = _CONTROL.sub("", s.replace("\r\n", "\n").replace("\r", "\n"))
     return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+def _uri(s: str) -> str:
+    """Clean a string for an iCalendar URI value (the ``URL`` property).
+
+    Parameters
+    ----------
+    s : str
+        The URL as stored.
+
+    Returns
+    -------
+    str
+        `s` without whitespace and control characters: they cannot be part of a URI, and a line
+        break would otherwise end the content line or start a new property.
+    """
+    return re.sub(r"[\x00-\x20\x7f]", "", s)
 
 
 def _fold(line: str) -> str:
@@ -66,7 +103,7 @@ def build(venues: list[dict], what: set[str], include_estimated: bool, alarms: l
                 if e.get("location"):
                     props.append(f"LOCATION:{_esc(e['location'])}")
                 if e.get("url"):
-                    props.append(f"URL:{e['url']}")
+                    props.append(f"URL:{_uri(e['url'])}")
                 event(f"{v['id']}-{e['year']}-event", props)
 
             for d in e["dates"]:
@@ -86,7 +123,7 @@ def build(venues: list[dict], what: set[str], include_estimated: bool, alarms: l
                     summary = f"Deadline: {title} {d['label']}" + (" (est.)" if est else "")
                     event(uid, [f"DTSTART:{_utc(due - timedelta(minutes=30))}", f"DTEND:{_utc(due)}",
                                 f"SUMMARY:{_esc(summary)}",
-                                f"DESCRIPTION:{_esc(desc)}"] + ([f"URL:{e['url']}"] if e.get("url") else []),
+                                f"DESCRIPTION:{_esc(desc)}"] + ([f"URL:{_uri(e['url'])}"] if e.get("url") else []),
                           alarm_days=alarms)
                 else:
                     if "milestones" not in what:
